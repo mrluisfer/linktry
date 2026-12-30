@@ -42,6 +42,7 @@ test('nothing overflows or is cut at 320 px', async ({ page }) => {
 		rooms.flatMap((room) => {
 			const box = room.getBoundingClientRect();
 			return [...room.querySelectorAll('[data-caption] > *')]
+				.filter((element) => element.getClientRects().length > 0)
 				.filter((element) => {
 					const inner = element.getBoundingClientRect();
 					return (

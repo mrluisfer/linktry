@@ -8,6 +8,7 @@ import { Video } from './arcade/Video.tsx';
 import { BusinessCard } from './cafe/BusinessCard.tsx';
 import { Coffee } from './cafe/Coffee.tsx';
 import { Ship } from './cafe/Ship.tsx';
+import { Vending } from './shop/Vending.tsx';
 import { Desk } from './studio/Desk.tsx';
 import { Figma } from './studio/Figma.tsx';
 import { GithubTower } from './studio/GithubTower.tsx';
@@ -108,11 +109,10 @@ export const rooms: Record<RoomId, RoomDef> = {
 	},
 	vending: {
 		size: { s: 12, m: 6, h: 540, hm: 930 },
-		bg: '#bfe9ff',
+		bg: 'transparent',
 		fg: 'var(--ink)',
-		Room: plain('Shop', (site) =>
-			site.projects.map(({ name, url }) => ({ label: name, href: url }))
-		)
+		scene: 'vending',
+		Room: ({ site }) => <Vending projects={site.projects} />
 	},
 	stage: {
 		size: { s: 7, m: 6, h: 460, hm: 420 },
