@@ -1,0 +1,111 @@
+.set {
+	position: absolute;
+	top: 14px;
+	right: 12%;
+	left: 12%;
+	height: 60%;
+}
+
+.antenna {
+	width: 78px;
+	margin: 0 auto;
+}
+
+.screen {
+	position: absolute;
+	inset: 40px 0 0;
+	overflow: hidden;
+	container-type: size;
+	border: 9px solid var(--ink);
+	border-radius: 24px;
+	outline: 6px solid var(--coral);
+	background: var(--ink);
+}
+
+.screen::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(rgb(255 255 255 / 0.07) 0 2px, #0000 2px 5px);
+}
+
+.across,
+.down {
+	--logo: clamp(30px, 34cqh, 54px);
+	width: var(--logo);
+	height: var(--logo);
+}
+
+.across {
+	animation: across 5.3s linear infinite alternate;
+}
+
+.down {
+	animation: down 3.7s linear infinite alternate;
+}
+
+.lime {
+	animation: swap 9s steps(1) infinite;
+}
+
+@media (min-width: 780px) {
+	.set {
+		top: 10px;
+		height: 42%;
+	}
+
+	.antenna {
+		width: 44px;
+	}
+
+	.screen {
+		inset: 22px 0 0;
+		border-width: 6px;
+		border-radius: 18px;
+		outline-width: 5px;
+	}
+}
+
+/* Beside the text as soon as there is room for both. */
+@media (min-width: 1100px) {
+	.set {
+		top: 18px;
+		right: 24px;
+		bottom: 26px;
+		left: 48%;
+		height: auto;
+	}
+
+	.antenna {
+		width: 62px;
+	}
+
+	.screen {
+		inset: 33px 0 0;
+	}
+
+	.set ~ [data-caption] {
+		max-width: 42%;
+	}
+}
+
+@keyframes across {
+	to {
+		transform: translateX(calc(100cqw - var(--logo)));
+	}
+}
+
+@keyframes down {
+	to {
+		transform: translateY(calc(100cqh - var(--logo)));
+	}
+}
+
+@keyframes swap {
+	0% {
+		opacity: 0;
+	}
+	50% {
+		opacity: 1;
+	}
+}

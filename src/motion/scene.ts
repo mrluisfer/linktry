@@ -1,4 +1,5 @@
 import type { gsap } from 'gsap';
+import { whenNear } from './near.ts';
 import { isMotionRunning, onMotionChange } from './preferences.ts';
 
 type Gsap = typeof gsap;
@@ -18,7 +19,6 @@ export type Scene = (root: HTMLElement, context: SceneContext) => void | (() => 
 export type SceneLoader = () => Promise<{ default: Scene }>;
 
 type Player = { setActive(active: boolean): void; stop(): void };
-type Host = { arrive(): void; see(visible: boolean): void };
 
 const FRAME = 1000 / 60;
 
@@ -58,33 +58,14 @@ function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 	};
 }
 
-const hosts = new WeakMap<Element, Host>();
-let watchers: { near: IntersectionObserver; seen: IntersectionObserver } | undefined;
-
-/** Every scene shares two observers: one tells that a room is a window away, one that it shows. */
-function watch() {
-	watchers ??= {
-		near: new IntersectionObserver(
-			(entries) => {
-				for (const { isIntersecting, target } of entries) {
-					if (isIntersecting) hosts.get(target)?.arrive();
-				}
-			},
-			{ rootMargin: '100% 0px' }
-		),
-		seen: new IntersectionObserver((entries) => {
-			for (const { isIntersecting, target } of entries) hosts.get(target)?.see(isIntersecting);
-		})
-	};
-	return watchers;
-}
+const seers = new WeakMap<Element, (visible: boolean) => void>();
+let watcher: IntersectionObserver | undefined;
 
 /**
  * Gives life to an element. It is active while it shows, the tab is in front and motion is not
  * paused; `data-active` says so to the CSS loops. Returns how to leave it as it was.
  */
 export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
-	const { near, seen } = watch();
 	let visible = false;
 	let gone = false;
 	let player: Player | undefined;
@@ -95,31 +76,32 @@ export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 		player?.setActive(active);
 	};
 
-	hosts.set(root, {
-		see(next) {
-			visible = next;
-			sync();
-		},
-		async arrive() {
-			near.unobserve(root);
-			if (!load) return;
-			const parts = await Promise.all([import('gsap'), load()]).catch(() => null);
-			// Without a connection the room stays as the server drew it: complete, just still.
-			if (!parts || gone) return;
-			player = play(parts[0].gsap, root, parts[1].default);
-			sync();
-		}
+	const prepare = async (load: SceneLoader) => {
+		await whenNear(root);
+		if (gone) return;
+		const parts = await Promise.all([import('gsap'), load()]).catch(() => null);
+		// Without a connection the room stays as the server drew it: complete, just still.
+		if (!parts || gone) return;
+		player = play(parts[0].gsap, root, parts[1].default);
+		sync();
+	};
+
+	watcher ??= new IntersectionObserver((entries) => {
+		for (const { isIntersecting, target } of entries) seers.get(target)?.(isIntersecting);
 	});
-	near.observe(root);
-	seen.observe(root);
+	seers.set(root, (next) => {
+		visible = next;
+		sync();
+	});
+	watcher.observe(root);
 	document.addEventListener('visibilitychange', sync);
 	const forget = onMotionChange(sync);
+	if (load) void prepare(load);
 
 	return () => {
 		gone = true;
-		near.unobserve(root);
-		seen.unobserve(root);
-		hosts.delete(root);
+		watcher?.unobserve(root);
+		seers.delete(root);
 		document.removeEventListener('visibilitychange', sync);
 		forget();
 		player?.stop();

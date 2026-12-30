@@ -1,0 +1,92 @@
+.pitch {
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(90deg, #28a463 0 12.5%, #2fb56e 0 25%);
+	touch-action: pan-y;
+}
+
+.pitch svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* From 24 % to 66 % of the height, like GOAL in ball-physics.ts */
+.goal {
+	position: absolute;
+	top: 24%;
+	right: 0;
+	width: 46px;
+	height: 42%;
+	border: 6px solid #fff;
+	border-right: 0;
+	border-radius: 12px 0 0 12px;
+	background:
+		repeating-linear-gradient(45deg, rgb(255 255 255 / 0.4) 0 2px, #0000 2px 10px),
+		repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.4) 0 2px, #0000 2px 10px);
+}
+
+.keeper {
+	position: absolute;
+	top: 45%;
+	right: 62px;
+	width: 26px;
+	height: 58px;
+	margin-top: -29px;
+	border-radius: 13px;
+	background: var(--mustard);
+	box-shadow: inset 0 -26px 0 var(--ink);
+}
+
+.keeper::before {
+	content: '';
+	position: absolute;
+	top: -17px;
+	left: 4px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #ffd3a8;
+}
+
+.score {
+	position: absolute;
+	top: 18px;
+	left: 18px;
+	z-index: 3;
+	padding: 10px 14px;
+	border-radius: 12px;
+	background: #10240f;
+	font: 400 22px/1 var(--font-dot);
+	color: var(--lime);
+}
+
+.ball {
+	position: absolute;
+	top: 34%;
+	left: 30%;
+	z-index: 6;
+	width: 58px;
+	height: 58px;
+	border-radius: 50%;
+	cursor: grab;
+	touch-action: none;
+}
+
+.ball:active {
+	cursor: grabbing;
+}
+
+.result {
+	position: absolute;
+	inset: 0;
+	z-index: 7;
+	display: grid;
+	place-items: center;
+	font: 400 clamp(50px, 17cqw, 120px) / 1 var(--font-dela);
+	color: var(--cream);
+	-webkit-text-stroke: 3px var(--ink);
+	paint-order: stroke fill;
+	pointer-events: none;
+}

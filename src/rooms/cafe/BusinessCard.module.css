@@ -1,0 +1,72 @@
+.holder {
+	position: absolute;
+	top: 24px;
+	left: 50%;
+	z-index: 6;
+	width: min(76%, 230px);
+	aspect-ratio: 1.62;
+	border-radius: 10px;
+	cursor: pointer;
+	perspective: 900px;
+	rotate: -5deg;
+	translate: -50%;
+	transition: scale 0.5s var(--spring);
+}
+
+.holder:active {
+	scale: 0.95;
+}
+
+@media (hover: hover) {
+	.holder:hover {
+		scale: 1.04;
+	}
+}
+
+.card {
+	position: absolute;
+	inset: 0;
+	transform-style: preserve-3d;
+}
+
+.face {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 14px;
+	border-radius: 10px;
+	background: var(--cream);
+	box-shadow: 0 14px 26px rgb(20 8 50 / 0.22);
+	font-size: 12.5px;
+	line-height: 1.3;
+	text-align: left;
+	backface-visibility: hidden;
+}
+
+.name {
+	display: block;
+	font: 400 17px/1.1 var(--font-dela);
+}
+
+.back {
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	background: #0a66c2;
+	color: #fff;
+	transform: rotateY(180deg);
+}
+
+.logo {
+	font: 400 34px/1 var(--font-dela);
+}
+
+/* Three narrow columns on a tablet: the card grows to keep its text whole. */
+@media (min-width: 780px) and (max-width: 1023px) {
+	.holder {
+		width: 88%;
+		aspect-ratio: 1.02;
+	}
+}

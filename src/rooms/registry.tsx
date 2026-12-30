@@ -1,7 +1,13 @@
 import type { RoomId, Site } from '@content/schema.ts';
-import { getLink, getProject } from '@/lib/lookup.ts';
+import { getLink } from '@/lib/lookup.ts';
 import { Caption } from '@/ui/Caption.tsx';
 import { Go } from '@/ui/Go.tsx';
+import { LaReta } from './arcade/LaReta.tsx';
+import { Twitch } from './arcade/Twitch.tsx';
+import { Video } from './arcade/Video.tsx';
+import { BusinessCard } from './cafe/BusinessCard.tsx';
+import { Coffee } from './cafe/Coffee.tsx';
+import { Ship } from './cafe/Ship.tsx';
 import { Desk } from './studio/Desk.tsx';
 import { Figma } from './studio/Figma.tsx';
 import { GithubTower } from './studio/GithubTower.tsx';
@@ -28,10 +34,6 @@ function plain(title: string, doors: (site: Site) => Door[]) {
 const link = (id: string) => (site: Site) => {
 	const { label, url } = getLink(site, id);
 	return [{ label, href: url }];
-};
-const project = (id: string) => (site: Site) => {
-	const { name, url } = getProject(site, id);
-	return [{ label: name, href: url }];
 };
 
 export const rooms: Record<RoomId, RoomDef> = {
@@ -71,39 +73,38 @@ export const rooms: Record<RoomId, RoomDef> = {
 		size: { s: 8, m: 6, h: 480, hm: 400, rows: 2 },
 		bg: '#2fb56e',
 		fg: 'var(--ink)',
-		Room: plain('La Reta', project('la-reta'))
+		scene: 'la-reta',
+		Room: LaReta
 	},
 	twitch: {
 		size: { s: 4, m: 6, h: 234, hm: 300 },
 		bg: 'var(--pink)',
 		fg: 'var(--ink)',
-		Room: plain('Twitch', link('twitch'))
+		Room: Twitch
 	},
 	video: {
 		size: { s: 4, m: 6, h: 234, hm: 230 },
 		bg: 'var(--ink)',
 		fg: 'var(--cream)',
-		Room: plain('Video', (site) => [
-			{ label: site.video.author, href: `https://www.youtube.com/watch?v=${site.video.id}` }
-		])
+		Room: ({ site }) => <Video video={site.video} />
 	},
 	coffee: {
 		size: { s: 5, m: 6, h: 380, hm: 370 },
 		bg: '#6e53e5',
 		fg: 'var(--cream)',
-		Room: plain('Coffee', (site) => [{ label: 'Email me', href: `mailto:${site.email}` }])
+		Room: Coffee
 	},
 	ship: {
 		size: { s: 4, m: 6, h: 380, hm: 320 },
 		bg: '#ff7a45',
 		fg: 'var(--ink)',
-		Room: plain('Ship', () => [])
+		Room: Ship
 	},
 	card: {
 		size: { s: 3, m: 6, h: 380, hm: 270 },
 		bg: 'var(--mustard)',
 		fg: 'var(--ink)',
-		Room: plain('LinkedIn', link('linkedin'))
+		Room: BusinessCard
 	},
 	vending: {
 		size: { s: 12, m: 6, h: 540, hm: 930 },

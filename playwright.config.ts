@@ -31,6 +31,8 @@ export default defineConfig({
 		{ name: 'safari', use: { ...devices['iPhone 15'], viewport: { width: 390, height: 844 } } },
 		{
 			name: 'firefox',
+			// Headless Firefox draws on the processor: side by side, its pages drop to a few frames.
+			workers: 2,
 			use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }
 		}
 	]
