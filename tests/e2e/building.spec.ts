@@ -3,6 +3,7 @@ import { site } from '../../content/site';
 import { arrive, open } from './open';
 
 test('the panel reaches every floor', async ({ page }) => {
+	test.slow(); // Seven rides, one after another: about 14 s in Safari.
 	await open(page);
 	for (const id of ['f4', 'f3', 'f2', 'f1', 'b1', 'b2', 'rf']) {
 		const button = page.locator(`nav[aria-label="Elevator"] a[href="#${id}"]`);
@@ -69,12 +70,14 @@ test('the cabin closes its doors while moving', async ({ page }, info) => {
 	await expect(cabin).toContainText('4F');
 });
 
-test('the panel never covers what has the focus', async ({ page }) => {
-	await open(page);
-	await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
-	await page.keyboard.press('Tab');
-	for (const size of [page.viewportSize()!, { width: 320, height: 256 }]) {
-		await page.setViewportSize(size);
+for (const zoomed of [false, true]) {
+	test(`the panel never covers what has the focus${zoomed ? ' at 400 % zoom' : ''}`, async ({
+		page
+	}) => {
+		if (zoomed) await page.setViewportSize({ width: 320, height: 256 });
+		await open(page);
+		await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+		await page.keyboard.press('Tab');
 		const covered = await page.evaluate(async () => {
 			const names: string[] = [];
 			const panel = document.querySelector('nav[aria-label=Elevator]')!;
@@ -100,6 +103,6 @@ test('the panel never covers what has the focus', async ({ page }) => {
 			}
 			return names;
 		});
-		expect(covered, `at ${size.width}×${size.height}`).toEqual([]);
-	}
-});
+		expect(covered).toEqual([]);
+	});
+}

@@ -28,10 +28,15 @@ export default defineConfig({
 			name: 'desktop',
 			use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
 		},
-		{ name: 'safari', use: { ...devices['iPhone 15'], viewport: { width: 390, height: 844 } } },
+		// Headless Safari and Firefox draw on the processor: side by side, their pages drop to a few
+		// frames, so they run two at a time.
+		{
+			name: 'safari',
+			workers: 2,
+			use: { ...devices['iPhone 15'], viewport: { width: 390, height: 844 } }
+		},
 		{
 			name: 'firefox',
-			// Headless Firefox draws on the processor: side by side, its pages drop to a few frames.
 			workers: 2,
 			use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } }
 		}
