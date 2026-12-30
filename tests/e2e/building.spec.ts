@@ -68,3 +68,38 @@ test('the cabin closes its doors while moving', async ({ page }, info) => {
 	await expect(cabin).toHaveAttribute('data-doors', 'open');
 	await expect(cabin).toContainText('4F');
 });
+
+test('the panel never covers what has the focus', async ({ page }) => {
+	await open(page);
+	await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+	await page.keyboard.press('Tab');
+	for (const size of [page.viewportSize()!, { width: 320, height: 256 }]) {
+		await page.setViewportSize(size);
+		const covered = await page.evaluate(async () => {
+			const names: string[] = [];
+			const panel = document.querySelector('nav[aria-label=Elevator]')!;
+			const frame = () => new Promise(requestAnimationFrame);
+			for (const element of document.querySelectorAll<HTMLElement>(
+				'main :is(a, button):not([tabindex="-1"]), footer a'
+			)) {
+				if (element.getClientRects().length === 0) continue;
+				element.focus();
+				await frame();
+				await frame();
+				const text = document.createRange();
+				text.selectNodeContents(element);
+				const inside = text.getBoundingClientRect();
+				const box = inside.height > 0 ? inside : element.getBoundingClientRect();
+				const bar = panel.getBoundingClientRect();
+				const apart =
+					box.bottom <= bar.top ||
+					box.top >= bar.bottom ||
+					box.right <= bar.left ||
+					box.left >= bar.right;
+				if (!apart) names.push(element.textContent.trim() || element.ariaLabel || '?');
+			}
+			return names;
+		});
+		expect(covered, `at ${size.width}×${size.height}`).toEqual([]);
+	}
+});

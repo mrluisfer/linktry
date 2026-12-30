@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react';
 import type { Link } from '@content/schema.ts';
 import type { RoomProps } from '@/rooms/types.ts';
-import { Platform } from './Platform.tsx';
 import styles from './Train.module.css';
 
 /** The widest platform and what a wagon takes of it: enough copies must run to never see a gap. */
 const PLATFORM = 1240;
 const WAGON = 221;
+
+/** Without JavaScript the train never leaves, so it has to be moved by hand. */
+const BY_HAND = '[data-train] { overflow-x: auto !important; }';
 
 function Wagon({ link, copy }: { link: Link; copy: boolean }) {
 	return (
@@ -46,13 +48,16 @@ export function Train({ site: { links } }: RoomProps) {
 				</div>
 			</div>
 			<div className={styles.track} />
-			<Platform>
+			<noscript>
+				<style>{BY_HAND}</style>
+			</noscript>
+			<nav aria-label="All my links" data-train className={styles.platform}>
 				<div className={`loop ${styles.train}`} style={{ '--copies': copies } as CSSProperties}>
 					{Array.from({ length: copies }, (_, copy) =>
 						links.map((link) => <Wagon key={`${link.id}-${copy}`} link={link} copy={copy > 0} />)
 					)}
 				</div>
-			</Platform>
+			</nav>
 		</>
 	);
 }

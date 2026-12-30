@@ -1,5 +1,4 @@
 import type { Site } from '@content/schema.ts';
-import { getLink } from './lookup.ts';
 
 export const pageTitle = (site: Site) => `${site.name} — ${site.role}`;
 
@@ -35,7 +34,7 @@ export function buildJsonLd(site: Site): object {
 				'@type': 'Person',
 				'@id': id('person'),
 				name: site.name,
-				alternateName: getLink(site, 'x').handle.replace('@', ''),
+				alternateName: site.githubUser,
 				url: site.websiteUrl,
 				image: { '@type': 'ImageObject', url: image, caption: site.portrait.alt },
 				jobTitle: site.role,

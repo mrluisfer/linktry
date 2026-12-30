@@ -25,3 +25,10 @@ test('without JavaScript no project covers the next room', async ({ page }) => {
 	const live = (await page.locator('#b1').boundingBox())!;
 	expect(await bottom('[data-project]')).toBeLessThanOrEqual(live.y);
 });
+
+test('without JavaScript every wagon of the train can be reached', async ({ page }) => {
+	await page.goto('/');
+	for (const { url } of site.links) {
+		await page.locator(`[data-train] a[href="${url}"]:not([aria-hidden])`).click({ trial: true });
+	}
+});

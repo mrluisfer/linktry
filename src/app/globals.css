@@ -186,6 +186,11 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* What gets the focus stops above the panel, never behind it. */
+html {
+	scroll-padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + 80px);
+}
+
 @media (min-width: 780px) {
 	:root {
 		--gap: 12px;

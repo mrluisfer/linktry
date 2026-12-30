@@ -5,6 +5,8 @@ import { MAX_SPEED, resolve, step, type Ball, type Field, type Outcome } from '.
 const TAP = 5;
 /** The ball cannot be carried past here: from there on, it has to fly. */
 const CARRY_LIMIT = 0.6;
+/** Frames the keeper takes to go up, down and back. */
+const KEEPER_LAP = 210;
 const RESULTS: Record<Outcome, [text: string, lang: string]> = {
 	goal: ['ゴール!', 'ja'],
 	save: ['Saved!', 'en'],
@@ -25,7 +27,8 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	let goals = 0;
 	let hand: { x: number; y: number; at: number; moved: number } | null = null;
 
-	const keeperY = () => field.h * (0.45 + 0.13 * Math.sin(time * 1.5));
+	const keeperY = () => field.h * (0.45 + 0.13 * Math.sin((time / KEEPER_LAP) * Math.PI * 2));
+	const placeKeeper = () => gsap.set(keeper, { y: keeperY() - field.h * 0.45 });
 	const draw = () => gsap.set(button, { x: ball.x - home.x, y: ball.y - home.y, rotation: turn });
 	const goHome = () => {
 		ball = { ...home };
@@ -34,7 +37,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	const measure = () => {
 		field = { w: root.clientWidth, h: root.clientHeight, size: button.offsetWidth };
 		home = { x: button.offsetLeft, y: button.offsetTop, vx: 0, vy: 0 };
-		gsap.set(keeper, { y: keeperY() - field.h * 0.45 });
+		placeKeeper();
 		goHome();
 	};
 
@@ -82,6 +85,9 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 			gsap.ticker.add(fly);
 			return;
 		}
+		// He waits somewhere else for each shot: standing still, he would stop every tap on a phone.
+		time = gsap.utils.random(0, KEEPER_LAP);
+		placeKeeper();
 		const outcome = resolve(ball, keeperY(), field);
 		if (outcome === 'goal') score();
 		else announce(outcome);
@@ -127,8 +133,8 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 
 	measure();
 	onFrame((dt) => {
-		time += dt * 0.02;
-		gsap.set(keeper, { y: keeperY() - field.h * 0.45 });
+		time += dt;
+		placeKeeper();
 	});
 
 	button.addEventListener('pointerdown', grab);

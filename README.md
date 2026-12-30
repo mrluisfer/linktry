@@ -75,7 +75,8 @@ something is missing or an address is wrong.
 }
 ```
 
-**A link.** Add it to `links`: it becomes a wagon and joins the search engine data.
+**A link.** Add it to `links`: it becomes a wagon and joins the search engine data. Taking one out also means
+taking its room off `floors`, if it has one: the build tells you which.
 
 **A photo.** Save it in `public/images/instagram/` and add it to `photos` with an `alt` that says what is
 in it.

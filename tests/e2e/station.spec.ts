@@ -30,3 +30,21 @@ test('the footer links to the code with its stars', async ({ page }) => {
 		/\d+/
 	);
 });
+
+test('while it waits, the train shows that more wagons follow', async ({ playwright, baseURL }, {
+	project
+}) => {
+	test.skip(project.name !== 'desktop', 'Only Chrome can be asked to show its scrollbars');
+	const browser = await playwright.chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+	const page = await browser.newPage({
+		baseURL,
+		reducedMotion: 'reduce',
+		viewport: { width: 1440, height: 900 }
+	});
+	await open(page, '/#b2');
+	const bar = await page
+		.locator('[data-train]')
+		.evaluate((element: HTMLElement) => element.offsetHeight - element.clientHeight);
+	await browser.close();
+	expect(bar).toBeGreaterThanOrEqual(8);
+});

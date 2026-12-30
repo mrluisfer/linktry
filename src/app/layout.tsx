@@ -3,7 +3,6 @@ import { fontVariables } from '@/fonts';
 import { BOOT_SCRIPT } from '@/lib/boot-script.ts';
 import { content } from '@/lib/content.ts';
 import { pageTitle } from '@/lib/json-ld.ts';
-import { getLink } from '@/lib/lookup.ts';
 import './globals.css';
 
 const [firstName, ...lastName] = content.name.split(' ');
@@ -24,13 +23,13 @@ export const metadata: Metadata = {
 		locale: 'en_US',
 		firstName,
 		lastName: lastName.join(' '),
-		username: getLink(content, 'github').handle
+		username: content.githubUser
 	},
 	twitter: {
 		card: 'summary_large_image',
 		title: pageTitle(content),
 		description: content.description,
-		creator: getLink(content, 'x').handle
+		creator: content.links.find((link) => link.id === 'x')?.handle
 	}
 };
 

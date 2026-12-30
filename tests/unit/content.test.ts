@@ -42,9 +42,29 @@ test('rejects a room that appears twice', () => {
 
 test('rejects content without a link or project that a room needs', () => {
 	const links = site.links.filter((link) => link.id !== 'twitch');
-	expect(checkContent({ ...site, links }, 'public')).toEqual(['links: "twitch" is required']);
+	expect(checkContent({ ...site, links }, 'public')).toEqual([
+		'links: "twitch" is required by the room "twitch"'
+	]);
 	const projects = site.projects.filter((project) => project.id !== 'nvim');
-	expect(checkContent({ ...site, projects }, 'public')).toEqual(['projects: "nvim" is required']);
+	expect(checkContent({ ...site, projects }, 'public')).toEqual([
+		'projects: "nvim" is required by the room "desk"'
+	]);
+});
+
+test('a link or project can go away together with its room', () => {
+	for (const id of site.links.map((link) => link.id)) {
+		const links = site.links.filter((link) => link.id !== id);
+		const room = { instagram: 'photos', linkedin: 'card' }[id] ?? id;
+		const floors = site.floors.map((floor) => ({
+			...floor,
+			rooms: floor.rooms.filter((candidate) => candidate !== room)
+		}));
+		expect(checkContent({ ...site, links, floors }, 'public')).toEqual([]);
+	}
+	const projects = site.projects.filter((project) => project.id !== 'nvim');
+	const floors = structuredClone(site.floors);
+	floors[0]!.rooms = floors[0]!.rooms.filter((room) => room !== 'desk');
+	expect(checkContent({ ...site, projects, floors }, 'public')).toEqual([]);
 });
 
 test('rejects a repeated id', () => {

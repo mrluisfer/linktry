@@ -77,3 +77,20 @@ test('without a connection for its scene, a room stays complete', async ({ page 
 	await expect(page.locator('[data-room=la-reta]').getByRole('link')).toBeVisible();
 	expect(errors).toEqual([]);
 });
+
+test('with reduced motion the keeper can be beaten with taps alone', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await open(page, '/#f3');
+	const ball = page.getByRole('button', { name: 'Kick the ball' });
+	await expect(async () => {
+		await ball.evaluate((element: HTMLElement) => element.click());
+		await expect(page.locator('[data-room=la-reta] [data-result]')).not.toBeEmpty({ timeout: 300 });
+	}).toPass();
+	const shots = 80;
+	await ball.evaluate((element: HTMLElement, times) => {
+		for (let i = 0; i < times; i++) element.click();
+	}, shots);
+	const goals = Number(await page.getByTestId('goals').textContent());
+	expect(goals).toBeGreaterThan(0);
+	expect(goals).toBeLessThan(shots);
+});

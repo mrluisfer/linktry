@@ -19,18 +19,17 @@ export const ROOM_IDS = [
 	'train'
 ] as const;
 
-/** Links and projects that a room shows by name: removing one would leave that room without a door. */
-const REQUIRED_LINKS = [
-	'instagram',
-	'x',
-	'github',
-	'linkedin',
-	'spotify',
-	'twitch',
-	'figma',
-	'leetcode'
-];
-const REQUIRED_PROJECTS = ['nvim', 'la-reta'];
+/** The link or project that a room opens: while the room is on a floor, it cannot go away. */
+const DOORS: Partial<Record<(typeof ROOM_IDS)[number], { link: string } | { project: string }>> = {
+	desk: { project: 'nvim' },
+	github: { link: 'github' },
+	figma: { link: 'figma' },
+	leetcode: { link: 'leetcode' },
+	'la-reta': { project: 'la-reta' },
+	twitch: { link: 'twitch' },
+	card: { link: 'linkedin' },
+	photos: { link: 'instagram' }
+};
 
 const text = z.string().min(1);
 const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'use a color like #ff5c39');
@@ -84,13 +83,6 @@ function unique(
 	}
 }
 
-function required(report: Report, path: string, ids: string[], needed: string[]) {
-	for (const id of needed) {
-		if (!ids.includes(id))
-			report.addIssue({ code: 'custom', path: [path], message: `"${id}" is required` });
-	}
-}
-
 export const siteSchema = z
 	.object({
 		/** Official address: canonical URL, sitemap and shared images derive from it. */
@@ -129,8 +121,16 @@ export const siteSchema = z
 		);
 		const rooms = new Set<string>();
 		site.floors.forEach((item, i) => unique(report, ['floors', i, 'rooms'], item.rooms, rooms));
-		required(report, 'links', links, REQUIRED_LINKS);
-		required(report, 'projects', projects, REQUIRED_PROJECTS);
+		for (const room of rooms) {
+			const door = DOORS[room as RoomId];
+			if (!door) continue;
+			const [path, id, ids] =
+				'link' in door ? ['links', door.link, links] : ['projects', door.project, projects];
+			if (!ids.includes(id)) {
+				const message = `"${id}" is required by the room "${room}"`;
+				report.addIssue({ code: 'custom', path: [path], message });
+			}
+		}
 	});
 
 export type Site = z.infer<typeof siteSchema>;

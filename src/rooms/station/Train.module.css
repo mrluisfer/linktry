@@ -44,11 +44,30 @@
 	background: repeating-linear-gradient(90deg, #4a4360 0 12px, #0000 12px 34px), #241d38;
 }
 
+/* Room above for a wagon to lift and below for the scrollbar, so nothing moves when it shows. */
 .platform {
 	position: absolute;
-	inset: auto 0 30px;
+	inset: auto 0 20px;
+	height: 134px;
 	padding-top: 12px;
 	overflow-x: clip;
+}
+
+/* Only drawn while the train waits. Safari and Chrome keep it in sight when it is styled like this. */
+.platform::-webkit-scrollbar {
+	height: 10px;
+}
+
+.platform::-webkit-scrollbar-thumb {
+	border-radius: 99px;
+	background: var(--cream);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+	.platform {
+		scrollbar-width: thin;
+		scrollbar-color: var(--cream) transparent;
+	}
 }
 
 .train {
@@ -61,7 +80,6 @@
 :global([data-motion='paused']) .platform,
 .platform:has(:focus-visible) {
 	overflow-x: auto;
-	scrollbar-width: none;
 }
 
 /* With the keyboard it waits at the start of the line, where the browser can reach any wagon. */
