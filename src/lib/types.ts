@@ -37,7 +37,7 @@ export type ActionIconKey =
 
 export type ProfileIconKey = 'mail' | 'map' | 'quote' | 'portfolio';
 
-/** Entrance animation applied by the `reveal` action when a node scrolls in. */
+/** Entrance animation applied by the `reveal` attachment when a node scrolls in. */
 export type RevealAnimation = 'slideLeft' | 'slideRight' | 'blurIn' | 'fadeUp';
 
 export interface ProfileDetail {

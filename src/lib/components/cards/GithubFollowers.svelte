@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatCount } from '$lib/utils/format';
+	import { formatCount } from '#lib/utils/format.js';
 
 	interface Props {
 		username: string;
@@ -37,7 +37,7 @@
 
 {#if value != null}
 	<div class="shrink-0 text-right">
-		<p class="text-lg font-semibold leading-none text-[var(--text)]">{formatCount(value)}</p>
+		<p class="text-lg leading-none font-semibold text-[var(--text)]">{formatCount(value)}</p>
 		<p class="mt-1 text-xs text-[var(--text-3)]">followers</p>
 	</div>
 {/if}

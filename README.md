@@ -37,7 +37,7 @@ Profile on the left, an advanced **masonry** board of cards on the right — ins
 
 | Area      | Choice                                             |
 | --------- | -------------------------------------------------- |
-| Framework | SvelteKit 2, Svelte 5 (runes)                      |
+| Framework | SvelteKit 3, Svelte 5 (runes)                      |
 | Language  | TypeScript (strict)                                |
 | Styling   | Tailwind CSS 4 + CSS custom properties             |
 | Build     | Vite                                               |
@@ -46,7 +46,7 @@ Profile on the left, an advanced **masonry** board of cards on the right — ins
 
 ## 🚀 Getting started
 
-Requires **Node.js 18+**.
+Requires **Node.js 26** (enforced through `engines` + `engine-strict`).
 
 ```sh
 # install dependencies
@@ -78,7 +78,7 @@ src/
 │  │  ├─ profile.ts           #   left column
 │  │  ├─ sections.ts          #   cards (social · work · projects)
 │  │  └─ index.ts
-│  ├─ actions/reveal.ts       # Shared IntersectionObserver reveal action
+│  ├─ attachments/reveal.ts   # Shared IntersectionObserver reveal attachment
 │  ├─ utils/                  # cn · formatCount
 │  └─ components/
 │     ├─ Seo.svelte

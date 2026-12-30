@@ -1,4 +1,4 @@
-import { site } from '$lib/config';
+import { site } from '#lib/config.js';
 
 // Prerendered at build time → served as a static XML file.
 export const prerender = true;

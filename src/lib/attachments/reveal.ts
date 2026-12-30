@@ -1,5 +1,5 @@
-import type { Action } from 'svelte/action';
-import type { RevealAnimation } from '$lib/types';
+import type { Attachment } from 'svelte/attachments';
+import type { RevealAnimation } from '#lib/types.js';
 
 interface RevealParams {
 	animation?: RevealAnimation;
@@ -35,20 +35,21 @@ function getObserver(): IntersectionObserver {
 	return observer;
 }
 
-export const reveal: Action<HTMLElement, RevealParams | undefined> = (node, params = {}) => {
-	node.dataset.reveal = params.animation ?? 'fadeUp';
-	if (params.delay) node.style.setProperty('--reveal-delay', `${params.delay}s`);
+export function reveal({
+	animation = 'fadeUp',
+	delay
+}: RevealParams = {}): Attachment<HTMLElement> {
+	return (node) => {
+		node.dataset.reveal = animation;
+		if (delay) node.style.setProperty('--reveal-delay', `${delay}s`);
 
-	if (reducedMotion || !supportsIO) {
-		node.dataset.revealed = 'true';
-		return;
-	}
-
-	getObserver().observe(node);
-
-	return {
-		destroy() {
-			observer?.unobserve(node);
+		if (reducedMotion || !supportsIO) {
+			node.dataset.revealed = 'true';
+			return;
 		}
+
+		getObserver().observe(node);
+
+		return () => observer?.unobserve(node);
 	};
-};
+}

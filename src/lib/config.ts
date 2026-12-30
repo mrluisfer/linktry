@@ -8,7 +8,7 @@ export const site = {
 	name: 'Luis Alvarez — Bento',
 	shortName: 'Luis Alvarez',
 	locale: 'en_US',
-	twitter: '@mrluisfer_',
+	twitter: '@_mrluisfer',
 	/** ISO country of the person, used for structured data. */
 	country: 'MX',
 	/** Source repository for this project — powers the profile "View source" button. */

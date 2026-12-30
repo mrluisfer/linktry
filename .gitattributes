@@ -1,0 +1,2 @@
+# Always check out with LF so Prettier passes on Windows too.
+* text=auto eol=lf

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ProfileContent } from '$lib/types';
-	import { site } from '$lib/config';
+	import type { ProfileContent } from '#lib/types.js';
+	import { site } from '#lib/config.js';
 	import Avatar from './Avatar.svelte';
 	import ProfileDetail from './ProfileDetail.svelte';
 	import ThemeToggle from './ThemeToggle.svelte';

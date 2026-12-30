@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { YoutubeEmbedCardItem } from '$lib/types';
+	import type { YoutubeEmbedCardItem } from '#lib/types.js';
 
 	let { card }: { card: YoutubeEmbedCardItem } = $props();
 

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { ProfileDetail } from '$lib/types';
-	import { reveal } from '$lib/actions/reveal';
+	import type { ProfileDetail } from '#lib/types.js';
+	import { reveal } from '#lib/attachments/reveal.js';
 	import Icon from '../icons/Icon.svelte';
-	import { cn } from '$lib/utils/cn';
+	import { cn } from '#lib/utils/cn.js';
 
 	let { detail }: { detail: ProfileDetail } = $props();
 
@@ -18,15 +18,15 @@
 	>
 		<Icon name={detail.icon} size={16} />
 	</span>
-	<span class={cn('text-sm leading-snug text-[var(--text-2)] transition-colors', hoverTextColor)}
-		>{detail.text}</span
-	>
+	<span class={cn('text-sm leading-snug text-[var(--text-2)] transition-colors', hoverTextColor)}>
+		{detail.text}
+	</span>
 {/snippet}
 
 {#if detail.href}
 	<a
 		href={detail.href}
-		use:reveal={{ animation: detail.animation, delay: detail.delay }}
+		{@attach reveal({ animation: detail.animation, delay: detail.delay })}
 		class="reveal group flex items-center gap-3 rounded-xl px-1 py-1 transition-colors hover:text-[var(--text)]"
 		target={detail.href.startsWith('http') ? '_blank' : undefined}
 		rel={detail.href.startsWith('http') ? 'noreferrer' : undefined}
@@ -35,7 +35,7 @@
 	</a>
 {:else}
 	<div
-		use:reveal={{ animation: detail.animation, delay: detail.delay }}
+		{@attach reveal({ animation: detail.animation, delay: detail.delay })}
 		class="reveal flex items-center gap-3 px-1 py-1"
 	>
 		{@render inner()}

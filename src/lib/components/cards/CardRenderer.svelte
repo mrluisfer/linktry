@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CardItem } from '$lib/types';
+	import type { CardItem } from '#lib/types.js';
 	import LinkCard from './LinkCard.svelte';
 	import YoutubeEmbedCard from './YoutubeEmbedCard.svelte';
 

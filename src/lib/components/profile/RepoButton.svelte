@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '../icons/Icon.svelte';
-	import { formatCount } from '$lib/utils/format';
+	import { formatCount } from '#lib/utils/format.js';
 
 	interface Props {
 		url: string;

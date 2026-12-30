@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { LinkCardItem } from '$lib/types';
+	import type { LinkCardItem } from '#lib/types.js';
 	import Icon from '../icons/Icon.svelte';
 	import CardImages from './CardImages.svelte';
 	import GithubCalendar from './GithubCalendar.svelte';
 	import GithubFollowers from './GithubFollowers.svelte';
-	import { formatCount } from '$lib/utils/format';
+	import { formatCount } from '#lib/utils/format.js';
 
 	let { card }: { card: LinkCardItem } = $props();
 
@@ -59,7 +59,7 @@
 				<GithubFollowers username={github.username} fallback={card.followerCount} />
 			{:else if card.followerCount != null}
 				<div class="shrink-0 text-right">
-					<p class="text-lg font-semibold leading-none text-[var(--text)]">
+					<p class="text-lg leading-none font-semibold text-[var(--text)]">
 						{formatCount(card.followerCount)}
 					</p>
 					<p class="mt-1 text-xs text-[var(--text-3)]">

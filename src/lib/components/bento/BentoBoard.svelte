@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CardSection } from '$lib/types';
+	import type { CardSection } from '#lib/types.js';
 	import Section from './Section.svelte';
 
 	let { sections }: { sections: CardSection[] } = $props();

@@ -1,4 +1,4 @@
-import type { CardSection } from '$lib/types';
+import type { CardSection } from '#lib/types.js';
 
 /**
  * Card content grouped by section. Each section renders as one masonry block.
@@ -32,7 +32,7 @@ const social: CardSection = {
 			id: 'twitter',
 			type: 'link',
 			platform: 'Twitter',
-			username: '@mrluisfer_',
+			username: '@_mrluisfer',
 			url: 'https://twitter.com/_mrluisfer',
 			icon: 'twitter',
 			actionIcon: 'at-sign',

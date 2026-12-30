@@ -7,7 +7,7 @@
 ## Project Overview
 
 **Linktry** is a Bento-style link-in-bio (profile left, masonry board of cards right),
-built with **SvelteKit 2 + Svelte 5 runes + Tailwind CSS 4**. A SvelteKit port of the
+built with **SvelteKit 3 + Svelte 5 runes + Tailwind CSS 4**. A SvelteKit port of the
 React project [`bento-me`](https://github.com/mrluisfer/bento-me). See `README.md` for
 the full write-up.
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { content } from '$lib';
-	import { buildSeo } from '$lib/seo';
-	import { theme } from '$lib/theme.svelte';
-	import Seo from '$lib/components/Seo.svelte';
-	import ProfilePanel from '$lib/components/profile/ProfilePanel.svelte';
-	import BentoBoard from '$lib/components/bento/BentoBoard.svelte';
+	import { content } from '#lib';
+	import { buildSeo } from '#lib/seo.js';
+	import { theme } from '#lib/theme.svelte.js';
+	import Seo from '#lib/components/Seo.svelte';
+	import ProfilePanel from '#lib/components/profile/ProfilePanel.svelte';
+	import BentoBoard from '#lib/components/bento/BentoBoard.svelte';
 
 	const { profile, sections } = content;
 	const seo = buildSeo(content);

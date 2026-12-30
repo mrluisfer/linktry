@@ -1,4 +1,4 @@
-import type { ProfileContent } from '$lib/types';
+import type { ProfileContent } from '#lib/types.js';
 
 export const profile: ProfileContent = {
 	avatar: {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { site } from '$lib/config';
-	import type { SeoData } from '$lib/seo';
+	import { site } from '#lib/config.js';
+	import type { SeoData } from '#lib/seo.js';
 
 	let { seo }: { seo: SeoData } = $props();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { CardItem } from '$lib/types';
+	import type { CardItem } from '#lib/types.js';
 	import CardRenderer from '../cards/CardRenderer.svelte';
-	import { reveal } from '$lib/actions/reveal';
+	import { reveal } from '#lib/attachments/reveal.js';
 
 	let { items }: { items: CardItem[] } = $props();
 
@@ -13,7 +13,7 @@
 <div class="masonry">
 	{#each items as item, i (item.id)}
 		<div
-			use:reveal={{ animation: 'fadeUp', delay: Math.min(i * 0.05, 0.3) }}
+			{@attach reveal({ animation: 'fadeUp', delay: Math.min(i * 0.05, 0.3) })}
 			class="reveal mb-4 break-inside-avoid"
 		>
 			<CardRenderer card={item} />

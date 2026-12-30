@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { GithubCalendarConfig } from '$lib/types';
+	import type { GithubCalendarConfig } from '#lib/types.js';
 
 	let { config }: { config: GithubCalendarConfig } = $props();
 

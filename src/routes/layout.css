@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
 
 /* ============================================================
    Design tokens — single source of truth for color, driven by
@@ -183,7 +182,7 @@ body {
 
 /* ============================================================
    Reveal-on-scroll — GPU-only (opacity/transform), driven by the
-   `reveal` action. Falls back to fully visible without motion.
+   `reveal` attachment. Falls back to fully visible without motion.
    ============================================================ */
 [data-reveal] {
 	opacity: 0;

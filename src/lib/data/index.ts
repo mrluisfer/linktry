@@ -1,4 +1,4 @@
-import type { AppContent } from '$lib/types';
+import type { AppContent } from '#lib/types.js';
 import { profile } from './profile';
 import { sections } from './sections';
 

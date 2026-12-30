@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CardSection } from '$lib/types';
+	import type { CardSection } from '#lib/types.js';
 	import Masonry from './Masonry.svelte';
 
 	let { section }: { section: CardSection } = $props();
@@ -8,7 +8,7 @@
 <section aria-labelledby="section-{section.id}" class="flex flex-col gap-4">
 	<h2
 		id="section-{section.id}"
-		class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-3)]"
+		class="text-xs font-semibold tracking-[0.14em] text-[var(--text-3)] uppercase"
 	>
 		{section.label}
 	</h2>

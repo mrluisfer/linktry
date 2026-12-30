@@ -13,7 +13,7 @@
 </script>
 
 <div
-	class="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface-2)] ring-4 ring-[var(--surface)] shadow-lg"
+	class="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface-2)] shadow-lg ring-4 ring-[var(--surface)]"
 >
 	{#if failed}
 		<span class="text-2xl font-semibold text-[var(--text-2)]">{fallback}</span>
