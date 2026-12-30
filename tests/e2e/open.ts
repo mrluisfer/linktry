@@ -4,3 +4,21 @@ import type { Page } from '@playwright/test';
 export async function open(page: Page, path = '/') {
 	await page.goto(path, { waitUntil: 'networkidle' });
 }
+
+/** Waits for the elevator to stop: Firefox drops clicks that Playwright sends mid-scroll. */
+export async function arrive(page: Page) {
+	await page.evaluate(
+		() =>
+			new Promise<void>((done) => {
+				let last = scrollY;
+				let still = 0;
+				const look = () => {
+					still = scrollY === last ? still + 1 : 0;
+					last = scrollY;
+					if (still > 12) done();
+					else requestAnimationFrame(look);
+				};
+				look();
+			})
+	);
+}

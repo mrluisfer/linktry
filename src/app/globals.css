@@ -233,3 +233,12 @@ body {
 		background: color-mix(in srgb, var(--wall) 94%, transparent);
 	}
 }
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		transition-delay: 0s !important;
+	}
+}

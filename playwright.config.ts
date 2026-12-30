@@ -6,7 +6,7 @@ export default defineConfig({
 	testDir: 'tests/e2e',
 	fullyParallel: true,
 	timeout: 20_000,
-	workers: 4,
+	workers: process.env.CI ? 2 : 6,
 	reporter: [['list']],
 	use: { baseURL, trace: 'retain-on-failure', actionTimeout: 5000 },
 	webServer: {

@@ -28,6 +28,17 @@
 	font-size: clamp(15px, 13.9cqw, 22px);
 }
 
+.tag .title {
+	width: fit-content;
+	margin: 0 0 -4px -4px;
+	padding: 11px 16px;
+	border-radius: 99px;
+	background: rgb(27 22 38 / 0.82);
+	font: 700 14px/1 var(--font-zen);
+	letter-spacing: 0;
+	color: #fff;
+}
+
 .text {
 	max-width: 34ch;
 	margin-top: 6px;

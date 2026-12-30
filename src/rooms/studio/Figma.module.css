@@ -1,0 +1,204 @@
+/*
+ * The selection goes from wide (100 % × 82.6 % of this box) to tall (64.3 % × 100 %) and back.
+ * Each part fills the box and moves by a share of it, so sides and corners always meet.
+ */
+.selection {
+	position: absolute;
+	top: 18%;
+	left: 13%;
+	width: 52%;
+	height: 46%;
+}
+
+.part {
+	position: absolute;
+	inset: 0;
+	animation: 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+
+.shape {
+	inset: 7px;
+	background: var(--mustard);
+	clip-path: inset(0 0 17.4% 0 round 14px);
+	animation-name: shape;
+}
+
+.warm {
+	background: var(--coral);
+	opacity: 0;
+	animation-name: warm;
+}
+
+.top,
+.left {
+	background: #fff;
+	transform-origin: 0 0;
+}
+
+.top {
+	bottom: auto;
+	height: 2px;
+	animation-name: narrow;
+}
+
+.left {
+	right: auto;
+	width: 2px;
+	transform: scaleY(0.826);
+	animation-name: tall;
+}
+
+.right {
+	animation-name: right;
+}
+
+.right > .left {
+	right: 0;
+	left: auto;
+}
+
+.bottom {
+	transform: translateY(-17.4%);
+	animation-name: bottom;
+}
+
+.bottom > .top {
+	top: auto;
+	bottom: 0;
+}
+
+.corner {
+	transform: translateY(-17.4%);
+	animation-name: corner;
+}
+
+.handle {
+	position: absolute;
+	top: -5px;
+	left: -5px;
+	width: 9px;
+	height: 9px;
+	outline: 2px solid var(--grape);
+	background: #fff;
+}
+
+.bottom > .handle,
+.corner > .handle {
+	top: auto;
+	bottom: -5px;
+}
+
+.end {
+	right: -5px;
+	left: auto;
+}
+
+.cursor {
+	position: absolute;
+	top: 100%;
+	left: 100%;
+	width: 70px;
+}
+
+.name {
+	position: absolute;
+	top: 20px;
+	left: 18px;
+	padding: 6px 9px;
+	border-radius: 4px 12px 12px;
+	background: var(--ink);
+	font-size: 12.5px;
+	line-height: 1;
+	color: var(--cream);
+}
+
+@keyframes shape {
+	0%,
+	12%,
+	80%,
+	100% {
+		clip-path: inset(0 0 17.4% 0 round 14px);
+	}
+	38%,
+	55% {
+		clip-path: inset(0 35.7% 0 0 round 60px);
+	}
+}
+
+@keyframes warm {
+	0%,
+	12%,
+	80%,
+	100% {
+		opacity: 0;
+	}
+	38%,
+	55% {
+		opacity: 1;
+	}
+}
+
+@keyframes narrow {
+	0%,
+	12%,
+	80%,
+	100% {
+		transform: none;
+	}
+	38%,
+	55% {
+		transform: scaleX(0.643);
+	}
+}
+
+@keyframes tall {
+	0%,
+	12%,
+	80%,
+	100% {
+		transform: scaleY(0.826);
+	}
+	38%,
+	55% {
+		transform: none;
+	}
+}
+
+@keyframes right {
+	0%,
+	12%,
+	80%,
+	100% {
+		transform: none;
+	}
+	38%,
+	55% {
+		transform: translateX(-35.7%);
+	}
+}
+
+@keyframes bottom {
+	0%,
+	12%,
+	80%,
+	100% {
+		transform: translateY(-17.4%);
+	}
+	38%,
+	55% {
+		transform: none;
+	}
+}
+
+@keyframes corner {
+	0%,
+	12%,
+	80%,
+	100% {
+		transform: translateY(-17.4%);
+	}
+	38%,
+	55% {
+		transform: translateX(-35.7%);
+	}
+}

@@ -11,6 +11,7 @@ export function Caption({
 	href,
 	small,
 	top,
+	tag,
 	children
 }: {
 	title: string;
@@ -18,9 +19,11 @@ export function Caption({
 	href?: string;
 	small?: boolean;
 	top?: boolean;
+	/** Paints the title as a label, to read it over a picture. */
+	tag?: boolean;
 	children?: ReactNode;
 }) {
-	const classes = [styles.caption, small && styles.small, top && styles.top];
+	const classes = [styles.caption, small && styles.small, top && styles.top, tag && styles.tag];
 	return (
 		<div data-caption className={classes.filter(Boolean).join(' ')}>
 			<h3 className={styles.title}>

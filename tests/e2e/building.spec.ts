@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { site } from '../../content/site';
-import { open } from './open';
+import { arrive, open } from './open';
 
 test('the panel reaches every floor', async ({ page }) => {
 	await open(page);
 	for (const id of ['f4', 'f3', 'f2', 'f1', 'b1', 'b2', 'rf']) {
 		const button = page.locator(`nav[aria-label="Elevator"] a[href="#${id}"]`);
+		await arrive(page);
 		await button.click();
 		await expect(button).toHaveAttribute('aria-current', 'true');
 	}

@@ -2,6 +2,11 @@ import type { RoomId, Site } from '@content/schema.ts';
 import { getLink, getProject } from '@/lib/lookup.ts';
 import { Caption } from '@/ui/Caption.tsx';
 import { Go } from '@/ui/Go.tsx';
+import { Desk } from './studio/Desk.tsx';
+import { Figma } from './studio/Figma.tsx';
+import { GithubTower } from './studio/GithubTower.tsx';
+import { Leetcode } from './studio/Leetcode.tsx';
+import { Portfolio } from './studio/Portfolio.tsx';
 import type { RoomDef, RoomProps } from './types.ts';
 
 type Door = { label: string; href: string };
@@ -20,12 +25,6 @@ function plain(title: string, doors: (site: Site) => Door[]) {
 	};
 }
 
-const cover = (id: string) =>
-	function PlainCover({ site }: RoomProps) {
-		const { label, url } = getLink(site, id);
-		return <Caption small title={label} href={url} />;
-	};
-
 const link = (id: string) => (site: Site) => {
 	const { label, url } = getLink(site, id);
 	return [{ label, href: url }];
@@ -40,31 +39,33 @@ export const rooms: Record<RoomId, RoomDef> = {
 		size: { s: 7, m: 6, h: 380, hm: 390 },
 		bg: 'var(--grape)',
 		fg: 'var(--cream)',
-		Room: plain('Desk', project('nvim'))
+		scene: 'desk',
+		Room: Desk
 	},
 	github: {
 		size: { s: 5, m: 6, h: 380, hm: 340 },
 		bg: '#1a1244',
 		fg: 'var(--cream)',
-		Room: plain('GitHub', link('github'))
+		Room: GithubTower
 	},
 	portfolio: {
 		size: { s: 6, m: 6, h: 230, hm: 210 },
 		bg: 'var(--cream)',
 		fg: 'var(--ink)',
-		Room: plain('Portfolio', (site) => [{ label: 'Portfolio', href: site.websiteUrl }])
+		Room: Portfolio
 	},
 	figma: {
 		size: { s: 3, m: 3, h: 230, hm: 210 },
 		bg: '#1b796e',
 		fg: 'var(--cream)',
-		Room: cover('figma')
+		Room: Figma
 	},
 	leetcode: {
 		size: { s: 3, m: 3, h: 230, hm: 210 },
 		bg: 'var(--mustard)',
 		fg: 'var(--ink)',
-		Room: cover('leetcode')
+		scene: 'leetcode',
+		Room: Leetcode
 	},
 	'la-reta': {
 		size: { s: 8, m: 6, h: 480, hm: 400, rows: 2 },
