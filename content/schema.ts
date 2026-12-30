@@ -1,0 +1,141 @@
+import { z } from 'zod';
+
+/** Every room of the building. Each one has its component in src/rooms/registry.tsx. */
+export const ROOM_IDS = [
+	'desk',
+	'github',
+	'portfolio',
+	'figma',
+	'leetcode',
+	'la-reta',
+	'twitch',
+	'video',
+	'coffee',
+	'ship',
+	'card',
+	'vending',
+	'stage',
+	'photos',
+	'train'
+] as const;
+
+/** Links and projects that a room shows by name: removing one would leave that room without a door. */
+const REQUIRED_LINKS = [
+	'instagram',
+	'x',
+	'github',
+	'linkedin',
+	'spotify',
+	'twitch',
+	'figma',
+	'leetcode'
+];
+const REQUIRED_PROJECTS = ['nvim', 'la-reta'];
+
+const text = z.string().min(1);
+const color = z.string().regex(/^#[0-9a-f]{6}$/i, 'use a color like #ff5c39');
+const image = z.object({ src: text, alt: text });
+
+const link = z.object({
+	id: text,
+	label: text,
+	handle: text,
+	url: z.url(),
+	/** Shown next to the link when the number is kept by hand. */
+	count: text.optional(),
+	color
+});
+
+const project = z.object({
+	id: text,
+	name: text,
+	/** The label under the can: nine characters fit. */
+	short: text.max(9),
+	url: z.url(),
+	summary: text,
+	image: text,
+	color,
+	tech: z.array(text).optional(),
+	year: z.number().int().optional(),
+	longDescription: text.optional()
+});
+
+const floor = z.object({
+	id: z.enum(['f4', 'f3', 'f2', 'f1', 'b1', 'b2']),
+	sign: text,
+	name: text,
+	jp: text,
+	rooms: z.array(z.enum(ROOM_IDS)).min(1)
+});
+
+type Report = {
+	addIssue: (issue: { code: 'custom'; path: (string | number)[]; message: string }) => void;
+};
+
+function unique(
+	report: Report,
+	path: (string | number)[],
+	ids: string[],
+	seen = new Set<string>()
+) {
+	for (const id of ids) {
+		if (seen.has(id)) report.addIssue({ code: 'custom', path, message: `"${id}" is repeated` });
+		seen.add(id);
+	}
+}
+
+function required(report: Report, path: string, ids: string[], needed: string[]) {
+	for (const id of needed) {
+		if (!ids.includes(id))
+			report.addIssue({ code: 'custom', path: [path], message: `"${id}" is required` });
+	}
+}
+
+export const siteSchema = z
+	.object({
+		/** Official address: canonical URL, sitemap and shared images derive from it. */
+		url: z.url().refine((url) => !url.endsWith('/'), 'leave out the last slash'),
+		name: text,
+		role: text,
+		greeting: text,
+		description: text,
+		/** ISO country code, for search engines. */
+		country: text.length(2),
+		location: text,
+		email: z.email(),
+		websiteUrl: z.url(),
+		repositoryUrl: z.url(),
+		githubUser: text,
+		quote: text,
+		portrait: image,
+		knowsAbout: z.array(text),
+		links: z.array(link),
+		/** The vending machine holds nine cans. */
+		projects: z.array(project).min(1).max(9),
+		photos: z.array(image).min(2),
+		music: z.object({ title: text, line: text, url: z.url(), count: text, cover: text }),
+		video: z.object({ id: text, title: text, author: text }),
+		floors: z.array(floor).min(1)
+	})
+	.superRefine((site, report) => {
+		const links = site.links.map((item) => item.id);
+		const projects = site.projects.map((item) => item.id);
+		unique(report, ['links'], links);
+		unique(report, ['projects'], projects);
+		unique(
+			report,
+			['floors'],
+			site.floors.map((item) => item.id)
+		);
+		const rooms = new Set<string>();
+		site.floors.forEach((item, i) => unique(report, ['floors', i, 'rooms'], item.rooms, rooms));
+		required(report, 'links', links, REQUIRED_LINKS);
+		required(report, 'projects', projects, REQUIRED_PROJECTS);
+	});
+
+export type Site = z.infer<typeof siteSchema>;
+export type Link = z.infer<typeof link>;
+export type Project = z.infer<typeof project>;
+export type Floor = z.infer<typeof floor>;
+export type FloorId = Floor['id'];
+export type RoomId = (typeof ROOM_IDS)[number];

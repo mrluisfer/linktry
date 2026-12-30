@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"dev": "next dev",
-		"build": "next build",
+		"build": "node scripts/check-content.ts && next build",
 		"start": "next start",
 		"check": "next typegen && tsc --noEmit",
 		"lint": "prettier --check . && eslint .",
