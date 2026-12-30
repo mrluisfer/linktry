@@ -1,0 +1,17 @@
+.building {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--gap);
+	max-width: 1240px;
+	margin: auto;
+	padding: var(--gap);
+	border-radius: 34px 34px 44px 44px;
+	background: var(--wall);
+}
+
+@media (min-width: 780px) {
+	.building {
+		grid-template-columns: 104px minmax(0, 1fr);
+	}
+}

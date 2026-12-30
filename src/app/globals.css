@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+@theme {
+	--breakpoint-md: 780px;
+}
+
 @theme inline {
 	--font-big: var(--font-dela), sans-serif;
 	--font-body: var(--font-zen), system-ui, sans-serif;
@@ -26,6 +30,7 @@
 	--pink: #ff9ad0;
 	--lime: #c6f135;
 	--gap: 10px;
+	--cabin-line: min(50vh, 360px);
 	--spring: linear(
 		0,
 		0.009,
@@ -67,6 +72,13 @@
 	--shaft: #efdcbd;
 	--far: #f3b98a;
 	--near: #e88f64;
+	--orb: var(--mustard);
+	--orb-shade: 0 0;
+	--orb-turn: 0deg;
+	--cloud: #fff;
+	--stars: 0;
+	--neon: #ff5c8f;
+	--neon-glow: none;
 }
 
 [data-sky='night'] {
@@ -79,6 +91,99 @@
 	--shaft: #1a1430;
 	--far: #2a1c5c;
 	--near: #1c1342;
+	--orb: var(--cream);
+	--orb-shade: -18px -10px;
+	--orb-turn: -25deg;
+	--cloud: #4a3480;
+	--stars: 1;
+	--neon: #ffd9ec;
+	--neon-glow: 0 0 6px #ff4f9a, 0 0 22px #ff2f8a, 0 0 50px #ff2f8a;
+}
+
+/* Registered as colors, so dawn and dusk fade everywhere from this one transition. */
+@property --sky1 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --sky2 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --page {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --wall {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --txt {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --shaft {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --far {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --near {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --orb {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --cloud {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --neon {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #000;
+}
+
+html {
+	transition:
+		--sky1 0.8s,
+		--sky2 0.8s,
+		--page 0.8s,
+		--wall 0.8s,
+		--txt 0.8s,
+		--shaft 0.8s,
+		--far 0.8s,
+		--near 0.8s,
+		--orb 0.8s,
+		--cloud 0.8s,
+		--neon 0.8s;
+}
+
+[data-motion='running'] {
+	scroll-behavior: smooth;
 }
 
 @media (min-width: 780px) {
@@ -93,7 +198,38 @@ body {
 	color: var(--txt);
 	background: var(--page);
 	-webkit-font-smoothing: antialiased;
-	transition:
-		background-color 0.8s,
-		color 0.8s;
+}
+
+/* Cream inside and ink outside: one of the two always stands out from the wall behind. */
+:focus-visible {
+	outline: 3px solid var(--cream);
+	box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* Endless animations only run inside a scene that is on screen: see src/motion/SceneHost.tsx */
+.loop,
+.loop::before,
+.loop::after {
+	animation-play-state: paused !important;
+}
+
+[data-active] .loop,
+[data-active] .loop::before,
+[data-active] .loop::after {
+	animation-play-state: running !important;
+}
+
+.glass {
+	border: 1px solid rgb(255 255 255 / 0.4);
+	background: var(--glass, rgb(255 255 255 / 0.2));
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.5),
+		0 10px 30px rgb(20 8 50 / 0.2);
+	backdrop-filter: blur(16px) saturate(1.6);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.glass {
+		background: color-mix(in srgb, var(--wall) 94%, transparent);
+	}
 }
