@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { SceneHost } from '@/motion/SceneHost.tsx';
 import styles from './Cabin.module.css';
 import { useRide, type Stop } from './ride.ts';
 
@@ -11,7 +12,7 @@ export function Cabin({ portrait, signs }: { portrait: string; signs: Record<Sto
 	const { stop, moving, direction } = useRide();
 	return (
 		<div className={styles.shaft} aria-hidden="true">
-			<div data-cabin data-doors={moving ? 'closed' : 'open'} className={styles.cabin}>
+			<SceneHost data-cabin data-doors={moving ? 'closed' : 'open'} className={styles.cabin}>
 				<div className={styles.led}>
 					{signs[stop]}
 					{direction && ARROWS[direction]}
@@ -21,7 +22,7 @@ export function Cabin({ portrait, signs }: { portrait: string; signs: Record<Sto
 					<span className={styles.door} />
 					<span className={styles.door} />
 				</div>
-			</div>
+			</SceneHost>
 		</div>
 	);
 }

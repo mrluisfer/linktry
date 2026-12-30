@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Site } from '@content/schema.ts';
 import { seeded } from '@/lib/random.ts';
+import { SceneHost } from '@/motion/SceneHost.tsx';
 import { Guide } from './Guide.tsx';
 import styles from './Roof.module.css';
 
@@ -93,7 +94,7 @@ function Sky() {
 export function Roof({ site }: { site: Site }) {
 	const [first = '', ...rest] = site.name.toUpperCase().split(' ');
 	return (
-		<header id="rf" data-stop="rf" className={styles.roof}>
+		<SceneHost as="header" scene="sign" id="rf" data-stop="rf" className={styles.roof}>
 			<Sky />
 			<div className={styles.sign}>
 				<div>
@@ -113,6 +114,6 @@ export function Roof({ site }: { site: Site }) {
 				</div>
 				<Guide site={site} />
 			</div>
-		</header>
+		</SceneHost>
 	);
 }
