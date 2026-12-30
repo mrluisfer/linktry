@@ -1,12 +1,16 @@
 node_modules
 
 # Output
-.output
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
 .vercel
-.netlify
-.wrangler
-/.svelte-kit
-/build
+
+# Tests
+/test-results/
+/playwright-report/
+/.lighthouse*
 
 # OS
 .DS_Store
@@ -16,8 +20,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
-!.env.test
 
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
+# Design mockups
+.superpowers/

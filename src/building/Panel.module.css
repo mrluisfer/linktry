@@ -1,0 +1,66 @@
+.panel {
+	--glass: color-mix(in srgb, var(--wall) 66%, transparent);
+	position: fixed;
+	bottom: max(16px, env(safe-area-inset-bottom));
+	left: 50%;
+	z-index: 60;
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	max-width: calc(100% - 12px);
+	padding: 6px;
+	border-radius: 99px;
+	translate: -50%;
+}
+
+.button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	font: 400 13.5px/1 var(--font-dela);
+	cursor: pointer;
+	transition:
+		background-color 0.25s,
+		scale 0.5s var(--spring);
+}
+
+.button:active {
+	scale: 0.86;
+}
+
+@media (hover: hover) {
+	.button:hover {
+		background: rgb(255 255 255 / 0.3);
+	}
+}
+
+.button[aria-current] {
+	background: var(--coral);
+	color: var(--ink);
+	box-shadow: 0 0 0 3px rgb(255 92 57 / 0.3);
+}
+
+@media (max-width: 480px) {
+	.panel {
+		gap: 0;
+	}
+
+	.button {
+		width: 38px;
+		font-size: 12px;
+	}
+}
+
+@media (max-width: 360px) {
+	.panel {
+		width: calc(100% - 12px);
+	}
+
+	.button {
+		flex: 1 1 0;
+		width: auto;
+		min-width: 0;
+	}
+}

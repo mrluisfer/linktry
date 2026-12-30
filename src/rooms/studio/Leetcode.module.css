@@ -1,0 +1,22 @@
+.bars {
+	position: absolute;
+	inset: 22px 22px 66px;
+	display: flex;
+	gap: 6%;
+	/* The bars slide behind this edge: stretching them would flatten their round tops. */
+	clip-path: inset(-20px 0 0);
+}
+
+.bar {
+	flex: 1;
+	overflow: hidden;
+	border-radius: 8px 8px 0 0;
+	background: var(--ink);
+}
+
+.sorted {
+	display: block;
+	height: 100%;
+	background: var(--grape);
+	opacity: 0;
+}

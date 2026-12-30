@@ -1,199 +1,126 @@
 <div align="center">
 
-# Linktry — Bento profile
+# ルイスビル · Luis's building
 
-A modular, high-performance **Bento-style link-in-bio**, built with **SvelteKit + Svelte 5 + Tailwind CSS 4**.
-Profile on the left, an advanced **masonry** board of cards on the right — inspired by [Bento.me](https://bento.me) (now part of Linktry) and a SvelteKit port of my React version, [`bento-me`](https://github.com/mrluisfer/bento-me).
+My links, projects and music, as a building you ride by elevator.
 
-![SvelteKit](https://img.shields.io/badge/SvelteKit-2-ff3e00?logo=svelte&logoColor=white)
-![Svelte 5](https://img.shields.io/badge/Svelte-5%20runes-ff3e00?logo=svelte&logoColor=white)
+[![The rooftop at night: a sign that reads Luis Alvarez over the city](src/app/opengraph-image.png)](https://linktree-mrluisfer.vercel.app)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 </div>
 
----
+> 🥈 The first version of this project won **second place** in EDTeam's contest for the best Linktree
+> clone in React, among 50+ developers from Latin America.
+> [See the challenge →](https://ed.team/comunidad/crea-una-app-en-react-y-gana-un-mes-premium-en-edteam)
 
-> 🥈 **Second-place winner** on the EDTeam platform — a contest featuring 50+ developers
-> from the LATAM community to build the best Linktree clone in React. This SvelteKit
-> version is the evolution of that award-winning project.
-> [See the original challenge →](https://ed.team/comunidad/crea-una-app-en-react-y-gana-un-mes-premium-en-edteam)
+## What is inside
 
----
+| Floor | What you find                                                                           |
+| ----- | --------------------------------------------------------------------------------------- |
+| RF    | The name as a rooftop sign, over a city that follows the time of day in Mexico          |
+| 4F    | Studio: a desk with a cat, GitHub as the building next door, portfolio, Figma, LeetCode |
+| 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat             |
+| 2F    | Café: contact, a ship, a business card that turns over                                  |
+| 1F    | Shop: a vending machine with one can per project                                        |
+| B1    | Live house: the playlist and a pile of concert photos                                   |
+| B2    | Station: every link, as the wagons of a train                                           |
 
-## ✨ Features
+It works without JavaScript, with a keyboard, with a screen reader and at 320 px wide. Endless motion
+stops off screen, with the pause button, and for anyone who asked their system for less motion.
 
-- **Data-driven** — the entire page is described by a single typed `AppContent` object. Adding a card or a section is a pure data edit; no component changes.
-- **True masonry** — pure CSS multi-column layout (no JS measuring loop, no reflow on resize), profile pinned on the left.
-- **Live data** — GitHub followers, contribution calendar and repository stars fetched client-side, with graceful fallbacks.
-- **First-class SEO** — dynamic meta + Open Graph + Twitter cards + schema.org JSON-LD (`ProfilePage` → `Person` with `sameAs`), `sitemap.xml`, `robots.txt`, all **prerendered** to static HTML.
-- **Light / dark theme** — CSS-variable tokens with an anti-FOUC bootstrap and a toggle that persists to `localStorage`.
-- **Motion, done right** — reveal-on-scroll powered by a single shared `IntersectionObserver` (GPU-only transforms), respecting `prefers-reduced-motion`.
-- **Accessible & responsive** — semantic markup, focus-visible states, `aria-label`s, and layouts tuned for mobile, tablet and desktop.
-- **Zero UI dependencies** — inline SVG icon registry and a tiny `cn` helper keep the bundle lean.
+## Run it
 
-## 🧱 Tech stack
-
-| Area      | Choice                                             |
-| --------- | -------------------------------------------------- |
-| Framework | SvelteKit 2, Svelte 5 (runes)                      |
-| Language  | TypeScript (strict)                                |
-| Styling   | Tailwind CSS 4 + CSS custom properties             |
-| Build     | Vite                                               |
-| Tooling   | ESLint, Prettier, `svelte-check`                   |
-| Deploy    | `@sveltejs/adapter-auto` (Vercel / Netlify / Node) |
-
-## 🚀 Getting started
-
-Requires **Node.js 18+**.
+You need **Node.js 26**.
 
 ```sh
-# install dependencies
 npm install
-
-# start the dev server (add --open to launch the browser)
 npm run dev
-
-# type-check · lint · format
-npm run check
-npm run lint
-npm run format
-
-# production build + local preview
-npm run build
-npm run preview
 ```
 
-## 📁 Project structure
+| Command            | What it does                                                         |
+| ------------------ | -------------------------------------------------------------------- |
+| `npm run dev`      | Development server on <http://localhost:3000>                        |
+| `npm run build`    | Checks `content/site.ts` and builds for production                   |
+| `npm start`        | Serves the last build                                                |
+| `npm run check`    | Types                                                                |
+| `npm run lint`     | Prettier and ESLint                                                  |
+| `npm run format`   | Formats everything                                                   |
+| `npm test`         | Unit tests                                                           |
+| `npm run test:e2e` | Tests in Chrome, Safari and Firefox (once: `npx playwright install`) |
+| `npm run fonts`    | Rebuilds the fonts with the characters the site uses                 |
+| `npm run og`       | Retakes the picture for social networks, with `npm start` running    |
 
-```bash
-src/
-├─ lib/
-│  ├─ types.ts                # Domain contract (data ≠ rendering)
-│  ├─ config.ts               # Site config: canonical URL, handles, repo URL
-│  ├─ seo.ts                  # buildSeo(content) → meta + JSON-LD graph
-│  ├─ theme.svelte.ts         # Global light/dark state (rune class)
-│  ├─ data/                   # ← single source of truth
-│  │  ├─ profile.ts           #   left column
-│  │  ├─ sections.ts          #   cards (social · work · projects)
-│  │  └─ index.ts
-│  ├─ actions/reveal.ts       # Shared IntersectionObserver reveal action
-│  ├─ utils/                  # cn · formatCount
-│  └─ components/
-│     ├─ Seo.svelte
-│     ├─ icons/               # Icon.svelte + inline SVG registry
-│     ├─ profile/             # ProfilePanel · Avatar · ProfileDetail · buttons
-│     ├─ cards/               # CardRenderer → LinkCard · YoutubeEmbedCard · …
-│     └─ bento/               # BentoBoard → Section → Masonry
-├─ routes/
-│  ├─ +page.svelte            # Composition: profile (left) + masonry (right)
-│  ├─ +page.ts                # export const prerender = true
-│  ├─ layout.css              # Design tokens + card/reveal primitives
-│  └─ sitemap.xml/+server.ts  # Prerendered sitemap
-└─ static/                    # profile.webp, card images, robots.txt
-```
+## Change what it says
 
-## 🏗️ Architecture
+Everything lives in [`content/site.ts`](content/site.ts). The build stops with a clear message if
+something is missing or an address is wrong.
 
-Everything renders from one typed object, so **data and presentation stay fully decoupled**:
-
-```bash
-content (AppContent)
-├─ profile   → ProfilePanel        (left, sticky on desktop)
-└─ sections  → BentoBoard
-              └─ Section → Masonry → CardRenderer → LinkCard / YoutubeEmbedCard
-```
-
-`CardRenderer` is the single dispatch point that switches on `card.type` — adding a new
-kind of card means one new branch plus one component, nothing else.
-
-## 🎨 Customization
-
-### Add a card
-
-Drop an object into the relevant section in `src/lib/data/sections.ts`:
+**A project.** Save its picture in `public/images/projects/` (landscape, around 1920 × 1000) and add it to
+`projects`. It becomes a can in the machine, which holds nine:
 
 ```ts
 {
-  id: 'my-project',
-  type: 'link',
-  platform: 'My Project',
-  username: 'my-project.com',
-  url: 'https://my-project.com',
-  icon: 'portfolio',                 // key from the icon registry
-  title: 'My Project',
-  subtitle: 'One punchy line about it.',
-  images: ['/images/projects/my-project.webp'],
-  singleImageMode: true,
-  actionLabel: 'Open project',
-  style: { accent: '#6366f1' }       // drives badge, CTA and hover glow
+	id: 'my-project',
+	name: 'My Project',
+	short: 'Mine', // the label under the can, up to 9 characters
+	url: 'https://my-project.com',
+	summary: 'One line about what it does.',
+	image: '/images/projects/my-project.webp',
+	color: '#ff5c39'
 }
 ```
 
-- `style.gradient: ['#from', '#to']` for a two-stop accent.
-- `style.foreground: '#18181b'` for light accents that need dark text.
-- `style.variant: 'compact'` for a small square tile.
+**A link.** Add it to `links`: it becomes a wagon and joins the search engine data. Taking one out also means
+taking its room off `floors`, if it has one: the build tells you which.
 
-### Add an icon
+**A photo.** Save it in `public/images/instagram/` and add it to `photos` with an `alt` that says what is
+in it.
 
-Register inline SVG markup in `src/lib/components/icons/icons.ts` (`stroke: true` for
-lucide-style glyphs, omit it for filled brand marks) and add the key to
-`CardIconKey` in `src/lib/types.ts`.
+**A floor.** Add it to `floors` with the rooms it holds. A new kind of room needs three things: its id in
+`ROOM_IDS` ([`content/schema.ts`](content/schema.ts)), its component in `src/rooms/`, and its size and
+colors in [`src/rooms/registry.tsx`](src/rooms/registry.tsx). A new floor id goes in the schema too.
 
-### Theme colors
+After writing a new Japanese word or symbol, run `npm run fonts`.
 
-All colors are CSS custom properties in `src/routes/layout.css`, defined per
-`[data-theme]` — change them in one place for both light and dark.
+## Use it from another site
 
-## 🔍 SEO
+`GET /api/profile` answers with the same content as data, open to any origin and refreshed every hour:
 
-`buildSeo(content)` derives all metadata from the same data that renders the page, so
-it can never drift out of sync:
+```ts
+const { profile, projects, links } = await fetch(
+	'https://linktree-mrluisfer.vercel.app/api/profile'
+).then((response) => response.json());
+```
 
-- `<title>`, description, keywords, canonical, robots.
-- Open Graph (`profile`) + Twitter cards, with absolute image URLs.
-- schema.org JSON-LD `@graph`: `WebSite` → `ProfilePage` → `Person` (with `sameAs`
-  linking every social identity) + each project as a `CreativeWork`.
-- Prerendered `/sitemap.xml` and `robots.txt`.
+Pictures come with their full address. `version` goes up if a field ever changes meaning or goes away.
+The shape is `PublicProfile`, in [`src/lib/public-profile.ts`](src/lib/public-profile.ts).
 
-> After deploying, set your production domain in `src/lib/config.ts` (`site.url`) —
-> canonical URLs, Open Graph and the sitemap all derive from it.
+## How it is built
 
-## ☁️ Deploy
+```
+content/        what the site says, and the rules it must follow
+src/app/        page, metadata, sitemap, robots, manifest and API
+src/building/   roof, floors, elevator, panel and footer
+src/rooms/      one folder per floor, one component per room
+src/motion/     when things move: scenes, preferences, gestures
+src/lib/        GitHub, sky, search engine data, haptics
+src/ui/         captions and buttons
+```
 
-The project uses `@sveltejs/adapter-auto`, which detects Vercel, Netlify, Cloudflare
-and others automatically. For a specific target, swap in the matching
-[adapter](https://svelte.dev/docs/kit/adapters).
+The server sends the whole page as HTML and refreshes it every hour. Each room is complete on its own;
+its animation is a separate `*.scene.ts` file that downloads when the room is about to show. If GitHub
+does not answer, the last saved numbers are used.
 
-## 📜 Scripts
+## Deploy
 
-| Command           | Description                          |
-| ----------------- | ------------------------------------ |
-| `npm run dev`     | Start the Vite dev server            |
-| `npm run build`   | Create a production build            |
-| `npm run preview` | Preview the production build locally |
-| `npm run check`   | Type-check with `svelte-check`       |
-| `npm run lint`    | Run Prettier (check) + ESLint        |
-| `npm run format`  | Format the codebase with Prettier    |
+Import the repository in [Vercel](https://vercel.com/new); it needs no settings or variables. If the
+address changes, update `url` in `content/site.ts`: everything else derives from it.
 
-## 🤝 Contributing
+## License
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/my-feature`)
-3. Commit your changes with a descriptive message
-4. Run `npm run check`, `npm run lint` and `npm run build` before pushing
-5. Push to your branch (`git push origin feature/my-feature`) and open a Pull Request
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-
-## 🙌 Credits
-
-Inspired by [Bento.me](https://bento.me) (acquired by Linktry) and ported from my React
-implementation, [`bento-me`](https://github.com/mrluisfer/bento-me).
-
-<div align="center">
-  Made by <a href="https://github.com/mrLuisFer">Luis Alvarez</a>
-</div>
+MIT. Fonts, libraries and media are listed in [CREDITS.md](CREDITS.md).

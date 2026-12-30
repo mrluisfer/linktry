@@ -1,0 +1,63 @@
+.sea {
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 1;
+	width: 100%;
+	height: 44%;
+}
+
+/* The waves repeat every 120 units of the drawing, so the loop has no seam. */
+.back {
+	animation: tide 6s linear infinite;
+}
+
+.front {
+	animation: tide 4.6s linear infinite reverse;
+}
+
+.route {
+	position: absolute;
+	right: 12%;
+	bottom: 31%;
+	width: min(38%, 150px);
+	transition: transform 2.4s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.boat {
+	transform-origin: 50% 90%;
+	animation: float 3.6s ease-in-out infinite alternate;
+}
+
+@media (hover: hover) {
+	:global([data-room='ship']):hover .route {
+		transform: translateX(-34cqw);
+	}
+}
+
+/* Nobody hovers a phone, so there it sails on its own. */
+@media (hover: none) {
+	.route {
+		animation: sail 12s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes tide {
+	to {
+		transform: translateX(120px);
+	}
+}
+
+@keyframes float {
+	from {
+		transform: rotate(-5deg) translateY(4px);
+	}
+	to {
+		transform: rotate(6deg) translateY(-7px);
+	}
+}
+
+@keyframes sail {
+	to {
+		transform: translateX(-40cqw);
+	}
+}

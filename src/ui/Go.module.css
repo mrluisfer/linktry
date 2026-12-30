@@ -1,0 +1,45 @@
+.go {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 99px;
+	font-size: 14px;
+	white-space: nowrap;
+	transition: scale 0.5s var(--spring);
+}
+
+.go:active {
+	scale: 0.93;
+}
+
+.arrow {
+	transition: translate 0.5s var(--spring);
+}
+
+@media (hover: hover) {
+	.go:hover .arrow {
+		translate: 5px;
+	}
+}
+
+.ink {
+	background: var(--ink);
+	color: var(--cream);
+}
+
+.cream {
+	background: var(--cream);
+	color: var(--ink);
+}
+
+.mustard {
+	background: var(--mustard);
+	color: var(--ink);
+}
+
+.spotify {
+	background: #1ed760;
+	color: var(--ink);
+}

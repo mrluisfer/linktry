@@ -1,0 +1,78 @@
+.screen {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	mask-image: linear-gradient(#000 20%, #0000 62%);
+}
+
+.code {
+	display: grid;
+	gap: 9px;
+	padding: 0 22px;
+	animation: scroll 16s linear infinite;
+}
+
+.code span {
+	height: 9px;
+	border-radius: 9px;
+	background: #4a4066;
+}
+
+.code span:nth-child(4n + 2) {
+	margin-left: 9%;
+	background: var(--teal);
+}
+
+.code span:nth-child(6n + 5) {
+	margin-left: 18%;
+	background: var(--coral);
+}
+
+.play {
+	position: absolute;
+	top: 18px;
+	right: 18px;
+	z-index: 6;
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	background: var(--lime);
+	color: var(--ink);
+	transition: scale 0.5s var(--spring);
+}
+
+/* The whole room plays it. */
+.play::after {
+	content: '';
+	position: absolute;
+	inset: -18px -18px -300px -1000px;
+}
+
+.play svg {
+	width: 30px;
+}
+
+.play:active {
+	scale: 0.88;
+}
+
+@media (hover: hover) {
+	.play:hover {
+		scale: 1.1;
+	}
+}
+
+.player {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+@keyframes scroll {
+	to {
+		transform: translateY(-50%);
+	}
+}

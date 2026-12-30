@@ -1,0 +1,132 @@
+.sign {
+	position: absolute;
+	top: 26px;
+	right: 0;
+	left: 0;
+	width: min(86%, 440px);
+	margin: auto;
+	overflow: hidden;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 10px 0 rgb(0 0 0 / 0.2);
+	color: var(--ink);
+	text-align: center;
+}
+
+.sign b {
+	display: block;
+	padding: 16px 0 6px;
+	font: 400 clamp(28px, 9cqw, 44px) / 1 var(--font-dela);
+}
+
+.sign small {
+	display: block;
+	padding-bottom: 11px;
+	font-size: 14px;
+}
+
+.bar {
+	height: 20px;
+	background: linear-gradient(90deg, var(--coral) 44%, var(--ink) 0 56%, var(--teal) 0);
+}
+
+.next {
+	display: flex;
+	justify-content: space-between;
+	padding: 8px 14px 10px;
+	font-size: 12.5px;
+}
+
+.track {
+	position: absolute;
+	inset: auto 0 0;
+	height: 44px;
+	background: repeating-linear-gradient(90deg, #4a4360 0 12px, #0000 12px 34px), #241d38;
+}
+
+/* Room above for a wagon to lift and below for the scrollbar, so nothing moves when it shows. */
+.platform {
+	position: absolute;
+	inset: auto 0 20px;
+	height: 134px;
+	padding-top: 12px;
+	overflow-x: clip;
+}
+
+/* Only drawn while the train waits. Safari and Chrome keep it in sight when it is styled like this. */
+.platform::-webkit-scrollbar {
+	height: 10px;
+}
+
+.platform::-webkit-scrollbar-thumb {
+	border-radius: 99px;
+	background: var(--cream);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+	.platform {
+		scrollbar-width: thin;
+		scrollbar-color: var(--cream) transparent;
+	}
+}
+
+.train {
+	display: flex;
+	width: max-content;
+	animation: ride 34s linear infinite;
+}
+
+/* Paused, the train can be moved by hand. */
+:global([data-motion='paused']) .platform,
+.platform:has(:focus-visible) {
+	overflow-x: auto;
+}
+
+/* With the keyboard it waits at the start of the line, where the browser can reach any wagon. */
+.platform:has(:focus-visible) .train {
+	animation: none;
+}
+
+@media (hover: hover) {
+	.platform:hover .train {
+		animation-play-state: paused !important;
+	}
+
+	.wagon:hover {
+		translate: 0 -9px;
+	}
+}
+
+.wagon {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	width: 214px;
+	height: 112px;
+	margin-right: 7px;
+	padding: 12px 12px 24px;
+	border-radius: 20px;
+	box-shadow: inset 0 -13px 0 rgb(27 22 38 / 0.25);
+	font-size: 15.5px;
+	line-height: 1.1;
+	color: var(--ink);
+	transition: translate 0.5s var(--spring);
+}
+
+.windows {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 7px;
+	height: 38px;
+}
+
+.windows i {
+	border-radius: 9px;
+	background: linear-gradient(120deg, #fff 0 30%, #d6efff 30% 46%, #fff 46%);
+}
+
+@keyframes ride {
+	to {
+		transform: translateX(calc(-100% / var(--copies)));
+	}
+}

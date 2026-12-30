@@ -1,0 +1,254 @@
+.roof {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: end;
+	min-height: max(100svh, 800px);
+	padding-top: 220px;
+	overflow: clip;
+	background: linear-gradient(var(--sky1), var(--sky2) 88%);
+}
+
+/* ---------- sky ---------- */
+.stars {
+	position: absolute;
+	inset: 0;
+	z-index: -4;
+	opacity: var(--stars);
+	transition: opacity 0.8s;
+}
+
+.stars span {
+	position: absolute;
+	width: 3px;
+	height: 3px;
+	border-radius: 9px;
+	background: #fff;
+	animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.orb {
+	position: absolute;
+	top: 12%;
+	right: 12%;
+	z-index: -3;
+	width: clamp(80px, 11vw, 150px);
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--orb);
+	box-shadow: inset var(--orb-shade) 0 #dcc9e8;
+	rotate: var(--orb-turn);
+	transition:
+		rotate 0.9s var(--spring),
+		box-shadow 0.9s;
+}
+
+.cloud {
+	position: absolute;
+	left: 0;
+	z-index: -2;
+	height: 34px;
+	border-radius: 99px;
+	background: var(--cloud);
+	opacity: 0.85;
+	animation: drift linear infinite;
+}
+
+.cloud::before {
+	content: '';
+	position: absolute;
+	bottom: 40%;
+	left: 22%;
+	width: 46%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: inherit;
+}
+
+.plane {
+	position: absolute;
+	top: 17%;
+	left: 0;
+	z-index: -1;
+	width: clamp(230px, 30vw, 380px);
+	font-family: var(--font-dela), sans-serif;
+	animation: fly 34s -9s linear infinite;
+}
+
+.town {
+	position: absolute;
+	inset: auto 0 0;
+	z-index: -2;
+	width: 100%;
+	height: 46%;
+}
+
+/* ---------- sign ---------- */
+.sign {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	width: min(100% - 28px, 1216px);
+	margin: 0 auto 84px;
+}
+
+.boards {
+	display: grid;
+	justify-items: start;
+	gap: 10px;
+	font: 400 1em/1 var(--font-dela);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: min(1.2vw, 9px);
+}
+
+.letter {
+	--w: min(12.1vw, 98px);
+	display: grid;
+	place-items: center;
+	width: var(--w);
+	height: var(--w);
+	border-radius: calc(var(--w) * 0.2);
+	font-size: calc(var(--w) * 0.7);
+	box-shadow: 0 calc(var(--w) * 0.06) 0 rgb(20 8 50 / 0.28);
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+}
+
+.round {
+	border-radius: 50%;
+}
+
+.dome {
+	border-radius: 50% 50% calc(var(--w) * 0.2) calc(var(--w) * 0.2);
+}
+
+.leaf {
+	border-radius: calc(var(--w) * 0.2) 50% 50% 50%;
+}
+
+/* The name falls into place from the first paint, without waiting for any script. */
+:global([data-motion='running']) .letter {
+	animation: drop 1.15s calc(var(--order) * 60ms) backwards
+		linear(
+			0,
+			0.063,
+			0.25 18.2%,
+			1 36.4%,
+			0.813,
+			0.75,
+			0.813,
+			1 72.7%,
+			0.953,
+			0.938,
+			0.953,
+			1 90.9%,
+			0.984,
+			1
+		);
+}
+
+.neon {
+	margin-left: 1.6vw;
+	font-size: min(7vw, 56px);
+	letter-spacing: 0.04em;
+	color: var(--neon);
+	text-shadow: var(--neon-glow);
+	animation: flicker 6s steps(1) infinite;
+}
+
+.truss {
+	width: min(100%, 790px);
+	height: 44px;
+	margin-top: 4px;
+	background:
+		repeating-linear-gradient(90deg, var(--txt) 0 4px, #0000 4px 64px),
+		repeating-linear-gradient(135deg, var(--txt) 0 2.5px, #0000 2.5px 45px),
+		repeating-linear-gradient(45deg, var(--txt) 0 2.5px, #0000 2.5px 45px);
+	opacity: 0.75;
+}
+
+@media (min-width: 1024px) {
+	.roof {
+		height: min(100svh, 860px);
+		min-height: 640px;
+		padding-top: 0;
+	}
+
+	.sign {
+		grid-template-columns: minmax(0, 1fr) 316px;
+		align-items: end;
+		gap: 26px;
+		margin-bottom: 0;
+	}
+
+	.sign > nav {
+		margin-bottom: 84px;
+	}
+
+	.letter {
+		--w: min(8.1vw, 112px);
+	}
+
+	.neon {
+		font-size: min(5.4vw, 72px);
+	}
+
+	.truss {
+		height: 84px;
+	}
+}
+
+@media (min-width: 1280px) {
+	.sign > nav {
+		margin-bottom: 24px;
+	}
+}
+
+@keyframes twinkle {
+	to {
+		opacity: 0.15;
+		transform: scale(0.5);
+	}
+}
+
+@keyframes drift {
+	from {
+		transform: translateX(-200px);
+	}
+	to {
+		transform: translateX(105vw);
+	}
+}
+
+@keyframes fly {
+	from {
+		transform: translateX(-110%);
+	}
+	to {
+		transform: translate(112vw, -50px);
+	}
+}
+
+@keyframes drop {
+	from {
+		transform: translateY(-80svh) rotate(var(--spin));
+	}
+}
+
+@keyframes flicker {
+	42%,
+	45% {
+		opacity: 0.35;
+	}
+	0%,
+	41%,
+	43%,
+	46%,
+	100% {
+		opacity: 1;
+	}
+}

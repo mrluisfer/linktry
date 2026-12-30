@@ -1,0 +1,63 @@
+.floor {
+	scroll-margin-top: 14px;
+	padding-bottom: 16px;
+}
+
+.plate {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 8px 12px;
+}
+
+.sign {
+	font: 400 34px/1 var(--font-dela);
+}
+
+.name {
+	font-size: 17px;
+	font-weight: 900;
+	line-height: 1.1;
+}
+
+.jp {
+	display: block;
+	margin-top: 2px;
+	font-size: 12.5px;
+	font-weight: 700;
+	opacity: 0.8;
+}
+
+.rooms {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--gap);
+}
+
+.room {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	grid-column: span var(--m);
+	height: var(--hm);
+	padding: 18px;
+	overflow: hidden;
+	container-type: inline-size;
+	border-radius: 28px;
+	background: var(--bg);
+	color: var(--fg);
+}
+
+@media (min-width: 780px) {
+	.rooms {
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.room {
+		grid-column: span var(--s);
+		grid-row: span var(--rows);
+		height: var(--h);
+		padding: 22px;
+	}
+}
