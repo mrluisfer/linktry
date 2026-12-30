@@ -1,0 +1,58 @@
+import type { CSSProperties } from 'react';
+import type { Link } from '@content/schema.ts';
+import type { RoomProps } from '@/rooms/types.ts';
+import { Platform } from './Platform.tsx';
+import styles from './Train.module.css';
+
+/** The widest platform and what a wagon takes of it: enough copies must run to never see a gap. */
+const PLATFORM = 1240;
+const WAGON = 221;
+
+function Wagon({ link, copy }: { link: Link; copy: boolean }) {
+	return (
+		<a
+			href={link.url}
+			target="_blank"
+			rel="noreferrer"
+			className={styles.wagon}
+			style={{ background: link.color }}
+			{...(copy && { tabIndex: -1, 'aria-hidden': true })}
+		>
+			<span className={styles.windows} aria-hidden="true">
+				<i />
+				<i />
+				<i />
+				<i />
+			</span>
+			<span>
+				{link.label} <small className="block">{link.handle}</small>
+			</span>
+		</a>
+	);
+}
+
+/** Every link rides past the platform. */
+export function Train({ site: { links } }: RoomProps) {
+	const copies = 1 + Math.ceil(PLATFORM / (links.length * WAGON));
+	return (
+		<>
+			<div className={styles.sign} aria-hidden="true">
+				<b lang="ja">ルイス</b>
+				<small>Luis</small>
+				<div className={styles.bar} />
+				<div className={styles.next}>
+					<span>← Code</span>
+					<span>Music →</span>
+				</div>
+			</div>
+			<div className={styles.track} />
+			<Platform>
+				<div className={`loop ${styles.train}`} style={{ '--copies': copies } as CSSProperties}>
+					{Array.from({ length: copies }, (_, copy) =>
+						links.map((link) => <Wagon key={`${link.id}-${copy}`} link={link} copy={copy > 0} />)
+					)}
+				</div>
+			</Platform>
+		</>
+	);
+}

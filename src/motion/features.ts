@@ -1,1 +1,1 @@
-export { domMax as default } from 'motion/react';
+export { domDrag as default } from 'motion/react';

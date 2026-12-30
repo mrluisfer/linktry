@@ -1,0 +1,92 @@
+.show {
+	position: absolute;
+	inset: 0;
+	isolation: isolate;
+}
+
+.beam {
+	position: absolute;
+	top: -8%;
+	left: calc(var(--x) - 23%);
+	width: 46%;
+	height: 120%;
+	background: linear-gradient(var(--light), #0000 88%);
+	clip-path: polygon(49% 0, 51% 0, 100% 100%, 0 100%);
+	mix-blend-mode: screen;
+	opacity: 0.8;
+	transform-origin: 50% 0;
+	animation: sweep var(--time) ease-in-out var(--start) infinite alternate;
+}
+
+.record {
+	position: absolute;
+	top: 9%;
+	left: 0;
+	right: 0;
+	display: grid;
+	place-items: center;
+	width: min(52%, 250px);
+	aspect-ratio: 1;
+	margin: auto;
+	border-radius: 50%;
+	background: repeating-radial-gradient(circle, #0c0912 0 2px, #2a2338 3px 4px);
+	animation: spin 7s linear infinite;
+}
+
+.cover {
+	width: 40%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.crowd {
+	position: absolute;
+	inset: auto -10px 0;
+	display: flex;
+	align-items: end;
+	height: 43%;
+}
+
+/* A little longer than what shows, so nobody's feet leave the floor when they jump. */
+.fan {
+	position: relative;
+	flex: 1;
+	margin: 0 -5px -16px;
+	border-radius: 99px 99px 0 0;
+	background: #0c0912;
+	animation: hop 0.55s ease-in-out infinite alternate;
+}
+
+.armUp::before {
+	content: '';
+	position: absolute;
+	bottom: 92%;
+	left: 56%;
+	width: 11px;
+	height: 44px;
+	border-radius: 9px;
+	background: inherit;
+	rotate: 14deg;
+}
+
+@keyframes sweep {
+	from {
+		transform: rotate(-22deg);
+	}
+	to {
+		transform: rotate(24deg);
+	}
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@keyframes hop {
+	to {
+		transform: translateY(-13px);
+	}
+}

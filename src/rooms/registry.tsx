@@ -1,41 +1,20 @@
-import type { RoomId, Site } from '@content/schema.ts';
-import { getLink } from '@/lib/lookup.ts';
-import { Caption } from '@/ui/Caption.tsx';
-import { Go } from '@/ui/Go.tsx';
+import type { RoomId } from '@content/schema.ts';
 import { LaReta } from './arcade/LaReta.tsx';
 import { Twitch } from './arcade/Twitch.tsx';
 import { Video } from './arcade/Video.tsx';
 import { BusinessCard } from './cafe/BusinessCard.tsx';
 import { Coffee } from './cafe/Coffee.tsx';
 import { Ship } from './cafe/Ship.tsx';
+import { Photos } from './live/Photos.tsx';
+import { Stage } from './live/Stage.tsx';
 import { Vending } from './shop/Vending.tsx';
+import { Train } from './station/Train.tsx';
 import { Desk } from './studio/Desk.tsx';
 import { Figma } from './studio/Figma.tsx';
 import { GithubTower } from './studio/GithubTower.tsx';
 import { Leetcode } from './studio/Leetcode.tsx';
 import { Portfolio } from './studio/Portfolio.tsx';
-import type { RoomDef, RoomProps } from './types.ts';
-
-type Door = { label: string; href: string };
-
-function plain(title: string, doors: (site: Site) => Door[]) {
-	return function PlainRoom({ site }: RoomProps) {
-		return (
-			<Caption title={title}>
-				{doors(site).map((door) => (
-					<Go key={door.href} href={door.href}>
-						{door.label}
-					</Go>
-				))}
-			</Caption>
-		);
-	};
-}
-
-const link = (id: string) => (site: Site) => {
-	const { label, url } = getLink(site, id);
-	return [{ label, href: url }];
-};
+import type { RoomDef } from './types.ts';
 
 export const rooms: Record<RoomId, RoomDef> = {
 	desk: {
@@ -118,18 +97,18 @@ export const rooms: Record<RoomId, RoomDef> = {
 		size: { s: 7, m: 6, h: 460, hm: 420 },
 		bg: '#1a1030',
 		fg: 'var(--cream)',
-		Room: plain('Stage', link('spotify'))
+		Room: Stage
 	},
 	photos: {
 		size: { s: 5, m: 6, h: 460, hm: 430 },
 		bg: 'var(--pink)',
 		fg: 'var(--ink)',
-		Room: plain('Photos', link('instagram'))
+		Room: Photos
 	},
 	train: {
 		size: { s: 12, m: 6, h: 350, hm: 340 },
 		bg: '#3a2f5c',
 		fg: 'var(--cream)',
-		Room: plain('Train', (site) => site.links.map(({ label, url }) => ({ label, href: url })))
+		Room: Train
 	}
 };

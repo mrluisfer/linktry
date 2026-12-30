@@ -41,7 +41,7 @@ export default async function Page() {
 					))}
 				</main>
 			</div>
-			<Footer />
+			<Footer site={content} github={github} />
 			<Panel stops={stops} />
 			<Haptics />
 		</>
