@@ -43,3 +43,18 @@ test('links shared on social networks carry a title and a description', async ({
 	expect((await request.get('/manifest.webmanifest')).status()).toBe(200);
 	expect((await request.get('/icon.svg')).status()).toBe(200);
 });
+
+test('the picture for sharing exists and is described', async ({ page, request }) => {
+	await page.goto('/');
+	const meta = (property: string) =>
+		page.locator(`meta[property="${property}"]`).getAttribute('content');
+	const { pathname, search } = new URL((await meta('og:image'))!);
+	const picture = await request.get(pathname + search);
+	expect(picture.status()).toBe(200);
+	expect(picture.headers()['content-type']).toBe('image/png');
+	expect(await meta('og:image:width')).toBe('1200');
+	expect(await meta('og:image:height')).toBe('630');
+	expect(await meta('og:image:alt')).toBe(
+		'Luis Alvarez on the rooftop sign of his building at night'
+	);
+});

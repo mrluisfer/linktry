@@ -40,8 +40,8 @@ test('the card turns over and LinkedIn stays reachable', async ({ page }) => {
 	await expect(page.locator('[data-room=card] a[href*="linkedin.com"]')).toBeVisible();
 	await expect
 		.poll(() =>
-			card
-				.locator('[data-card]')
+			page
+				.locator('[data-room=card] [data-card]')
 				.evaluate((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).a))
 		)
 		.toBe(-1);
@@ -54,7 +54,7 @@ test('with reduced motion the card changes sides at once', async ({ page }) => {
 	await card.click();
 	await expect(card).toHaveAttribute('aria-pressed', 'true');
 	// Without the spring there is nothing in between: either one side or the other.
-	const sides = await card.locator('[data-card]').evaluate(async (el) => {
+	const sides = await page.locator('[data-room=card] [data-card]').evaluate(async (el) => {
 		const seen = new Set<number>();
 		for (let frame = 0; frame < 30 && !seen.has(-1); frame++) {
 			seen.add(new DOMMatrix(getComputedStyle(el).transform).a);

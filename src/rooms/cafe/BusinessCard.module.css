@@ -5,8 +5,6 @@
 	z-index: 6;
 	width: min(76%, 230px);
 	aspect-ratio: 1.62;
-	border-radius: 10px;
-	cursor: pointer;
 	perspective: 900px;
 	rotate: -5deg;
 	translate: -50%;
@@ -21,6 +19,13 @@
 	.holder:hover {
 		scale: 1.04;
 	}
+}
+
+.touch {
+	position: absolute;
+	inset: 0;
+	border-radius: 10px;
+	cursor: pointer;
 }
 
 .card {

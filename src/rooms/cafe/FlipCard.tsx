@@ -9,26 +9,27 @@ import styles from './BusinessCard.module.css';
 export function FlipCard({ front, back }: { front: ReactNode; back: ReactNode }) {
 	const [turned, setTurned] = useState(false);
 	return (
-		<button
-			type="button"
-			aria-label="Turn the card over"
-			aria-pressed={turned}
-			className={styles.holder}
-			onClick={() => {
-				buzz(10);
-				setTurned(!turned);
-			}}
-		>
-			<m.span
+		<div className={styles.holder}>
+			<m.div
 				data-card
 				className={styles.card}
 				initial={false}
 				animate={{ rotateY: turned ? 180 : 0 }}
 				transition={{ type: 'spring', stiffness: 130, damping: 13 }}
 			>
-				<span className={styles.face}>{front}</span>
-				<span className={`${styles.face} ${styles.back}`}>{back}</span>
-			</m.span>
-		</button>
+				<div className={styles.face}>{front}</div>
+				<div className={`${styles.face} ${styles.back}`}>{back}</div>
+			</m.div>
+			<button
+				type="button"
+				aria-label="Turn the card over"
+				aria-pressed={turned}
+				className={styles.touch}
+				onClick={() => {
+					buzz(10);
+					setTurned(!turned);
+				}}
+			/>
+		</div>
 	);
 }

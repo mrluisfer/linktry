@@ -1,68 +1,58 @@
-## Project Configuration
+# Linktry: ルイスビル
 
-- **Language**: TypeScript
-- **Package Manager**: npm
-- **Add-ons**: prettier, eslint, tailwindcss, mcp
+Luis Alvarez's personal site: a building with a rooftop and six floors that you ride by elevator. It is
+not a list of links: every room has a life of its own. `README.md` explains how to run it and how to
+change its content.
 
-## Project Overview
+**Stack:** Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, GSAP, Motion, Zod,
+Vitest, Playwright. Node 26, npm.
 
-**Linktry** is a Bento-style link-in-bio (profile left, masonry board of cards right),
-built with **SvelteKit 3 + Svelte 5 runes + Tailwind CSS 4**. A SvelteKit port of the
-React project [`bento-me`](https://github.com/mrluisfer/bento-me). See `README.md` for
-the full write-up.
+## Where things are
 
-### Architecture — data-driven
+- `content/site.ts` holds everything the site says, validated by `content/schema.ts` before each build.
+  Adding a project, link or photo is only an edit there. Never write copy that belongs to it in a
+  component.
+- `src/rooms/registry.tsx` gives each room its size, colors, scene and component. Rooms are server
+  components, except the parts that answer to the visitor.
+- `src/motion/scene.ts` runs the life of a room. `src/motion/scenes.ts` lists the `*.scene.ts` files,
+  which download when their room is one window away.
+- `src/app/globals.css` holds the tokens (day and night live in `data-sky` on `<html>`) and shared
+  rules. Each component keeps its styles in a CSS Module beside it; Tailwind is for layout and text.
+- `src/lib/github.ts` reads GitHub on the server, once an hour, and falls back to
+  `content/github-fallback.json`.
 
-The whole page renders from one typed object; **data and presentation are decoupled**.
+## Rules
 
-- `src/lib/types.ts` — domain contract (`AppContent`, `CardSection`, `LinkCardItem`, …).
-- `src/lib/data/` — the single source of truth: `profile.ts`, `sections.ts`, `index.ts`.
-  Adding a card or section is a **pure data edit** — no component changes.
-- `src/lib/components/`
-  - `icons/` — `Icon.svelte` + inline SVG registry (`icons.ts`); no icon dependency.
-  - `profile/` — `ProfilePanel`, `Avatar`, `ProfileDetail`, `ThemeToggle`, `RepoButton`.
-  - `cards/` — `CardRenderer` dispatches on `card.type` → `LinkCard`, `YoutubeEmbedCard`,
-    plus `CardImages`, `GithubCalendar`, `GithubFollowers`.
-  - `bento/` — `BentoBoard → Section → Masonry` (pure **CSS multi-column** masonry).
-- `src/lib/seo.ts` + `components/Seo.svelte` — metadata + schema.org JSON-LD derived from
-  the same `content`; page is **prerendered** (`+page.ts`), plus `sitemap.xml` + `robots.txt`.
-- `src/lib/config.ts` — site config (`site.url`, handles, repo URL); update `site.url`
-  after deploy since canonical/OG/sitemap derive from it.
-- `src/routes/layout.css` — design tokens as CSS custom properties per `[data-theme]`,
-  card/reveal primitives.
+**Motion**
 
-### Conventions
+- Animate only `transform`, `opacity` and `clip-path`. No canvas.
+- An endless CSS animation needs the `loop` class; an endless GSAP one goes through `loop()` or
+  `onFrame()`. That is what stops it off screen, in a hidden tab and with the pause button.
+- GSAP and Motion never animate the same element. GSAP never loads at the start: only scenes import it.
+  Motion always goes inside `<Lazy>`, with `m` from `motion/react-m`.
+- With `prefers-reduced-motion` the result of an action shows at once, without the trip.
 
-- **Svelte 5 runes only** (`$props`, `$state`, `$derived`, `$effect`); no legacy syntax.
-- Client-only live data (GitHub API, contribution graph) uses `$effect` + `AbortController`
-  and **always** falls back gracefully — never blocks or breaks SSR/prerender.
-- Reactive collections use `SvelteSet`/`SvelteState`, not plain `Set`.
-- Every anchor is an external outbound link (`target="_blank"`), hence
-  `svelte/no-navigation-without-resolve` is disabled in `eslint.config.js`.
-- Before finishing work, run `npm run check`, `npm run lint`, and `npm run build`.
+**Content and access**
 
----
+- A room is complete without its scene and without JavaScript.
+- Copy is in English, in a close voice; Japanese and Spanish carry `lang`. Japanese always comes with
+  its English.
+- WCAG 2.2 AA. Buttons are 44 px; those on the panel may go down to 38 px wide on phones. What a button
+  shows is part of its name.
+- Links to other sites open in a new tab with `rel="noreferrer"`.
+- Assets are our own or freely licensed, and listed in `CREDITS.md`.
 
-You are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. Here's how to use the available tools effectively:
+**Code**
 
-## Available Svelte MCP Tools:
+- Next.js ships the docs of the installed version in `node_modules/next/dist/docs/`: read them before
+  trusting memory.
+- Imports carry their extension (`.ts`, `.tsx`). Aliases: `@/` is `src/`, `@content/` is `content/`.
+- After a new Japanese word or symbol, run `npm run fonts`; a unit test fails otherwise.
+- The first load stays under 220 KB of compressed JavaScript; `tests/e2e/budget.spec.ts` checks it.
 
-### 1. list-sections
+## Before finishing
 
-Use this FIRST to discover all available documentation sections. Returns a structured list with titles, use_cases, and paths.
-When asked about Svelte or SvelteKit topics, ALWAYS use this tool at the start of the chat to find relevant sections.
+Run `npm run check`, `npm run lint`, `npm test` and `npm run test:e2e`. The browser tests reuse a server
+on port 3100 if there is one, so stop any old one first.
 
-### 2. get-documentation
-
-Retrieves full documentation content for specific sections. Accepts single or multiple sections.
-After calling the list-sections tool, you MUST analyze the returned documentation sections (especially the use_cases field) and then use the get-documentation tool to fetch ALL documentation sections that are relevant for the user's task.
-
-### 3. svelte-autofixer
-
-Analyzes Svelte code and returns issues and suggestions.
-You MUST use this tool whenever writing Svelte code before sending it to the user. Keep calling it until no issues or suggestions are returned.
-
-### 4. playground-link
-
-Generates a Svelte Playground link with the provided code.
-After completing the code, ask the user if they want a playground link. Only call this tool after user confirmation and NEVER if code was written to files in their project.
+`CLAUDE.md` and `AGENTS.md` say the same: change both.

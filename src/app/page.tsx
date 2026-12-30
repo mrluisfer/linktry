@@ -13,12 +13,11 @@ import { buildJsonLd } from '@/lib/json-ld.ts';
 export const revalidate = 3600;
 
 const stops: PanelStop[] = [
-	{ id: 'rf', button: 'R', name: 'Rooftop' },
-	...content.floors.map(({ id, sign, name }) => ({
-		id,
-		button: sign.replace('F', ''),
-		name: `${sign} ${name}`
-	}))
+	{ id: 'rf', button: 'R', name: 'R, Rooftop' },
+	...content.floors.map(({ id, sign, name }) => {
+		const button = sign.replace('F', '');
+		return { id, button, name: `Floor ${button}, ${name}` };
+	})
 ];
 
 const signs = Object.fromEntries([

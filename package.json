@@ -15,7 +15,8 @@
 		"format": "prettier --write .",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
-		"fonts": "node scripts/subset-fonts.ts"
+		"fonts": "node scripts/subset-fonts.ts",
+		"og": "node scripts/og-image.ts"
 	},
 	"dependencies": {
 		"gsap": "^3.15.1",
