@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { fontVariables } from '@/fonts';
+import { BOOT_SCRIPT } from '@/lib/boot-script.ts';
 import { content } from '@/lib/content.ts';
 import { pageTitle } from '@/lib/json-ld.ts';
 import { getLink } from '@/lib/lookup.ts';
@@ -42,7 +43,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en" data-sky="day" className={fontVariables}>
+		<html
+			lang="en"
+			data-sky="day"
+			data-motion="running"
+			className={fontVariables}
+			suppressHydrationWarning // the boot script corrects both attributes before React arrives
+		>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+			</head>
 			<body>{children}</body>
 		</html>
 	);

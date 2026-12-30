@@ -1,3 +1,4 @@
+import { MotionButton, SkyButton } from '@/building/Controls.tsx';
 import { content } from '@/lib/content.ts';
 import { buildJsonLd } from '@/lib/json-ld.ts';
 
@@ -10,6 +11,8 @@ export default function Page() {
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 			<main>
 				<h1 className="font-big">{content.name}</h1>
+				<SkyButton />
+				<MotionButton />
 			</main>
 		</>
 	);
