@@ -1,9 +1,10 @@
 # Package Managers
 package-lock.json
-pnpm-lock.yaml
-yarn.lock
-bun.lock
-bun.lockb
 
-# Miscellaneous
-/static/
+# Generated
+/.next/
+/next-env.d.ts
+/public/
+/src/fonts/glyphs.txt
+/test-results/
+/playwright-report/

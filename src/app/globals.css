@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+@theme inline {
+	--font-big: var(--font-dela), sans-serif;
+	--font-body: var(--font-zen), system-ui, sans-serif;
+	--font-led: var(--font-dot), monospace;
+	--color-ink: var(--ink);
+	--color-cream: var(--cream);
+	--color-coral: var(--coral);
+	--color-grape: var(--grape);
+	--color-mustard: var(--mustard);
+	--color-teal: var(--teal);
+	--color-pink: var(--pink);
+	--color-lime: var(--lime);
+	--color-wall: var(--wall);
+	--color-txt: var(--txt);
+}
+
+:root {
+	--ink: #1b1626;
+	--cream: #fff1d9;
+	--coral: #ff5c39;
+	--grape: #5b46d6;
+	--mustard: #ffc13d;
+	--teal: #1f8a7d;
+	--pink: #ff9ad0;
+	--lime: #c6f135;
+	--gap: 10px;
+	--spring: linear(
+		0,
+		0.009,
+		0.035 2.1%,
+		0.141,
+		0.281 6.7%,
+		0.723 12.9%,
+		0.938 16.7%,
+		1.017,
+		1.077,
+		1.121,
+		1.149 24.3%,
+		1.159,
+		1.163,
+		1.161,
+		1.154 29.9%,
+		1.129 32.8%,
+		1.051 39.6%,
+		1.017 43.1%,
+		0.991,
+		0.977 51%,
+		0.974 53.8%,
+		0.975 57.1%,
+		0.997 69.8%,
+		1.003 76.9%,
+		1.004 83.8%,
+		1
+	);
+}
+
+/* The building is lit by the hour in Mexico: see src/lib/boot-script.ts */
+[data-sky='day'] {
+	color-scheme: light;
+	--sky1: #7fd0ff;
+	--sky2: #ffe3b8;
+	--page: #ffe3b8;
+	--wall: #fffaf0;
+	--txt: #1b1626;
+	--shaft: #efdcbd;
+	--far: #f3b98a;
+	--near: #e88f64;
+}
+
+[data-sky='night'] {
+	color-scheme: dark;
+	--sky1: #120c2e;
+	--sky2: #4a2c86;
+	--page: #120c2e;
+	--wall: #2a2145;
+	--txt: #fff1d9;
+	--shaft: #1a1430;
+	--far: #2a1c5c;
+	--near: #1c1342;
+}
+
+@media (min-width: 780px) {
+	:root {
+		--gap: 12px;
+	}
+}
+
+body {
+	font-family: var(--font-body);
+	font-weight: 700;
+	color: var(--txt);
+	background: var(--page);
+	-webkit-font-smoothing: antialiased;
+	transition:
+		background-color 0.8s,
+		color 0.8s;
+}
