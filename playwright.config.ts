@@ -5,9 +5,10 @@ const baseURL = 'http://localhost:3100';
 export default defineConfig({
 	testDir: 'tests/e2e',
 	fullyParallel: true,
+	timeout: 20_000,
 	workers: 4,
 	reporter: [['list']],
-	use: { baseURL, trace: 'retain-on-failure' },
+	use: { baseURL, trace: 'retain-on-failure', actionTimeout: 5000 },
 	webServer: {
 		command: 'npm run build && npm run start -- -p 3100',
 		url: baseURL,
