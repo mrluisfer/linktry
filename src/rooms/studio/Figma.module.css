@@ -13,7 +13,10 @@
 .part {
 	position: absolute;
 	inset: 0;
-	animation: 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+	/* Apart on purpose: without a name, the build shortens `animation` to `none`. */
+	animation-duration: 6s;
+	animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+	animation-iteration-count: infinite;
 }
 
 .shape {

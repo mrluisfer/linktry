@@ -1,0 +1,29 @@
+/* His middle and his height are KEEPER.middle and twice KEEPER.reach in ball-physics.ts */
+.keeper {
+	position: absolute;
+	top: 34.5%;
+	right: 50px;
+	height: 21%;
+	aspect-ratio: 80 / 100;
+	overflow: visible;
+}
+
+.laces {
+	transform-origin: 61px 25px;
+	animation: flutter 0.5s ease-in-out infinite alternate;
+}
+
+.keeper:not([data-mood='ready']) .ready,
+.keeper:not([data-mood='happy']) .happy,
+.keeper:not([data-mood='sad']) .sad {
+	opacity: 0;
+}
+
+@keyframes flutter {
+	from {
+		transform: rotate(-9deg);
+	}
+	to {
+		transform: rotate(9deg);
+	}
+}

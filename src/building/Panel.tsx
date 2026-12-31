@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { MotionButton, SkyButton } from './Controls.tsx';
+import { useCurrentStop, type Stop } from './current-stop.ts';
+import { MotionButton } from './MotionButton.tsx';
 import styles from './Panel.module.css';
-import { useRide, type Stop } from './ride.ts';
+import { ThemeButton } from './ThemeButton.tsx';
 
 export type PanelStop = { id: Stop; button: string; name: string };
 
-/** The buttons of the elevator, always at hand. */
+/** A button for each floor, always at hand. */
 export function Panel({ stops }: { stops: PanelStop[] }) {
-	const { stop } = useRide();
+	const stop = useCurrentStop();
 	const panel = useRef<HTMLElement>(null);
 
 	// Safari leaves the focus behind the panel, or on a wagon that has already gone by.
@@ -25,7 +26,7 @@ export function Panel({ stops }: { stops: PanelStop[] }) {
 	}, []);
 
 	return (
-		<nav ref={panel} aria-label="Elevator" className={`glass ${styles.panel}`}>
+		<nav ref={panel} aria-label="Floors" className={`glass ${styles.panel}`}>
 			{stops.map(({ id, button, name }) => (
 				<a
 					key={id}
@@ -37,7 +38,7 @@ export function Panel({ stops }: { stops: PanelStop[] }) {
 					{button}
 				</a>
 			))}
-			<SkyButton className={styles.button} />
+			<ThemeButton className={styles.button} />
 			<MotionButton className={styles.button} />
 		</nav>
 	);

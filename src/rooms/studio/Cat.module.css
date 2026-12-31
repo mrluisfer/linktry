@@ -1,0 +1,243 @@
+/* On top of the monitor, with a paw over the edge. Nothing here is clipped: the tail needs room. */
+.perch {
+	position: absolute;
+	top: 21%;
+	left: 50%;
+	z-index: 2;
+	width: 116px;
+	translate: 18% -86%;
+}
+
+/* On a phone he moves over, so what he says fits beside his face and not on it. */
+@media (max-width: 779px) {
+	.perch {
+		translate: -82% -86%;
+	}
+}
+
+.cat {
+	display: block;
+	width: 100%;
+	cursor: pointer;
+	transition: scale 0.5s var(--spring);
+	transform-origin: 50% 87%;
+}
+
+.cat:active {
+	scale: 1.06 0.9;
+}
+
+.cat svg {
+	overflow: visible;
+}
+
+/* ---------- asleep ---------- */
+
+.body {
+	transform-origin: 66px 66px;
+	animation: breathe 2.4s ease-in-out infinite alternate;
+}
+
+.nod {
+	animation: nod 2.4s ease-in-out infinite alternate;
+}
+
+.sleep {
+	transition: opacity 0.2s;
+}
+
+.z {
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: 0 100%;
+	animation: z 4.8s linear infinite;
+}
+
+.z:nth-child(2) {
+	animation-delay: 1.6s;
+}
+
+.z:nth-child(3) {
+	animation-delay: 3.2s;
+}
+
+.cat:not([data-mood='asleep']) .sleep,
+.cat[data-meowing] .sleep {
+	opacity: 0;
+}
+
+/* ---------- awake ---------- */
+
+.ear {
+	transform-origin: 10px -8px;
+	transition: transform 0.25s var(--spring);
+}
+
+.open {
+	opacity: 0;
+}
+
+.lid {
+	transform: translateY(6px);
+	transition: transform 0.16s ease-out;
+}
+
+.pupil {
+	transition: scale 0.2s;
+}
+
+.mouth {
+	transform: scale(0);
+	transform-origin: 0 8px;
+	transition: transform 0.16s ease-out;
+}
+
+.fangs,
+.fur {
+	opacity: 0;
+}
+
+.fur {
+	transform: scale(0.8);
+	transform-origin: 60px 66px;
+	transition: transform 0.3s var(--spring);
+}
+
+/* One eye, just enough to see who it is. */
+.cat[data-mood='peek'] [data-eye='right'].open,
+.cat:is([data-mood='glare'], [data-mood='hiss']) .open {
+	opacity: 1;
+}
+
+.cat[data-mood='peek'] [data-eye='right'].shut,
+.cat:is([data-mood='glare'], [data-mood='hiss']) .shut {
+	opacity: 0;
+}
+
+.cat[data-mood='peek'] [data-eye='right'] .lid {
+	transform: translateY(-1.5px) rotate(5deg);
+}
+
+.cat[data-mood='glare'] [data-eye='left'] .lid {
+	transform: translateY(-1px) rotate(17deg);
+}
+
+.cat[data-mood='glare'] [data-eye='right'] .lid {
+	transform: translateY(-1px) rotate(-17deg);
+}
+
+.cat[data-mood='hiss'] [data-eye='left'] .lid {
+	transform: translateY(-3px) rotate(24deg);
+}
+
+.cat[data-mood='hiss'] [data-eye='right'] .lid {
+	transform: translateY(-3px) rotate(-24deg);
+}
+
+.cat[data-mood='hiss'] .pupil {
+	scale: 0.55 1;
+}
+
+.cat[data-mood='glare'] .ear {
+	transform: rotate(16deg);
+}
+
+.cat[data-mood='hiss'] .ear {
+	transform: rotate(38deg) translateY(3px);
+}
+
+.cat[data-meowing]:not([data-mood='asleep']) .mouth {
+	transform: scale(0.85);
+}
+
+.cat[data-mood='yawn'] .mouth {
+	transform: scale(1.35);
+	transition: transform 0.5s ease-in-out;
+}
+
+.cat[data-mood='hiss'] .mouth {
+	transform: scale(1.2, 1);
+}
+
+.cat[data-mood='hiss'] :is(.fangs, .fur) {
+	opacity: 1;
+}
+
+.cat[data-mood='hiss'] .fur {
+	transform: none;
+}
+
+.cat[data-mood='hiss'][data-meowing] svg {
+	animation: shiver 0.07s linear 12 alternate;
+}
+
+/* ---------- what he says ---------- */
+
+.meow {
+	position: absolute;
+	bottom: 48%;
+	left: calc(100% - 2px);
+	padding: 9px 13px;
+	border-radius: 16px 16px 16px 3px;
+	background: var(--cream);
+	font: 400 17px/1 var(--font-dela);
+	color: var(--ink);
+	white-space: nowrap;
+	visibility: hidden;
+	opacity: 0;
+	transform: scale(0.4);
+	transform-origin: 0 100%;
+	transition:
+		opacity 0.2s,
+		visibility 0.2s,
+		transform 0.4s var(--spring);
+}
+
+.meow small {
+	display: block;
+	margin-top: 5px;
+	font: 700 11px/1 var(--font-zen);
+}
+
+.meow[data-on] {
+	visibility: visible;
+	opacity: 1;
+	transform: none;
+}
+
+@keyframes breathe {
+	to {
+		transform: scale(1.012, 1.045);
+	}
+}
+
+@keyframes nod {
+	to {
+		transform: translateY(-1.4px) rotate(-1deg);
+	}
+}
+
+@keyframes z {
+	0% {
+		opacity: 0;
+		transform: scale(0.5);
+	}
+	12%,
+	34% {
+		opacity: 0.9;
+	}
+	50%,
+	100% {
+		opacity: 0;
+		transform: translate(9px, -24px) rotate(14deg) scale(1.15);
+	}
+}
+
+@keyframes shiver {
+	from {
+		transform: translateX(-1.2px);
+	}
+	to {
+		transform: translateX(1.2px);
+	}
+}

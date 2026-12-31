@@ -8,8 +8,7 @@ export const site: Site = {
 	url: 'https://linktree-mrluisfer.vercel.app',
 	name: 'Luis Alvarez',
 	role: 'Full Stack Developer',
-	greeting:
-		"Hi, I'm Luis. I build for the web from Mexico, and this building is my corner of it. Take the elevator.",
+	hello: "Hi, I'm Luis.",
 	description:
 		'The building of Luis Alvarez, full stack developer in Mexico: projects, code, music and every link, one floor at a time.',
 	country: 'MX',
@@ -191,10 +190,40 @@ export const site: Site = {
 			jp: '仕事場',
 			rooms: ['desk', 'github', 'portfolio', 'figma', 'leetcode']
 		},
-		{ id: 'f3', sign: '3F', name: 'Arcade', jp: 'ゲーセン', rooms: ['la-reta', 'twitch', 'video'] },
-		{ id: 'f2', sign: '2F', name: 'Café', jp: '喫茶店', rooms: ['coffee', 'ship', 'card'] },
-		{ id: 'f1', sign: '1F', name: 'Shop: my projects', jp: '売店', rooms: ['vending'] },
-		{ id: 'b1', sign: 'B1', name: 'Live house', jp: 'ライブハウス', rooms: ['stage', 'photos'] },
-		{ id: 'b2', sign: 'B2', name: 'Station: all my links', jp: '駅', rooms: ['train'] }
+		{
+			id: 'f3',
+			sign: '3F',
+			name: 'Arcade',
+			jp: 'ゲーセン',
+			rooms: ['la-reta', 'twitch', 'video']
+		},
+		{
+			id: 'f2',
+			sign: '2F',
+			name: 'Café',
+			jp: '喫茶店',
+			rooms: ['tea', 'ship', 'card']
+		},
+		{
+			id: 'f1',
+			sign: '1F',
+			name: 'Shop: my projects',
+			jp: '売店',
+			rooms: ['vending']
+		},
+		{
+			id: 'b1',
+			sign: 'B1',
+			name: 'Live house',
+			jp: 'ライブハウス',
+			rooms: ['stage', 'photos']
+		},
+		{
+			id: 'b2',
+			sign: 'B2',
+			name: 'Station: all my links',
+			jp: '駅',
+			rooms: ['train']
+		}
 	]
 };

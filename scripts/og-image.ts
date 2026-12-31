@@ -12,11 +12,13 @@ const page = await browser.newPage({
 	viewport: { width: 1200, height: 630 },
 	reducedMotion: 'reduce'
 });
-await page.addInitScript(() => localStorage.setItem('linktry-sky', 'night'));
+await page.addInitScript(() => localStorage.setItem('linktry-theme', 'dark'));
 await page.goto(address, { waitUntil: 'networkidle' });
 await page.addStyleTag({
 	content: 'nav { display: none !important; }'
 });
+// The picture always wears the same colors, not the ones this visit was dealt.
+await page.evaluate(() => document.documentElement.removeAttribute('style'));
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: file });
 await browser.close();

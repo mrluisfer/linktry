@@ -1,12 +1,31 @@
-import { skyAt } from '@/lib/sky.ts';
+import { skyAt, skyFor, untilNextSky } from '@/lib/sky.ts';
 
 test.each([
-	['2026-12-29T18:00:00Z', 'day'], // 12:00 in Mexico
-	['2026-12-30T00:59:00Z', 'day'], // 18:59
-	['2026-12-30T01:00:00Z', 'night'], // 19:00
-	['2026-12-29T11:59:00Z', 'night'], // 5:59
-	['2026-12-29T12:00:00Z', 'day'], // 6:00
-	['2026-12-29T06:30:00Z', 'night'] // 0:30
-])('%s is %s', (iso, sky) => {
-	expect(skyAt(new Date(iso))).toBe(sky);
+	[0, 'night'],
+	[5, 'night'],
+	[6, 'day'],
+	[12, 'day'],
+	[18, 'day'],
+	[19, 'night'],
+	[23, 'night']
+])('at %i:00 it is %s', (hour, sky) => {
+	expect(skyAt(hour)).toBe(sky);
+});
+
+test('each theme decides the sky its own way', () => {
+	expect(skyFor('light', 0, true)).toBe('day');
+	expect(skyFor('dark', 12, false)).toBe('night');
+	expect(skyFor('system', 12, true)).toBe('night');
+	expect(skyFor('system', 0, false)).toBe('day');
+	expect(skyFor('auto', 12, true)).toBe('day');
+	expect(skyFor('auto', 0, false)).toBe('night');
+});
+
+test.each([
+	['2026-12-30T05:30:00', 0.5],
+	['2026-12-30T06:00:00', 13],
+	['2026-12-30T18:45:00', 0.25],
+	['2026-12-31T19:00:00', 11] // over midnight, month and year
+])('from %s the sky changes in %d hours', (now, hours) => {
+	expect(untilNextSky(new Date(now)) / 3_600_000).toBe(hours);
 });

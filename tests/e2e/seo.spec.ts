@@ -41,7 +41,30 @@ test('links shared on social networks carry a title and a description', async ({
 		'@_mrluisfer'
 	);
 	expect((await request.get('/manifest.webmanifest')).status()).toBe(200);
-	expect((await request.get('/icon.svg')).status()).toBe(200);
+});
+
+test('the tab wears the logo of the day or of the night, as the browser does', async ({
+	page,
+	request
+}) => {
+	const worn = () =>
+		page
+			.locator('link[rel=icon]')
+			.evaluateAll((links) =>
+				links
+					.filter((link) => matchMedia((link as HTMLLinkElement).media).matches)
+					.map((link) => link.getAttribute('href'))
+			);
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.goto('/');
+	expect(await worn()).toEqual(['/icon.svg']);
+	await page.emulateMedia({ colorScheme: 'dark' });
+	expect(await worn()).toEqual(['/icon-night.svg']);
+	for (const url of ['/icon.svg', '/icon-night.svg']) {
+		const icon = await request.get(url);
+		expect(icon.status()).toBe(200);
+		expect(icon.headers()['content-type']).toContain('image/svg+xml');
+	}
 });
 
 test('the picture for sharing exists and is described', async ({ page, request }) => {

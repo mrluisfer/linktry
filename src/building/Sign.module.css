@@ -1,0 +1,149 @@
+.board {
+	position: relative;
+	display: block;
+	padding: clamp(24px, 5vw, 42px);
+	border-radius: 24px;
+	background:
+		radial-gradient(60% 90% at 28% 30%, rgb(255 79 154 / var(--spill)), rgb(255 79 154 / 0)),
+		radial-gradient(40% 70% at 78% 24%, rgb(70 214 255 / var(--spill)), rgb(70 214 255 / 0)),
+		linear-gradient(#2b2150, #1a1236);
+	box-shadow:
+		inset 0 0 0 5px #40306f,
+		inset 0 7px 0 rgb(255 255 255 / 0.12),
+		0 9px 0 #0f0a22,
+		0 26px 44px rgb(20 8 50 / 0.38);
+	font: 400 1em/1 var(--font-dela);
+}
+
+/* The tube that runs around the board. */
+.board::before {
+	content: '';
+	position: absolute;
+	inset: 13px;
+	border: 3px solid #ffb14a;
+	border-radius: 14px;
+	box-shadow: var(--rim);
+}
+
+/* One bolt in each corner. */
+.board::after {
+	--bolt: radial-gradient(circle at 42% 36%, #fff1d9 0 1.6px, #a493c9 2px 3.6px, #0000 4.2px);
+	content: '';
+	position: absolute;
+	inset: 23px;
+	background:
+		var(--bolt) 0 0,
+		var(--bolt) 100% 0,
+		var(--bolt) 0 100%,
+		var(--bolt) 100% 100%;
+	background-size: 10px 10px;
+	background-repeat: no-repeat;
+}
+
+:global([data-sky='day']) .board {
+	--spill: 0.1;
+	--rim: 0 0 6px rgb(255 177 74 / 0.35);
+}
+
+:global([data-sky='night']) .board {
+	--spill: 0.26;
+	--rim:
+		0 0 5px #ff9a2e, 0 0 20px rgb(255 140 40 / 0.6), inset 0 0 5px #ff9a2e,
+		inset 0 0 20px rgb(255 140 40 / 0.4);
+}
+
+@media (max-width: 639px) {
+	.board::after {
+		content: none;
+	}
+}
+
+.rows {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	gap: 0.1em;
+	container-type: inline-size;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 15.4cqw;
+}
+
+.word {
+	display: flex;
+	gap: 0.03em;
+}
+
+.kana {
+	font-size: 0.74em;
+	animation: hum 7s steps(1) infinite;
+}
+
+/* The glass, dark, a finger away from the board. */
+.letter {
+	position: relative;
+	color: rgb(255 255 255 / 0.03);
+	-webkit-text-stroke: 0.035em #54437f;
+	text-shadow: 0.03em 0.06em 0 rgb(8 4 20 / 0.55);
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+}
+
+.lit {
+	position: absolute;
+	inset: 0;
+	color: color-mix(in srgb, var(--tube) 20%, transparent);
+	-webkit-text-stroke: 0.035em color-mix(in srgb, var(--tube) var(--color), #fff);
+	text-shadow: none;
+}
+
+/* By day the gas only tints the glass; by night it floods the board. */
+:global([data-sky='day']) .lit {
+	--color: 78%;
+	filter: drop-shadow(0 0 0.05em color-mix(in srgb, var(--tube) 45%, transparent));
+}
+
+:global([data-sky='night']) .lit {
+	--color: 26%;
+	filter: drop-shadow(0 0 0.03em var(--tube)) drop-shadow(0 0 0.13em var(--tube));
+}
+
+/* At nightfall the letters catch one after another, with the stutter of cold gas. */
+:global([data-sky='night'][data-motion='running']) .lit {
+	animation: ignite 0.9s calc(var(--order) * 90ms) steps(1) backwards;
+}
+
+@keyframes ignite {
+	0%,
+	22%,
+	46% {
+		opacity: 0;
+	}
+	14%,
+	34% {
+		opacity: 0.55;
+	}
+	60%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@keyframes hum {
+	42%,
+	45% {
+		opacity: 0.45;
+	}
+	0%,
+	41%,
+	43%,
+	46%,
+	100% {
+		opacity: 1;
+	}
+}

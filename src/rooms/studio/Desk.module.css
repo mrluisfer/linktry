@@ -22,6 +22,11 @@
 	translate: -50%;
 }
 
+.mark {
+	width: 1.12em;
+	rotate: -7deg;
+}
+
 .cursor {
 	display: inline-block;
 	width: 9px;
@@ -31,64 +36,8 @@
 	animation: blink 1s steps(1) infinite;
 }
 
-.cat {
-	position: absolute;
-	top: 21%;
-	left: 50%;
-	z-index: 2;
-	width: 104px;
-	cursor: pointer;
-	translate: 26% -80%;
-	transition: scale 0.5s var(--spring);
-	transform-origin: 50% 100%;
-}
-
-.cat:active {
-	scale: 1.06 0.9;
-}
-
-.tail {
-	transform-origin: 12px 58px;
-	animation: tail 2.2s ease-in-out infinite alternate;
-}
-
-.meow {
-	position: absolute;
-	top: 6%;
-	left: 72%;
-	z-index: 3;
-	padding: 9px 13px;
-	border-radius: 16px 16px 16px 3px;
-	background: var(--cream);
-	font: 400 17px/1 var(--font-dela);
-	color: var(--ink);
-	visibility: hidden;
-	opacity: 0;
-	transform: scale(0.4);
-	transform-origin: 0 100%;
-	transition:
-		opacity 0.2s,
-		visibility 0.2s,
-		transform 0.4s var(--spring);
-}
-
-.meow[data-on] {
-	visibility: visible;
-	opacity: 1;
-	transform: none;
-}
-
 @keyframes blink {
 	50% {
 		opacity: 0;
-	}
-}
-
-@keyframes tail {
-	from {
-		transform: rotate(-10deg);
-	}
-	to {
-		transform: rotate(24deg);
 	}
 }

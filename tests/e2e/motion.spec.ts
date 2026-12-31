@@ -1,18 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
 import { open } from './open';
 
-const plane = (page: Page) =>
-	page.locator('[data-plane]').evaluate((el) => getComputedStyle(el).animationPlayState);
+const cloud = (page: Page) =>
+	page
+		.locator('[data-cloud]')
+		.first()
+		.evaluate((el) => getComputedStyle(el).animationPlayState);
 
 test('loops run only while visible and not paused', async ({ page }) => {
 	await open(page);
-	await expect.poll(() => plane(page)).toBe('running');
+	await expect.poll(() => cloud(page)).toBe('running');
 	await page.getByRole('button', { name: 'Pause motion' }).click();
-	await expect.poll(() => plane(page)).toBe('paused');
+	await expect.poll(() => cloud(page)).toBe('paused');
 	await page.getByRole('button', { name: 'Resume motion' }).click();
-	await expect.poll(() => plane(page)).toBe('running');
+	await expect.poll(() => cloud(page)).toBe('running');
 	await page.locator('#b1').scrollIntoViewIfNeeded();
-	await expect.poll(() => plane(page)).toBe('paused');
+	await expect.poll(() => cloud(page)).toBe('paused');
 });
 
 test('GSAP is not part of the first load', async ({ request }) => {
@@ -25,13 +28,45 @@ test('GSAP is not part of the first load', async ({ request }) => {
 	}
 });
 
-test('a letter of the sign jumps when touched', async ({ page }) => {
+test('a tube of the sign cuts out when touched, then catches again', async ({ page }) => {
 	await open(page);
-	const letter = page.locator('[data-letter]').first();
-	await letter.evaluate((el) => Promise.all(el.getAnimations().map((drop) => drop.finished)));
-	await letter.click();
-	await page.waitForFunction(() => {
-		const { transform } = getComputedStyle(document.querySelector('[data-letter]')!);
-		return new DOMMatrix(transform).m42 < -20;
-	});
+	const lit = page.locator('[data-lit]').first();
+	const light = () => lit.evaluate((el) => Number(getComputedStyle(el).opacity));
+	await lit.evaluate((el) => Promise.all(el.getAnimations().map((start) => start.finished)));
+	expect(await light()).toBe(1);
+	await page.locator('[data-letter]').first().click();
+	await page.waitForFunction(
+		() => Number(getComputedStyle(document.querySelector('[data-lit]')!).opacity) < 0.5
+	);
+	await expect.poll(light).toBe(1);
+});
+
+test('each letter of the sign changes color on its own', async ({ page }) => {
+	await open(page);
+	const letters = page.locator('[data-letter]');
+	const colors = () =>
+		letters.evaluateAll((all) => all.map((el) => getComputedStyle(el).getPropertyValue('--tube')));
+	const before = await colors();
+	await letters.nth(1).click();
+	await expect.poll(async () => (await colors())[1]).not.toBe(before[1]);
+	const once = await colors();
+	expect(once.filter((color, i) => color !== before[i])).toHaveLength(1);
+	await letters.nth(1).click();
+	await expect.poll(async () => (await colors())[1]).not.toBe(once[1]);
+});
+
+test('every visit deals the sign other colors, never two in a row', async ({ page }) => {
+	const visits = new Set<string>();
+	for (let visit = 0; visit < 3; visit++) {
+		await page.goto('/');
+		const colors = await page
+			.locator('[data-letter]')
+			.evaluateAll((all) => all.map((el) => getComputedStyle(el).getPropertyValue('--tube')));
+		expect(colors.length).toBeGreaterThan(10);
+		expect(
+			colors.every((color, i) => /^#[0-9a-f]{6}$/.test(color) && color !== colors[i - 1])
+		).toBe(true);
+		visits.add(colors.join());
+	}
+	expect(visits.size).toBe(3);
 });

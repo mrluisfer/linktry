@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Site } from '@content/schema.ts';
 import { Caption } from '@/ui/Caption.tsx';
+import { Player } from './Player.tsx';
 import styles from './Video.module.css';
 
 /** Widths of the lines of code on the screen, and which ones are under review. */
@@ -11,14 +12,17 @@ const CODE = [62, 44, 78, 30, 55, 70, 38, 84, 48, 66, 26, 58];
 /** A link to YouTube that turns into the player: nothing from YouTube loads before that. */
 export function Video({ video }: { video: Site['video'] }) {
 	const [playing, setPlaying] = useState(false);
+	const returning = useRef(false);
 	if (playing) {
 		return (
-			<iframe
-				ref={(player) => player?.focus()}
-				src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1`}
-				title={video.title}
-				allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-				className={styles.player}
+			<Player
+				video={video}
+				onClose={() => {
+					// Whoever was in the player goes back to the button that opened it.
+					const { activeElement: here } = document;
+					returning.current = !!here?.closest('[data-room=video]');
+					setPlaying(false);
+				}}
 			/>
 		);
 	}
@@ -32,6 +36,10 @@ export function Video({ video }: { video: Site['video'] }) {
 				</div>
 			</div>
 			<a
+				ref={(link) => {
+					if (link && returning.current) link.focus({ preventScroll: true });
+					returning.current = false;
+				}}
 				href={`https://www.youtube.com/watch?v=${video.id}`}
 				target="_blank"
 				rel="noreferrer"

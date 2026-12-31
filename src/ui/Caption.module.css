@@ -24,6 +24,12 @@
 	white-space: pre-line;
 }
 
+.marked {
+	display: flex;
+	align-items: center;
+	gap: 0.38em;
+}
+
 .small .title {
 	font-size: clamp(15px, 13.9cqw, 22px);
 }

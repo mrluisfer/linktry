@@ -1,25 +1,207 @@
-.blinds {
+/* ---------- the window ---------- */
+.glass {
+	position: absolute;
+	inset: 24px 8px 8px;
+	overflow: hidden;
+	border-radius: 6px 6px 20px 20px;
+}
+
+/* What the glass reflects, and the shade of its frame. */
+.glass::after {
+	content: '';
 	position: absolute;
 	inset: 0;
+	border-radius: inherit;
+	background: linear-gradient(
+		112deg,
+		#0000 52%,
+		rgb(255 255 255 / 0.5) 52.3% 60%,
+		#0000 60.3% 63%,
+		rgb(255 255 255 / 0.38) 63.3% 66%,
+		#0000 66.3%
+	);
+	box-shadow:
+		inset 0 0 0 1px rgb(27 22 38 / 0.18),
+		inset 0 9px 14px rgb(27 22 38 / 0.2);
+}
+
+/* ---------- the blinds ---------- */
+.blinds {
+	--rise: 0.95s;
+	--head: 16px;
+	--thin: 0.13; /* of a slat, once it lies on the others */
+	position: absolute;
+	inset: 0;
+	padding-top: var(--head);
 	display: grid;
-	grid-template-rows: repeat(8, 1fr);
+	grid-template-rows: repeat(var(--slats), 1fr);
+	filter: drop-shadow(0 5px 6px rgb(60 32 10 / 0.25));
+}
+
+/*
+ * Everything goes at the speed of the bottom rail. Going up, it folds each slat as it passes and takes
+ * it along: the lower ones leave first. Going down they all leave together, and each one stops at its
+ * own height and unfolds behind the rail.
+ */
+.slat,
+.rail {
+	--share: calc(var(--i) / var(--slats));
+	--fold: calc(var(--rise) / var(--slats));
+	transition:
+		translate calc(var(--rise) * var(--share)) linear,
+		scale var(--fold) calc(var(--rise) * var(--share)) linear;
 }
 
 .slat {
-	border-bottom: 1px solid rgb(199 154 80 / 0.33);
-	background: linear-gradient(#fff6e3, #f3cf8e);
-	transform: scaleY(0.62);
-	transform-origin: top;
-	transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i) * 28ms);
+	background: linear-gradient(#fffaf0, #f9e3bb 46%, #ecc78b 86%, #b98746 87%, #dcae6b 96%);
+	transform-origin: 50% 0;
 }
 
-.blinds[data-open] .slat,
-:global([data-room='portfolio']):focus-within .slat {
-	transform: scaleY(0.07);
+/* A box as tall as the blinds carries the rail at its foot, so it travels a share of itself. */
+.rail {
+	position: absolute;
+	inset: var(--head) 0 0;
+}
+
+.rail::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 11px;
+	background: linear-gradient(#e0b272, #b17f3f);
+}
+
+.head {
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--head);
+	background: linear-gradient(#f3cd92, #cf9d58 70%, #a87637);
+	box-shadow: 0 3px 5px rgb(60 32 10 / 0.28);
+}
+
+/* The two cords that hold the slats together. */
+.cord {
+	position: absolute;
+	top: var(--head);
+	bottom: 6px;
+	left: 17%;
+	width: 2px;
+	background: #a87637;
+	transform-origin: 50% 0;
+	transition: scale var(--rise) linear;
+}
+
+.cord + .cord {
+	right: 17%;
+	left: auto;
+}
+
+.blinds[data-open] {
+	:is(.slat, .rail) {
+		--leave: calc(var(--rise) * (1 - var(--share)));
+		transition-delay: var(--leave), calc(var(--leave) - var(--fold));
+	}
+
+	.slat {
+		translate: 0 calc(var(--i) * (var(--thin) - 1) * 100%);
+		scale: 1 var(--thin);
+	}
+
+	.rail {
+		translate: 0 calc((var(--thin) - 1) * 100%);
+	}
+
+	.cord {
+		scale: 1 var(--thin);
+	}
+}
+
+/* Somebody is near: a little light gets through. */
+@media (hover: hover) {
+	:global([data-room='portfolio']):hover .blinds:not([data-open]) .slat {
+		scale: 1 0.9;
+	}
+}
+
+/* ---------- the chain ---------- */
+.pull {
+	position: absolute;
+	top: 0;
+	right: 12px;
+	z-index: 6;
+	width: 44px;
+	height: 148px;
+	border-radius: 0 0 22px 22px;
+	cursor: pointer;
+}
+
+.sway {
+	position: absolute;
+	inset: 12px 0 0;
+	transform-origin: 50% 0;
+	animation: sway 3.4s ease-in-out infinite alternate;
+}
+
+/* Beads, and a wooden drop at the end to hold it. */
+.chain,
+.tugged {
+	position: absolute;
+	inset: 0 0 34px;
+	background: radial-gradient(circle, #fff1d9 0.8px, #8a5a24 1.3px 2.8px, #0000 3.3px) 50% 0 / 8px
+		8px repeat-y;
+}
+
+:is(.chain, .tugged)::after {
+	content: '';
+	position: absolute;
+	top: calc(100% - 3px);
+	left: 50%;
+	width: 18px;
+	height: 28px;
+	border-radius: 9px 9px 12px 12px / 16px 16px 12px 12px;
+	background: radial-gradient(circle at 34% 34%, #ffb39c 0 2px, #0000 5px), var(--coral);
+	box-shadow:
+		inset -3px -3px 0 rgb(80 20 10 / 0.24),
+		0 3px 5px rgb(60 32 10 / 0.35);
+	translate: -50%;
+	transition: scale 0.4s var(--spring);
+}
+
+.tugged {
+	animation: tug 0.75s ease-out;
 }
 
 @media (hover: hover) {
-	:global([data-room='portfolio']):hover .slat {
-		transform: scaleY(0.07);
+	.pull:hover :is(.chain, .tugged)::after {
+		scale: 1.16;
+	}
+}
+
+/* Without JavaScript nobody can pull it: the view is simply there. */
+@media (scripting: none) {
+	.blinds,
+	.pull {
+		display: none;
+	}
+}
+
+@keyframes sway {
+	from {
+		transform: rotate(-2.4deg);
+	}
+	to {
+		transform: rotate(2.4deg);
+	}
+}
+
+@keyframes tug {
+	24% {
+		transform: translateY(20px);
+	}
+	52% {
+		transform: translateY(-5px);
+	}
+	76% {
+		transform: translateY(2px);
 	}
 }

@@ -1,6 +1,6 @@
-import { currentStop } from '@/building/ride.ts';
+import { currentStop } from '@/building/current-stop.ts';
 
-test('picks the last floor above the line where the cabin rides', () => {
+test('picks the last floor above the reading line', () => {
 	expect(currentStop([0, 800, 1500], 900, false)).toBe(0);
 	expect(currentStop([-700, 100, 800], 900, false)).toBe(1);
 });

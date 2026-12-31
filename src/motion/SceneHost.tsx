@@ -11,8 +11,13 @@ type Props = HTMLAttributes<HTMLElement> & {
 };
 
 /** An element whose endless animations rest while nobody is looking. */
-export function SceneHost({ as: Tag = 'div', scene, ...props }: Props) {
+export function SceneHost({ as: Tag = 'div', scene, children, ...props }: Props) {
 	const root = useRef<HTMLElement>(null);
-	useEffect(() => hostScene(root.current!, scene && scenes[scene]), [scene]);
-	return <Tag ref={root as Ref<never>} {...props} />;
+	// New children may be new elements, and a scene would go on moving the old ones, out of the page.
+	useEffect(() => hostScene(root.current!, scene && scenes[scene]), [scene, children]);
+	return (
+		<Tag ref={root as Ref<never>} {...props}>
+			{children}
+		</Tag>
+	);
 }
