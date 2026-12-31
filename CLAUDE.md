@@ -32,6 +32,10 @@ Vitest, Playwright. Node 26, npm.
 - `src/building/Batwing.tsx` is an easter egg: some nights, a ship stops in front of the moon.
   `batwing.scene.ts` decides when, and `Moonlight` darkens the whole page meanwhile; in development,
   `/?batwing` sends it at once.
+- `src/building/Zuiun.tsx` is the other one: day or night, a lucky cloud of old Japanese paintings crosses the
+  window, and turns into cut paper in front of the sun or the moon. `zuiun.ts` is its drawing, as numbers, and
+  `zuiun-trip.ts` its trip, which `zuiun.scene.ts` hands to the graphics card; `/?zuiun` sends it at once.
+  `turns.ts` gives the sky to one easter egg at a time: a new one has to ask it for its turn.
 - `/workshop`, only with `npm run dev`, shows each room and each part on its own, at any width, zoom and
   light. Rooms appear in it by themselves; other parts are listed in `src/workshop/pieces.tsx`. Its pages
   end in `.dev.tsx`, so no build has them.

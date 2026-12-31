@@ -19,11 +19,18 @@ async function visit(page: Page, time: string) {
 
 /** Skips a while, then looks at the sky for some seconds. */
 async function wait(page: Page, ms: number) {
+	// The cloud may have the turn, and it goes by the real clock: this sends it to the end of its trip.
+	await page.evaluate(() => {
+		for (const animation of document.getAnimations())
+			if ((animation.effect as KeyframeEffect).target?.closest('[data-trip]')) animation.finish();
+	});
 	await page.clock.fastForward(ms);
 	await page.clock.runFor(3000);
 }
 
 test('some nights a ship stops in front of the moon and leaves', async ({ page }) => {
+	// It looks at every tenth of a second of the flight, and it may have to wait for its turn.
+	test.slow();
 	await visit(page, NIGHT);
 	await wait(page, 20_000);
 	expect(await flying(page)).toBe(0);
@@ -114,8 +121,9 @@ test('by day it never flies, and the light of day sends it home', async ({ page 
 	const paint = (sky: string) =>
 		page.evaluate((sky) => (document.documentElement.dataset.sky = sky), sky);
 	await paint('night');
+	// By then someone else may be flying, and the ship waits for its turn.
 	await expect(async () => {
-		await page.clock.runFor(1000);
+		await wait(page, 5000);
 		expect(await flying(page)).toBe(1);
 	}).toPass();
 	await expect(page.locator('[data-ship]')).toBeVisible();

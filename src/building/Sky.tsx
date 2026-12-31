@@ -4,6 +4,7 @@ import { SceneHost } from '@/motion/SceneHost.tsx';
 import { Batwing } from './Batwing.tsx';
 import { Clouds } from './Clouds.tsx';
 import styles from './Sky.module.css';
+import { Zuiun } from './Zuiun.tsx';
 
 type Style = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -102,6 +103,7 @@ export function Sky() {
 			<Clouds />
 			<div className={styles.bloom} />
 			<Batwing />
+			<Zuiun />
 			<svg
 				data-town
 				className={styles.town}
