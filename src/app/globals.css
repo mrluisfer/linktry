@@ -147,11 +147,22 @@ body {
 	animation-play-state: running !important;
 }
 
+/* What a hand stops, stops everything that goes with it. */
+[data-held][data-active] .loop {
+	animation-play-state: paused !important;
+}
+
 /* A paused animation keeps its layer, and the browser sorts every layer on every frame. */
-[data-away] .loop,
+[data-away] .loop:not(.keep),
 [data-away] .loop::before,
 [data-away] .loop::after {
 	animation-name: none !important;
+}
+
+/* Without its animation it would start again. What has to go on from where it was hides instead: that
+   takes the layer away too. */
+[data-away] .keep {
+	visibility: hidden;
 }
 
 .glass {

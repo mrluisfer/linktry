@@ -1,0 +1,32 @@
+.brand {
+	flex: none;
+	width: auto;
+	height: 1.25em;
+}
+
+/* A key seen a little from above: its face, the thickness of its side below, and its shadow on the
+   wall. The shape is always the same, so the relief is clean whatever the outline of the logo. */
+.badge {
+	--thick: 0.15em;
+	position: relative;
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1.5em;
+	height: 1.5em;
+	margin-block: -0.25em calc(var(--thick) - 0.25em);
+	border-radius: 0.42em;
+	background: linear-gradient(#fffaf0, var(--cream) 45%, #fbe3bd);
+	box-shadow:
+		inset 0 0.05em 0 #fff,
+		inset 0 -0.03em 0 rgb(150 104 48 / 0.28),
+		0 var(--thick) 0 #c79a5e,
+		0 calc(var(--thick) + 0.03em) 0 #8d6636,
+		0 calc(var(--thick) + 0.16em) 0.22em rgb(27 22 38 / 0.42);
+}
+
+.face {
+	width: 0.98em;
+	height: 0.98em;
+	object-fit: contain;
+}

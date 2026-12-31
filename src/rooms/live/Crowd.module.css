@@ -1,0 +1,86 @@
+.crowd {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+/* The floor is dark, and what the room says is read on it. */
+.crowd::after {
+	content: '';
+	position: absolute;
+	inset: 62% 0 0;
+	background: linear-gradient(#0000, rgb(10 6 18 / 0.78) 24%, #0a0612 52%);
+}
+
+.shapes {
+	position: absolute;
+}
+
+.row {
+	position: absolute;
+	inset: 67% -14px auto;
+	display: flex;
+	color: #0a0612;
+	--edge: #d64fa6;
+}
+
+.row > span {
+	flex: 1;
+	min-width: 0;
+	margin-inline: -7px;
+}
+
+/* Two rows further away, in the smoke. Each one jumps whole. */
+.back {
+	inset: 61% 2% auto -4%;
+	color: #2b1545;
+	--edge: #8a5be0;
+	animation: jump 4s ease-in-out -0.1s infinite;
+}
+
+.back + .back {
+	inset: 63% -5% auto 3%;
+	color: #1d0e31;
+	--edge: #6f49c4;
+	animation-delay: 0s;
+}
+
+.fan {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+
+.edge {
+	color: var(--edge);
+}
+
+.jump {
+	animation: jump 4s ease-in-out infinite;
+}
+
+/* A jump every two beats, and never the same four in a row. */
+@keyframes jump {
+	0%,
+	25%,
+	50%,
+	75%,
+	100% {
+		transform: translateY(3px);
+	}
+	12.5% {
+		transform: translateY(-9px);
+	}
+	37.5% {
+		transform: translateY(-13px);
+	}
+	62.5% {
+		transform: translateY(-7px);
+	}
+	87.5% {
+		transform: translateY(-12px);
+	}
+}

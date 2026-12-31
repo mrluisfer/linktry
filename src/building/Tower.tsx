@@ -21,22 +21,26 @@ const SIGNS: Record<FloorId, { tone: string; life: ReactNode }> = {
 	},
 	// Light bulbs that chase each other.
 	f3: { tone: 'var(--pink)', life: <i className={`loop ${styles.bulbs}`} /> },
-	// An awning, and something hot under it.
+	// A message, and somebody writing the next one.
 	f2: {
 		tone: 'var(--mustard)',
 		life: (
-			<>
-				<svg className={`loop ${styles.steam}`} viewBox="0 0 20 16" aria-hidden="true">
-					<path
-						d="M4 15q-4-4 0-7t0-7M14 15q-4-4 0-7t0-7"
-						fill="none"
-						stroke="#fff"
-						strokeWidth="2.5"
-						strokeLinecap="round"
+			<svg className={styles.typing} viewBox="0 0 44 30" aria-hidden="true">
+				<path
+					d="M10 1h24a9 9 0 0 1 9 9v4a9 9 0 0 1-9 9H18l-7 6v-6h-1a9 9 0 0 1-9-9v-4a9 9 0 0 1 9-9Z"
+					fill="var(--lime)"
+				/>
+				{[13, 22, 31].map((x) => (
+					<circle
+						key={x}
+						cx={x}
+						cy="12"
+						r="3.2"
+						fill="var(--ink)"
+						className={`loop ${styles.dot}`}
 					/>
-				</svg>
-				<i className={styles.awning} />
-			</>
+				))}
+			</svg>
 		)
 	},
 	// The window of the vending machine.
@@ -74,99 +78,36 @@ const SIGNS: Record<FloorId, { tone: string; life: ReactNode }> = {
 	}
 };
 
-/** The steel, from the roof to the light at the tip. `lit` is the same one full of electricity. */
-function Steel({ lit }: { lit?: boolean }) {
-	return (
-		<>
-			<svg className={styles.tip} viewBox="0 0 120 170">
-				{lit && (
-					<linearGradient
-						id="charge-tip"
-						gradientUnits="userSpaceOnUse"
-						x1="0"
-						y1="170"
-						x2="0"
-						y2="0"
-					>
-						<stop stopColor="#b56bff" />
-						<stop offset=".4" stopColor="#ff6a8e" />
-						<stop offset=".8" stopColor="#ff7a2e" />
-					</linearGradient>
-				)}
-				<g className={styles.steel} style={lit ? { stroke: 'url(#charge-tip)' } : undefined}>
-					<path d="M34 170 55 62h10l21 108M38 150l44-22M82 150 41 128M43 128l35-18M77 128 46 110M48 110l25-16M72 110 50 94M52 94l16-14M68 94 54 80M34 170l52-20M86 170 38 150" />
-					<path d="M60 62V12M40 44h40M46 32h28M51 21h18" />
-				</g>
-				{!lit && (
-					<>
-						<g transform="translate(88 98) rotate(-28)">
-							<path className={styles.steel} d="M-16 8h8M0 0h13" />
-							<path d="M2-19A19 19 0 0 0 2 19Z" fill="var(--cream)" />
-							<circle cx="14" r="3" fill="var(--coral)" />
-						</g>
-						<circle cx="60" cy="9" r="5" fill="var(--coral)" />
-					</>
-				)}
-			</svg>
-			<svg className={styles.shaft}>
-				{lit ? (
-					<>
-						<mask id="lattice-only" style={{ maskType: 'alpha' }}>
-							<rect width="100%" height="100%" fill="url(#lattice)" />
-						</mask>
-						<linearGradient id="charge" x1="0" y1="1" x2="0" y2="0">
-							<stop stopColor="#1fc3ff" />
-							<stop offset=".55" stopColor="#3f8cff" />
-							<stop offset="1" stopColor="#b56bff" />
-						</linearGradient>
-					</>
-				) : (
-					<pattern id="lattice" width="52" height="52" patternUnits="userSpaceOnUse">
-						<path className={styles.steel} d="M2 0v52M50 0v52M2 0l48 52M50 0 2 52M2 0h48" />
-					</pattern>
-				)}
-				<rect
-					width="100%"
-					height="100%"
-					fill={lit ? 'url(#charge)' : 'url(#lattice)'}
-					mask={lit ? 'url(#lattice-only)' : undefined}
-				/>
-			</svg>
-		</>
-	);
-}
-
-/**
- * The antenna. Every so often a charge climbs it: windows that go up over a second antenna, which goes
- * down as much and so stays where it is. It is what gives the charge the color of its height, from
- * blue to orange, without painting anything again.
- */
+/** The antenna: steel from the roof to the red light at the tip, which flashes every so often. */
 export function Mast() {
 	return (
 		<div className={styles.mast} aria-hidden="true">
-			<Steel />
+			<svg className={styles.tip} viewBox="0 0 120 170">
+				<g className={styles.steel}>
+					<path d="M34 170 55 62h10l21 108M38 150l44-22M82 150 41 128M43 128l35-18M77 128 46 110M48 110l25-16M72 110 50 94M52 94l16-14M68 94 54 80M34 170l52-20M86 170 38 150" />
+					<path d="M60 62V12M40 44h40M46 32h28M51 21h18" />
+				</g>
+				<g transform="translate(88 98) rotate(-28)">
+					<path className={styles.steel} d="M-16 8h8M0 0h13" />
+					<path d="M2-19A19 19 0 0 0 2 19Z" fill="var(--cream)" />
+					<circle cx="14" r="3" fill="var(--coral)" />
+				</g>
+				<circle cx="60" cy="9" r="5" fill="var(--coral)" />
+			</svg>
+			<svg className={styles.shaft}>
+				<pattern id="lattice" width="52" height="52" patternUnits="userSpaceOnUse">
+					<path className={styles.steel} d="M2 0v52M50 0v52M2 0l48 52M50 0 2 52M2 0h48" />
+				</pattern>
+				<rect width="100%" height="100%" fill="url(#lattice)" />
+			</svg>
 			<span className={`loop ${styles.wave}`} />
 			<span className={`loop ${styles.wave}`} />
 			<span className={`loop ${styles.beacon}`} />
-			<div className={styles.run}>
-				<div className={`loop ${styles.charge}`}>
-					<div className={`loop ${styles.still}`}>
-						<div className={styles.lit}>
-							<Steel lit />
-						</div>
-					</div>
-				</div>
-				{[styles.halo, styles.bolt, styles.bolt, styles.bolt].map((shape, i) => (
-					<div key={i} className={`loop ${styles.charge} ${shape}`}>
-						<div className={`loop ${styles.still} ${styles.colors}`} />
-					</div>
-				))}
-			</div>
 		</div>
 	);
 }
 
-/** Who lives here and what is on each floor: a light per floor, and its sign folded behind it. */
+/** Who lives here and what is on each floor: a circle per floor, and its sign folded behind it. */
 export function Tower({ site }: { site: Site }) {
 	return (
 		<nav aria-label="Floor guide" className={styles.tower}>
@@ -203,7 +144,6 @@ export function Tower({ site }: { site: Site }) {
 						<li key={id} style={{ '--tone': tone, '--up': 5 - i } as CSSProperties}>
 							<a href={`#${id}`} data-stop-sign className={styles.stop}>
 								<span className={styles.level}>{sign}</span>
-								<span className={`loop ${styles.lamp}`} />
 								<span className={styles.drawer}>
 									<span className={`${styles.sign} ${styles[id]}`}>
 										{life}

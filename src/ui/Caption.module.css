@@ -28,10 +28,17 @@
 	display: flex;
 	align-items: center;
 	gap: 0.38em;
+	/* The key below its logo is taller than the letters. */
+	padding-bottom: 0.2em;
 }
 
 .small .title {
 	font-size: clamp(15px, 13.9cqw, 22px);
+}
+
+/* The logo takes its part of the line. */
+.small .marked {
+	font-size: clamp(13px, 12.6cqw, 22px);
 }
 
 .tag .title {

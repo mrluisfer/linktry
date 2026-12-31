@@ -22,11 +22,6 @@
 	translate: -50%;
 }
 
-.mark {
-	width: 1.12em;
-	rotate: -7deg;
-}
-
 .cursor {
 	display: inline-block;
 	width: 9px;

@@ -25,10 +25,11 @@ My links, projects and music, as a building you explore floor by floor.
 | RF    | The name in neon and an antenna: each of its lights unfolds the sign of a floor                                    |
 | 4F    | Studio: a desk with a cat who naps (up to a point), GitHub next door, the portfolio behind blinds, Figma, LeetCode |
 | 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat                                        |
-| 2F    | Café: contact over two cups of tea, a ship at sea, a card that turns over                                          |
+| 2F    | Connect with me: contact over two cups of tea, a ship at sea, a card that turns over                               |
 | 1F    | Shop: a vending machine with one can per project                                                                   |
 | B1    | Live house: the playlist and a pile of concert photos                                                              |
 | B2    | Station: every link, as the wagons of a train                                                                      |
+| Below | A garden: sunflowers in the wind, which lose petals when you go by                                                 |
 
 The sky follows the clock of whoever visits. The button on the panel also offers light, dark and the theme
 of the device.
@@ -59,6 +60,9 @@ npm run dev
 | `npm run clouds`   | Draws the clouds of the rooftop again                                |
 | `npm run og`       | Retakes the picture for social networks, with `npm start` running    |
 
+With the development server running, <http://localhost:3000/workshop> shows every room and every part on its own,
+at the width of a phone or a desktop, up close, by day and by night.
+
 ## Change what it says
 
 Everything lives in [`content/site.ts`](content/site.ts). The build stops with a clear message if
@@ -73,17 +77,35 @@ something is missing or an address is wrong.
 	name: 'My Project',
 	short: 'Mine', // the label under the can, up to 9 characters
 	url: 'https://my-project.com',
+	repository: 'https://github.com/me/my-project', // optional: its code
 	summary: 'One line about what it does.',
 	image: '/images/projects/my-project.webp',
-	color: '#ff5c39'
+	color: '#ff5c39',
+	can: 'soda' // optional: soda, peach, pixel, drip, striker or terminal
 }
 ```
+
+Without `can`, its can is of its `color` with its first letter. The six designs are drawn in
+[`src/rooms/shop/labels.tsx`](src/rooms/shop/labels.tsx), and `/workshop/cans` shows them all.
 
 **A link.** Add it to `links`: it becomes a wagon and joins the search engine data. Taking one out also means
 taking its room off `floors`, if it has one: the build tells you which.
 
+**A logo.** Save the SVG in `src/ui/brands/` and name it in [`src/ui/Brand.tsx`](src/ui/Brand.tsx). With the
+`id` of a link, it shows up in the window of its wagon; anywhere else, it is `<Brand id="figma" />`. Good
+places to find one: [SVGL](https://svgl.app), [Iconify](https://icon-sets.iconify.design) and
+[SVG Brand](https://svgbrand.com/logos).
+
 **A photo.** Save it in `public/images/instagram/` and add it to `photos` with an `alt` that says what is
-in it.
+in it and a `title`, up to 28 characters, that is written on its white edge: the band, the place, the year…
+
+**The playlist.** `music` holds its address, the picture of the first record and how many songs it has, kept by
+hand. The other records come out at random from [`content/playlist.json`](content/playlist.json), which a script
+fills without a key of Spotify; the playlist only has to be public:
+
+- `npm run playlist` takes its first hundred songs, all that its public page tells.
+- For more, open the playlist in the Spotify app for computers, press Ctrl+A and Ctrl+C, paste the links in a
+  text file and run `npm run playlist -- songs.txt`. The box holds 600: out of a longer list, some at random.
 
 **A floor.** Add it to `floors` with the rooms it holds, and give its sign on the antenna a color in
 [`src/building/Tower.tsx`](src/building/Tower.tsx). A new kind of room needs three things: its id in

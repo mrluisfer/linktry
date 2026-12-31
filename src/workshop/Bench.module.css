@@ -1,0 +1,106 @@
+.bench {
+	display: grid;
+	grid-template-columns: 210px minmax(0, 1fr);
+	height: 100dvh;
+	background: var(--ink);
+	font-size: 14px;
+	color: var(--cream);
+}
+
+.list {
+	overflow-y: auto;
+	padding: 20px 12px;
+	border-right: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.list h1 {
+	padding: 0 10px 8px;
+	font: 400 22px/1 var(--font-dela);
+}
+
+.list h2 {
+	padding: 14px 10px 4px;
+	font-size: 11.5px;
+	opacity: 0.7;
+}
+
+.list a {
+	display: block;
+	padding: 6px 10px;
+	border-radius: 9px;
+}
+
+.list a[aria-current] {
+	background: var(--lime);
+	color: var(--ink);
+}
+
+.stage {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: auto;
+}
+
+.stage iframe {
+	flex: 1;
+	flex-shrink: 0;
+	margin: 0 16px 16px;
+	border-radius: 14px;
+	background: var(--page);
+}
+
+.tools {
+	position: sticky;
+	left: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 22px;
+	padding: 14px 16px;
+}
+
+.tools > a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.choice {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.choice legend {
+	float: left;
+	margin-right: 8px;
+	opacity: 0.7;
+}
+
+.choice button {
+	min-height: 32px;
+	padding: 0 11px;
+	border-radius: 9px;
+}
+
+.choice button[aria-pressed='true'] {
+	background: var(--cream);
+	color: var(--ink);
+}
+
+@media (hover: hover) {
+	.list a:not([aria-current]):hover,
+	.choice button[aria-pressed='false']:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+}
+
+@media (max-width: 779px) {
+	.bench {
+		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+	}
+
+	.list {
+		max-height: 30dvh;
+	}
+}

@@ -1,3 +1,21 @@
+.wall {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* The title is painted on the wall, so the photos go over it. The buttons stay at hand, above them all. */
+.wall ~ [data-caption] {
+	z-index: auto;
+}
+
+.wall ~ [data-caption] :is(a, button) {
+	position: relative;
+	z-index: 1;
+}
+
 .photo {
 	position: absolute;
 	top: 26px;
@@ -6,27 +24,51 @@
 	width: min(60%, 238px);
 	aspect-ratio: 0.86;
 	margin: auto;
-	padding: 10px 10px 44px;
-	border-radius: 6px;
-	background: #fff;
-	box-shadow: 0 14px 30px rgb(20 8 50 / 0.28);
-	pointer-events: none;
-}
-
-.photo[data-top='true'] {
 	cursor: grab;
-	pointer-events: auto;
+	/* A swipe scrolls the page: see src/lib/hold-to-grab.ts */
 	touch-action: pan-y;
+	-webkit-touch-callout: none;
 }
 
-.photo[data-top='true']:active {
+.photo:active {
 	cursor: grabbing;
 }
 
 .print {
+	display: flex;
+	flex-direction: column;
 	width: 100%;
 	height: 100%;
+	padding: 10px 10px 0;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 14px 30px rgb(20 8 50 / 0.28);
+}
+
+.picture {
+	flex: 1;
+	width: 100%;
+	min-height: 0;
 	object-fit: cover;
 	pointer-events: none;
-	user-select: none;
+}
+
+.title {
+	flex: none;
+	overflow: hidden;
+	/* A long one also fits on the smallest phone. */
+	font-size: clamp(11px, 4.2cqw, 14.5px);
+	font-weight: 700;
+	line-height: 44px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--ink);
+}
+
+/* The key of Instagram, a little bigger than a letter: its relief has to be seen. */
+.key {
+	display: flex;
+	margin-left: -6px;
+	font-size: 21px;
 }

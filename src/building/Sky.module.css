@@ -2,6 +2,7 @@
 .sky {
 	--x: 31vw;
 	--y: clamp(128px, 20.5%, 178px);
+	--moon: clamp(76px, 9vw, 124px);
 	position: absolute;
 	inset: 0;
 	z-index: -1;
@@ -65,7 +66,7 @@
 	position: absolute;
 	top: var(--y);
 	right: var(--x);
-	width: clamp(76px, 9vw, 124px);
+	width: var(--moon);
 	aspect-ratio: 1;
 	translate: 50% -50%;
 }
@@ -119,8 +120,7 @@
 	left: 0;
 	width: calc(var(--w) * var(--size) * clamp(0.5px, 0.26px + 0.042vw, 0.86px));
 	aspect-ratio: var(--w) / var(--h);
-	opacity: var(--clear);
-	animation: drift var(--trip) calc(var(--trip) * var(--at) * -1) linear infinite;
+	animation: drift var(--trip) calc(var(--trip) * var(--at) * -1) linear both;
 }
 
 .cloud::before,

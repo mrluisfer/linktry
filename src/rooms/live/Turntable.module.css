@@ -1,0 +1,220 @@
+.deck {
+	position: absolute;
+	top: 9.5%;
+	right: 0;
+	left: 0;
+	z-index: 1;
+	width: min(50%, 240px);
+	aspect-ratio: 1;
+	margin: auto;
+	border-radius: 50%;
+	cursor: grab;
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.deck:active {
+	cursor: grabbing;
+}
+
+/* A ring of light on the wall, that breathes with the music. */
+.halo {
+	position: absolute;
+	inset: -5.5%;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #ff5db1, #8a4dff 50%, #19d3ff);
+	box-shadow: 0 0 46px 6px rgb(200 70 255 / 0.5);
+	animation: breathe 4s ease-out infinite;
+}
+
+/* What is left when the record flies away: the plate, with the dots around it. */
+.plate {
+	position: absolute;
+	inset: -1.5%;
+	border-radius: 50%;
+	background:
+		radial-gradient(closest-side, #0000 90%, #0e0719 90.8%),
+		radial-gradient(closest-side, #3b2d58 0 5%, #0000 5.8%),
+		radial-gradient(closest-side, #1a1129 0 85%, #0e0719 85.8% 86.6%, #0000 87.4%),
+		repeating-conic-gradient(#8d7bb5 0 1.6deg, #241838 2.2deg 5.4deg, #8d7bb5 6deg);
+}
+
+.disc {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	box-shadow: 0 0 0 5px #0a0612;
+}
+
+.tossed {
+	animation: toss 0.36s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+.put {
+	animation: put 0.6s var(--spring) backwards;
+}
+
+/* Grooves, the gaps between songs, and an edge that catches the light. */
+.vinyl {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background:
+		radial-gradient(
+			closest-side,
+			#0000 57.4%,
+			#050308 57.8% 58.8%,
+			#0000 59.2% 72.4%,
+			#050308 72.8% 73.8%,
+			#0000 74.2% 85.4%,
+			#050308 85.8% 86.8%,
+			#0000 87.2% 95.6%,
+			#050308 96% 97.4%,
+			#4a3c66 98.4%,
+			#17111f 100%
+		),
+		repeating-radial-gradient(circle, #17111f 0 1px, #0a0710 2px 3px);
+	/* The hand moves this same animation: see stage.scene.ts */
+	animation: spin 4.8s linear infinite;
+}
+
+.label {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 45%;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 2px #050308,
+		0 0 0 3.5px #4a3c66;
+	font-size: 11px;
+	line-height: 1.15;
+	text-align: center;
+	color: var(--ink);
+}
+
+.label b {
+	padding: 0 14px 46%;
+}
+
+.cover {
+	object-fit: cover;
+}
+
+/* The light does not turn with the record: that is what makes it shine. */
+.shine {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 22deg,
+		#0000 0,
+		rgb(255 160 214 / 0.1) 14deg,
+		rgb(255 214 240 / 0.42) 24deg,
+		rgb(255 160 214 / 0.1) 34deg,
+		#0000 52deg 176deg,
+		rgb(120 200 255 / 0.1) 192deg,
+		rgb(190 230 255 / 0.34) 203deg,
+		rgb(120 200 255 / 0.1) 214deg,
+		#0000 234deg
+	);
+	mask: radial-gradient(closest-side, #0000 46.5%, #000 47.5%);
+}
+
+/* The spindle, above everything. */
+.disc::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	width: 9px;
+	height: 9px;
+	margin: auto;
+	border-radius: 50%;
+	background: #efe8fb;
+	box-shadow: 0 0 0 3px #0a0612;
+}
+
+.table {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+	filter: drop-shadow(0 5px 5px rgb(5 2 12 / 0.55));
+}
+
+.arm {
+	transform-origin: 263px 28px;
+	transition: transform 0.45s var(--spring);
+}
+
+.up {
+	transform: rotate(-24deg);
+	transition: transform 0.22s ease-out;
+}
+
+/* What is playing, on the edge of the table. */
+.now {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	overflow: hidden;
+	width: max-content;
+	max-width: 128%;
+	padding: 7px 13px;
+	border-radius: 99px;
+	background: var(--cream);
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1.2;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--ink);
+	translate: -50%;
+}
+
+.now b {
+	font-weight: 900;
+}
+
+.now span {
+	opacity: 0.72;
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@keyframes breathe {
+	0%,
+	25%,
+	50%,
+	75% {
+		opacity: 1;
+	}
+	24.9%,
+	49.9%,
+	74.9%,
+	100% {
+		opacity: 0.62;
+	}
+}
+
+/* Down to the crowd, behind the first rows. */
+@keyframes toss {
+	to {
+		transform: translate(-46%, 105%) rotate(-80deg) scale(0.62);
+	}
+}
+
+@keyframes put {
+	from {
+		transform: translateY(-150%) rotate(30deg);
+	}
+}

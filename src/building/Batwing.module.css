@@ -1,0 +1,72 @@
+/* It hangs from the same point as the moon: --x and --y are those of the sky. At this size it fits
+   inside the moon once batwing.scene.ts brings it closer. */
+.flight {
+	position: absolute;
+	top: var(--y);
+	right: var(--x);
+	display: none;
+	width: calc(var(--moon) * 1.65);
+	aspect-ratio: 1;
+	translate: 50% -50%;
+}
+
+/* Only at night, and only while it flies. */
+:global([data-sky='night'] [data-flying]) .flight {
+	display: block;
+}
+
+.ship {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+
+.ship svg {
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+/* Almost white where the ship is, so its edge is cut out against it, and a short glow in the air. */
+.halo {
+	position: absolute;
+	inset: -80%;
+	background: radial-gradient(
+		closest-side,
+		#fbfdff 12%,
+		#e6f3ff 25%,
+		#c3e0ff 35.2%,
+		rgb(132 184 250 / 0.62) 36.4%,
+		rgb(96 150 236 / 0.3) 46%,
+		rgb(80 126 224 / 0.1) 68%,
+		rgb(76 122 220 / 0)
+	);
+}
+
+/* It multiplies the page: white leaves it as it is and blue takes everything else away. As tall as the
+   roof and one more screen, the furthest the ship can be seen from. */
+.moonlight {
+	/* On a phone the moon is small, and the panel has to be readable at the other end. */
+	--reach: max(var(--moon), 112px);
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 90;
+	width: 100%;
+	height: calc(max(100svh, 880px) + 100svh);
+	background: radial-gradient(
+		circle at var(--at-x) var(--at-y),
+		#fff var(--moon),
+		#b7d0f7 calc(var(--moon) * 1.7),
+		#6a8cd6 calc(var(--reach) * 3.4),
+		#3a539f calc(var(--reach) * 6.5),
+		#202f6c calc(var(--reach) * 11)
+	);
+	mask: linear-gradient(#000 72%, #0000);
+	mix-blend-mode: multiply;
+	pointer-events: none;
+}
+
+.moonlight[hidden] {
+	display: none;
+}

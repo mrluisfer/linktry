@@ -1,0 +1,44 @@
+.wall {
+	padding: 18px 22px 24px;
+	background: var(--bg);
+	color: var(--fg);
+}
+
+.wall h2 {
+	margin-bottom: 14px;
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 22px;
+	font-size: 24px;
+}
+
+.logo {
+	display: grid;
+	justify-items: center;
+	gap: 10px;
+	min-width: 60px;
+}
+
+.logo small {
+	font-size: 11px;
+	opacity: 0.8;
+}
+
+.cans {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 40px 24px;
+	padding: 60px 40px;
+	background: #bfe9ff;
+}
+
+.cans svg {
+	width: 100%;
+	overflow: visible;
+}

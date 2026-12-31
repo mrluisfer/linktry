@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { getLink } from '@/lib/lookup.ts';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import styles from './GithubTower.module.css';
 
@@ -35,6 +36,7 @@ export function GithubTower({ site, github }: RoomProps) {
 			<Caption
 				small
 				title="GitHub, next door"
+				mark={<Brand id="github" badge />}
 				href={getLink(site, 'github').url}
 				text={`Every lit window is a day I pushed code. ${github.followers} neighbors follow along.`}
 			/>

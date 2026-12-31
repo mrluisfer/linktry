@@ -10,6 +10,8 @@ export type News = {
 	ended?: boolean;
 	playing?: boolean;
 	muted?: boolean;
+	/** From 0 to 100. */
+	volume?: number;
 	/** In seconds. */
 	at?: number;
 	length?: number;
@@ -30,8 +32,9 @@ export function embed(id: string, origin: string): string {
 }
 
 export const HELLO = JSON.stringify({ event: 'listening', id: 'video', channel: 'widget' });
-export type Order = 'playVideo' | 'pauseVideo' | 'mute' | 'unMute';
-export const order = (func: Order) => JSON.stringify({ event: 'command', func, args: [] });
+export type Order = 'playVideo' | 'pauseVideo' | 'mute' | 'unMute' | 'setVolume';
+export const order = (func: Order, ...args: number[]) =>
+	JSON.stringify({ event: 'command', func, args });
 
 export function readNews(data: unknown): News {
 	let message: { event?: string; info?: unknown } | null;
@@ -43,10 +46,11 @@ export function readNews(data: unknown): News {
 	const { event, info } = message ?? {};
 	if (event === 'onStateChange') return readState(info);
 	if (!info || typeof info !== 'object') return {};
-	const { playerState, muted, currentTime, duration } = info as Record<string, unknown>;
+	const { playerState, muted, volume, currentTime, duration } = info as Record<string, unknown>;
 	return {
 		...readState(playerState),
 		...(typeof muted === 'boolean' && { muted }),
+		...(typeof volume === 'number' && { volume }),
 		...(typeof currentTime === 'number' && { at: currentTime }),
 		...(typeof duration === 'number' && duration > 0 && { length: duration })
 	};

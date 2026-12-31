@@ -98,72 +98,88 @@ export const site: Site = {
 			name: 'Monfly',
 			short: 'Monfly',
 			url: 'https://monfly.vercel.app',
+			repository: 'https://github.com/mrluisfer/monfly',
 			summary: 'Track transactions, set budgets, see where the money goes.',
 			image: '/images/projects/monfly.webp',
-			color: '#ff5c39'
+			color: '#ff5c39',
+			can: 'drip'
 		},
 		{
 			id: 'cusana',
 			name: 'Cusana',
 			short: 'Cusana',
 			url: 'https://cusana.vercel.app',
+			repository: 'https://github.com/mrluisfer/cusana',
 			summary: 'Every subscription in one calendar, in any currency.',
 			image: '/images/projects/cusana.webp',
-			color: '#7a5cff'
+			color: '#7a5cff',
+			can: 'pixel'
 		},
 		{
 			id: 'seo-generator',
 			name: 'SEO Generator',
 			short: 'SEO Gen',
 			url: 'https://seo-generator.vercel.app/',
+			repository: 'https://github.com/mrluisfer/seo-generator',
 			summary: 'Preview how your page looks on Google, X and Facebook.',
 			image: '/images/projects/seo-generator.webp',
-			color: '#ff9ad0'
+			color: '#ff9ad0',
+			can: 'peach'
 		},
 		{
 			id: 'la-reta',
 			name: 'La Reta',
 			short: 'La Reta',
 			url: 'https://la-reta-credix.vercel.app/',
+			repository: 'https://github.com/La-Reta/la-reta',
 			summary: 'Player cards, live scoreboard and balanced teams for pickup football.',
 			image: '/images/projects/la-reta.webp',
-			color: '#1fb56e'
+			color: '#1fb56e',
+			can: 'striker'
 		},
 		{
 			id: 'fm-challenges',
 			name: 'JS Challenges Hub',
 			short: 'JS Hub',
 			url: 'https://jschallenges-hub.vercel.app/',
+			repository: 'https://github.com/mrluisfer/frontend-mentor-challenges',
 			summary: 'Many small builds to keep JavaScript sharp, one address.',
 			image: '/images/projects/fm-challenges.webp',
-			color: '#ffc13d'
+			color: '#ffc13d',
+			can: 'soda'
 		},
 		{
 			id: 'nvim',
 			name: 'nvim',
 			short: 'nvim',
 			url: 'https://github.com/mrluisfer/nvim',
+			repository: 'https://github.com/mrluisfer/nvim',
 			summary: 'My Neovim setup for frontend and backend, on LazyVim.',
 			image: '/images/projects/nvim.webp',
-			color: '#57a143'
+			color: '#57a143',
+			can: 'terminal'
 		}
 	],
 
 	photos: [
 		{
 			src: '/images/instagram/instagram2.webp',
+			title: 'Bizarrap en Mexico',
 			alt: 'Blue lights sweeping over a stage and the crowd in front of it'
 		},
 		{
 			src: '/images/instagram/instagram4.webp',
+			title: 'Peso Pluma Zapopan Jalisco',
 			alt: 'A giant Mexican flag on screen behind a band at an arena'
 		},
 		{
 			src: '/images/instagram/instagram1.webp',
+			title: 'Arctic Monkeys Mexico',
 			alt: 'A band playing under a glowing ring of light'
 		},
 		{
 			src: '/images/instagram/instagram3.webp',
+			title: 'Dua Lipa MX 2025',
 			alt: 'A singer leaning back beside a microphone stand in violet smoke'
 		}
 	],
@@ -200,8 +216,8 @@ export const site: Site = {
 		{
 			id: 'f2',
 			sign: '2F',
-			name: 'Café',
-			jp: '喫茶店',
+			name: 'Connect with me',
+			jp: 'つながろう',
 			rooms: ['tea', 'ship', 'card']
 		},
 		{

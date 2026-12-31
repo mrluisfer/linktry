@@ -12,6 +12,8 @@ export interface SceneContext {
 	loop(animation: gsap.core.Animation): void;
 	/** Runs on every frame while the scene is active. `dt` counts frames of 1/60 s, up to 3. */
 	onFrame(fn: (dt: number) => void): void;
+	/** Tells when the scene starts being active, and when it stops. */
+	onActive(fn: (active: boolean) => void): void;
 }
 
 /** The life of one room. It may return a function that undoes what GSAP does not know about. */
@@ -25,6 +27,7 @@ const FRAME = 1000 / 60;
 function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 	const loops: gsap.core.Animation[] = [];
 	const frames: ((dt: number) => void)[] = [];
+	const listeners: ((active: boolean) => void)[] = [];
 	let active = false;
 	let undo: void | (() => void);
 
@@ -37,7 +40,8 @@ function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 			gsap,
 			reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
 			loop: (animation) => loops.push(animation.paused(!active)),
-			onFrame: (frame) => frames.push(frame)
+			onFrame: (frame) => frames.push(frame),
+			onActive: (listener) => listeners.push(listener)
 		});
 	}, root);
 
@@ -46,6 +50,7 @@ function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 			if (next === active) return;
 			active = next;
 			for (const animation of loops) animation.paused(!active);
+			for (const listener of listeners) listener(active);
 			if (frames.length === 0) return;
 			if (active) gsap.ticker.add(tick);
 			else gsap.ticker.remove(tick);

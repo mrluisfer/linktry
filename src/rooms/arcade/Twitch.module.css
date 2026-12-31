@@ -29,23 +29,40 @@
 	background: repeating-linear-gradient(rgb(255 255 255 / 0.07) 0 2px, #0000 2px 5px);
 }
 
-.across,
-.down {
-	--logo: clamp(30px, 34cqh, 54px);
-	width: var(--logo);
-	height: var(--logo);
-}
-
+/*
+ * Everything is a part of one lap: 7 trips across and 10 down end at the same instant only when the lap
+ * does, and that is a corner. The paint starts over right then, so the jump of color is always there.
+ * The box is as tight as the drawing: what touches the glass is the logo, not the air around it.
+ */
 .across {
-	animation: across 5.3s linear infinite alternate;
+	--lap: 37s;
+	--tall: clamp(30px, 34cqh, 54px);
+	--wide: calc(var(--tall) * 0.857);
+	width: var(--wide);
+	height: var(--tall);
+	animation: across calc(var(--lap) / 7) linear infinite alternate;
 }
 
 .down {
-	animation: down 3.7s linear infinite alternate;
+	height: 100%;
+	overflow: hidden;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.714 0 20.572 24' preserveAspectRatio='none'%3E%3Cpath d='M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z'/%3E%3C/svg%3E")
+		0 0 / 100% 100% no-repeat;
+	animation: down calc(var(--lap) / 10) linear infinite alternate;
 }
 
-.lime {
-	animation: swap 9s steps(1) infinite;
+/* A long strip of paint that goes by behind the logo. So long that it shows one color at a time. */
+.paint {
+	height: calc(var(--tall) * 41);
+	background: linear-gradient(
+		#a970ff,
+		var(--pink),
+		var(--coral),
+		var(--mustard),
+		var(--lime),
+		#3fe0d0
+	);
+	animation: paint var(--lap) linear infinite;
 }
 
 @media (min-width: 780px) {
@@ -91,21 +108,18 @@
 
 @keyframes across {
 	to {
-		transform: translateX(calc(100cqw - var(--logo)));
+		transform: translateX(calc(100cqw - var(--wide)));
 	}
 }
 
 @keyframes down {
 	to {
-		transform: translateY(calc(100cqh - var(--logo)));
+		transform: translateY(calc(100cqh - var(--tall)));
 	}
 }
 
-@keyframes swap {
-	0% {
-		opacity: 0;
-	}
-	50% {
-		opacity: 1;
+@keyframes paint {
+	to {
+		transform: translateY(calc(var(--tall) - 100%));
 	}
 }

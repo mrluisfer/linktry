@@ -1,3 +1,5 @@
+import { speaker } from '@/lib/speaker.ts';
+
 /**
  * The voice of the cat, made on the spot: there is no recording to download. A meow is a buzz, like
  * vocal cords make, through three filters that open and close as a mouth does.
@@ -66,17 +68,10 @@ export function hiss(audio: BaseAudioContext): void {
 	air.start(start);
 }
 
-let audio: AudioContext | undefined;
-let silence: ReturnType<typeof setTimeout> | undefined;
-
 /** Browsers only let a page speak after a click, so this goes inside one. */
 export function cry(mood: 'peek' | 'glare' | 'hiss'): void {
-	if (!('AudioContext' in window)) return;
-	audio ??= new AudioContext();
-	void audio.resume();
+	const audio = speaker(1.5);
+	if (!audio) return;
 	if (mood === 'hiss') hiss(audio);
 	else meow(audio, CRIES[mood]);
-	// The sound card rests as soon as he does.
-	clearTimeout(silence);
-	silence = setTimeout(() => void audio?.suspend(), 1500);
 }

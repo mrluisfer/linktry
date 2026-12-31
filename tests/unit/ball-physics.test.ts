@@ -1,12 +1,19 @@
 import {
+	CARRY_LIMIT,
 	GOAL,
-	KEEPER_LAP,
+	LONG_WAIT,
 	POST,
+	besides,
+	catches,
 	guard,
+	inGloves,
+	isLoose,
 	kick,
 	patrol,
 	resolve,
 	step,
+	stroll,
+	throwTo,
 	type Ball,
 	type Field
 } from '@/rooms/arcade/ball-physics.ts';
@@ -141,7 +148,7 @@ test('a tap aims at the goal from any corner', () => {
 
 test('the keeper runs only so fast, and stays in his goal', () => {
 	const low: Ball = { ...shot, x: 600, y: 400, vy: 6 };
-	expect(guard(200, low, field, 0, 1) - 200).toBeCloseTo(1.9);
+	expect(guard(200, low, field, 0, 1) - 200).toBeCloseTo(1.6);
 	let y = 200;
 	for (let i = 0; i < 200; i++) y = guard(y, low, field, 0, 1);
 	expect(y).toBeLessThanOrEqual(field.h * GOAL.to);
@@ -153,11 +160,11 @@ test.each([
 ])('on %s taps alone score now and then, never always', (_name, field) => {
 	let goals = 0;
 	let shots = 0;
-	for (let lap = 0; lap < 20; lap++) {
+	for (let lap = 0; lap < 40; lap++) {
 		for (let luck = 0; luck <= 20; luck++) {
-			let time = (lap / 20) * KEEPER_LAP;
-			let keeper = patrol(time, field);
+			let time = (lap / 40) * LONG_WAIT;
 			let ball = { x: field.w * 0.3, y: field.h * 0.34, vx: 0, vy: 0, spin: 0 };
+			let keeper = patrol(time, ball, field);
 			ball = kick(ball, field, luck / 20, 0.5);
 			shots += 1;
 			for (let frame = 0; frame < 600; frame++) {
@@ -171,6 +178,65 @@ test.each([
 	}
 	expect(goals / shots).toBeGreaterThan(0.2);
 	expect(goals / shots).toBeLessThan(0.6);
+});
+
+test('a ball is loose only when it stops where nobody can take it', () => {
+	const still: Ball = { x: 700, y: 190, vx: 0, vy: 0, spin: 0 };
+	expect(isLoose(still, field)).toBe(true);
+	expect(isLoose({ ...still, vx: 0.1 }, field)).toBe(false);
+	expect(isLoose({ ...still, x: field.w * CARRY_LIMIT }, field)).toBe(false);
+});
+
+test.each([
+	['a desktop', { w: 807, h: 480, size: 58 }],
+	['a phone', { w: 366, h: 400, size: 58 }]
+])('on %s the keeper gives a loose ball back, and never scores in his own goal', (_name, field) => {
+	const home = { x: field.w * 0.3, y: field.h * 0.34 };
+	const seen = new Set<string>();
+	let farthest = 0;
+	for (let x = Math.ceil(field.w * CARRY_LIMIT) + 1; x <= field.w - field.size; x += 12) {
+		for (let y = 0; y <= field.h - field.size; y += 18) {
+			const there = besides({ x, y, vx: 0, vy: 0, spin: 0 }, field);
+			let keeper = { x: 0, y: field.h * 0.45 };
+			for (let frame = 0; frame < 300; frame++) keeper = stroll(keeper, there, 1);
+			expect(keeper).toEqual(there);
+
+			// Wherever he throws it from, it leaves his goal behind and stops within reach.
+			let ball = throwTo(inGloves(keeper, field), home);
+			expect(ball.vx).toBeLessThan(0);
+			while (ball.vx !== 0 || ball.vy !== 0) {
+				const next = step(ball, keeper.y, field, 1);
+				seen.add(next.outcome);
+				ball = next.ball;
+			}
+			expect(isLoose(ball, field)).toBe(false);
+			farthest = Math.max(farthest, Math.abs(ball.x - home.x));
+		}
+	}
+	expect(seen).not.toContain('goal');
+	expect(farthest).toBeLessThan(field.w * 0.1);
+});
+
+test('he catches what comes straight at him, and only sends back the rest', () => {
+	const middle = (offset: number) => ({ x: 650, y: 216 + offset - field.size / 2 });
+	expect(catches(middle(0), 216, field)).toBe(true);
+	expect(catches(middle(12), 216, field)).toBe(true);
+	expect(catches(middle(40), 216, field)).toBe(false);
+});
+
+test('he waits without a rhythm, and goes part of the way with the ball', () => {
+	const at = (y: number) => ({ x: 240, y });
+	const waits = Array.from({ length: LONG_WAIT }, (_, time) => patrol(time, at(163), field));
+	// No lap of up to twenty seconds brings him back to the same walk.
+	for (let lap = 60; lap <= 1200; lap += 10) {
+		const off = waits.slice(lap).reduce((all, y, i) => all + Math.abs(y - waits[i]!), 0);
+		expect(off / (LONG_WAIT - lap)).toBeGreaterThan(field.h * 0.01);
+	}
+	expect(Math.min(...waits)).toBeGreaterThan(field.h * GOAL.from);
+	expect(Math.max(...waits)).toBeLessThan(field.h * GOAL.to);
+	const mean = (y: number) =>
+		waits.reduce((all, _, time) => all + patrol(time, at(y), field), 0) / LONG_WAIT;
+	expect(mean(field.h - field.size)).toBeGreaterThan(mean(0) + field.h * 0.05);
 });
 
 test('without motion, the shot is decided at once', () => {

@@ -1,32 +1,43 @@
 import { buzz } from '@/lib/haptics.ts';
 import type { Scene } from '@/motion/scene.ts';
 import {
+	CARRY_LIMIT,
 	GOAL,
-	KEEPER_LAP,
+	LONG_WAIT,
 	MAX_SPEED,
 	MAX_SPIN,
+	besides,
+	catches,
 	guard,
+	inGloves,
 	isComing,
+	isLoose,
 	kick,
 	patrol,
 	resolve,
 	step,
+	stroll,
+	throwTo,
 	type Ball,
 	type Field,
-	type Outcome
+	type Outcome,
+	type Spot
 } from './ball-physics.ts';
+import { openStadium } from './stadium.ts';
 
 const TAP = 5;
-/** The ball cannot be carried past here: from there on, it has to fly. */
-const CARRY_LIMIT = 0.6;
 /** A finger that stops for this long, in milliseconds, puts the ball down instead of throwing it. */
 const STILL = 90;
 /** Seconds into the party when it ends: the word leaves, and then the ball is back. */
 const LAST_CALL = 1.45;
 const BALL_BACK = 1.75;
+/** Frames that he looks at a ball that nobody plays before he goes, and that he takes to pick it up. */
+const NOTICE = 26;
+const PICK_UP = 12;
+const WIND_UP = 16;
 type Mood = 'ready' | 'happy' | 'sad';
 
-const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
+const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 	const find = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(name)!;
 	const button = find('[data-ball]');
 	const body = find('[data-body]');
@@ -54,6 +65,8 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	const last = find('[data-last]');
 	const papers = root.querySelectorAll<HTMLElement>('[data-paper]');
 	const { clamp, random } = gsap.utils;
+	const stadium = openStadium(root);
+	const force = ({ vx, vy }: Ball) => Math.min(1, Math.hypot(vx, vy) / MAX_SPEED);
 
 	let field: Field;
 	let home: Ball;
@@ -65,12 +78,15 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	let played = false;
 	/** The ball is in the net, and the party goes on. */
 	let netted = false;
+	/** What the keeper does with the ball: he goes for a loose one, and from `held` on it is in his gloves. */
+	let chore: { stage: 'notice' | 'go' | 'held' | 'throw'; time: number; from: Spot } | null = null;
 	let hand: { x: number; y: number; at: number; moved: number } | null = null;
 	let celebration: gsap.core.Timeline | null = null;
 
 	/* ---------- the keeper ---------- */
 
-	const him = { y: 0, lean: 0, reach: 0, stride: 0 };
+	/** `x` is how far he is from his line, and `recoil` what a save pushes him. */
+	const him = { x: 0, y: 0, lean: 0, reach: 0, stride: 0, recoil: 0 };
 
 	const setMood = (mood: Mood, seconds = 1.5) => {
 		keeper.dataset.mood = mood;
@@ -81,7 +97,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	const drawKeeper = () => {
 		const { lean, reach, stride } = him;
 		const breath = Math.sin(time / 9);
-		gsap.set(keeper, { y: him.y - field.h * 0.45 });
+		gsap.set(keeper, { x: him.x + him.recoil, y: him.y - field.h * 0.45 });
 		gsap.set(pose, {
 			y: -Math.abs(Math.sin(stride)) * 3,
 			rotation: lean * 9,
@@ -98,7 +114,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 			});
 		});
 		const look = {
-			x: ball.x + field.size / 2 - (field.w - 80),
+			x: ball.x + field.size / 2 - (field.w - 80 + him.x),
 			y: ball.y + field.size / 2 - (him.y - field.h * 0.06)
 		};
 		const far = Math.hypot(look.x, look.y) || 1;
@@ -108,11 +124,17 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	const moveKeeper = (dt: number) => {
 		if (dt <= 0) return;
 		time += dt;
-		const y = guard(him.y, ball, field, time, dt);
+		const { x } = stroll({ x: him.x, y: 0 }, { x: 0, y: 0 }, dt);
+		pace({ x, y: guard(him.y, ball, field, time, dt) }, Number(isComing(ball, field)), dt);
+	};
+
+	/** Takes him to a spot, with the legs, the arms and the lean that go with it. */
+	const pace = ({ x, y }: Spot, reach: number, dt: number) => {
 		const ease = 1 - 0.8 ** dt;
 		him.lean += ((him.y - y) / dt / 1.9 - him.lean) * ease;
-		him.reach += (Number(isComing(ball, field)) - him.reach) * ease;
-		him.stride += Math.abs(him.y - y) * 0.16;
+		him.reach += (reach - him.reach) * ease;
+		him.stride += Math.hypot(him.x - x, him.y - y) * 0.16;
+		him.x = x;
 		him.y = y;
 		drawKeeper();
 	};
@@ -137,6 +159,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 
 	const goHome = () => {
 		netted = false;
+		chore = null;
 		ball = { ...home };
 		draw();
 		rest();
@@ -144,6 +167,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 
 	const wake = () => {
 		played = true;
+		chore = null;
 		delete button.dataset.rest;
 	};
 
@@ -172,6 +196,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		goals += 1;
 		counter.textContent = String(goals);
 		buzz([30, 40, 30, 40, 140]);
+		stadium.goal(goals);
 		setMood('sad', BALL_BACK);
 	};
 
@@ -182,6 +207,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		const push = { x: before.vx - ball.vx, y: before.vy - ball.vy };
 		const far = Math.hypot(push.x, push.y) || 1;
 		buzz(18);
+		stadium.post(force(before));
 		gsap.fromTo(
 			posts[Number(below)]!,
 			{ x: (push.x / far) * 7 * strength, y: (push.y / far) * 7 * strength },
@@ -338,8 +364,69 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		if (netted) celebration?.timeScale(4);
 	};
 
+	const isHeld = () => chore?.stage === 'held' || chore?.stage === 'throw';
+
+	/** The ball stops. By the goal nobody could play it, so the keeper gives it back. */
+	const settle = () => {
+		if (!isLoose(ball, field)) return rest();
+		chore = { stage: 'notice', time: 0, from: ball };
+		if (!flying) gsap.ticker.add(fly);
+		flying = true;
+	};
+
+	/**
+	 * He walks to the side of his goal, picks the ball up, goes back to his line and throws it to the
+	 * middle. He never kicks it from where it is: from there, a bounce could be an own goal.
+	 */
+	const giveBack = (dt: number) => {
+		if (!chore || dt <= 0) return;
+		time += dt;
+		chore.time += dt;
+		const next = (stage: 'go' | 'held' | 'throw') => {
+			chore = { stage, time: 0, from: ball };
+		};
+		const { stage, from } = chore;
+		if (stage === 'notice') {
+			pace(him, 0, dt);
+			if (chore.time > NOTICE) next('go');
+			return;
+		}
+		if (stage === 'go') {
+			const there = besides(ball, field);
+			pace(stroll(him, there, dt), 0.35, dt);
+			if (him.x !== there.x || him.y !== there.y) return;
+			buzz(8);
+			stadium.pickUp();
+			next('held');
+			return;
+		}
+
+		const line = { x: -8, y: clamp(field.h * 0.34, field.h * 0.56, him.y) };
+		const up = stage === 'throw' ? 1 : Math.min(1, chore.time / PICK_UP);
+		if (stage === 'throw') pace(him, 1, dt);
+		else pace(up < 1 ? him : stroll(him, line, dt), 0.6, dt);
+		const gloves = inGloves(him, field);
+		// He leans back before he lets go.
+		const back = stage === 'throw' ? Math.sin((chore.time / WIND_UP) * Math.PI) * 9 : 0;
+		const x = from.x + (gloves.x - from.x) * up + back;
+		turn += (x - ball.x) * 2;
+		ball = { ...ball, x, y: from.y + (gloves.y - from.y) * up };
+		if (stage === 'throw') ball.y = gloves.y;
+		draw();
+		if (stage === 'held' && up === 1 && him.x === line.x && him.y === line.y) next('throw');
+		if (stage !== 'throw' || chore.time < WIND_UP) return;
+		const spot = { x: home.x, y: home.y + random(-0.12, 0.12) * field.h };
+		ball = throwTo(gloves, spot);
+		chore = null;
+		buzz(12);
+		stadium.kick(force(ball));
+		squash(true);
+		setMood('happy', 0.9);
+	};
+
 	const fly = (_time: number, delta: number) => {
 		const dt = Math.min(delta / (1000 / 60), 3);
+		if (chore) return giveBack(dt);
 		const before = ball;
 		const next = step(ball, him.y, field, dt);
 		ball = next.ball;
@@ -354,17 +441,27 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		if (next.outcome === 'post') ring(before);
 		if (next.outcome === 'save') {
 			buzz(10);
+			stadium.save();
 			setMood('happy');
 			gsap.fromTo(
-				keeper,
-				{ x: 9 },
-				{ x: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' }
+				him,
+				{ recoil: 9 },
+				{ recoil: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)', overwrite: true }
 			);
+			if (catches(ball, him.y, field)) {
+				squash(true);
+				ball = { ...ball, vx: 0, vy: 0, spin: 0 };
+				chore = { stage: 'held', time: 0, from: ball };
+				return;
+			}
 		}
 		const hitSide = Math.sign(ball.vx) !== Math.sign(before.vx) && Math.abs(before.vx) > 3;
 		const hitEdge = Math.sign(ball.vy) !== Math.sign(before.vy) && Math.abs(before.vy) > 3;
-		if (hitSide || hitEdge) squash(hitSide);
-		if (ball.vx === 0 && ball.vy === 0) rest();
+		if (hitSide || hitEdge) {
+			squash(hitSide);
+			if (next.outcome === 'play') stadium.bounce(force(before));
+		}
+		if (ball.vx === 0 && ball.vy === 0) settle();
 	};
 
 	/** The flight ends on its own, so it also works while the building is paused. */
@@ -372,17 +469,19 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		const speed = clamp(-MAX_SPEED, MAX_SPEED);
 		ball = { ...shot, vx: speed(shot.vx), vy: speed(shot.vy) };
 		wake();
+		stadium.kick(force(ball));
 		if (!reduced) {
 			if (!flying) gsap.ticker.add(fly);
 			flying = true;
 			return;
 		}
 		// He waits somewhere else for each shot: standing still, he would stop every tap on a phone.
-		time = random(0, KEEPER_LAP);
-		him.y = patrol(time, field);
+		time = random(0, LONG_WAIT);
+		him.y = patrol(time, ball, field);
 		const outcome = resolve(ball, him.y, field);
 		if (outcome === 'goal') score();
 		else setMood('happy');
+		if (outcome === 'save') stadium.save();
 		say(outcome);
 		goHome();
 		drawKeeper();
@@ -391,8 +490,8 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	/* ---------- the visitor ---------- */
 
 	const grab = (event: PointerEvent) => {
-		// In the net it belongs to nobody.
-		if (netted) return;
+		// In the net it belongs to nobody, and in his gloves, to the keeper.
+		if (netted || isHeld()) return;
 		button.setPointerCapture(event.pointerId);
 		gsap.ticker.remove(fly);
 		flying = false;
@@ -430,10 +529,15 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		else {
 			ball = { ...ball, vx: 0, vy: 0, spin: 0 };
 			draw();
-			rest();
+			settle();
 		}
 	};
 	const tap = () => {
+		// In his gloves, a touch only asks him to hurry.
+		if (isHeld()) {
+			chore = { stage: 'throw', time: WIND_UP, from: ball };
+			return;
+		}
 		buzz(12);
 		if (netted) celebration?.progress(1);
 		shoot(kick(ball, field, Math.random(), Math.random()));
@@ -447,7 +551,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 		field = { w: root.clientWidth, h: root.clientHeight, size: button.offsetWidth };
 		home = { x: button.offsetLeft, y: button.offsetTop, vx: 0, vy: 0, spin: 0 };
 		celebration?.progress(1);
-		him.y = clamp(field.h * GOAL.from, field.h * GOAL.to, patrol(time, field));
+		him.y = clamp(field.h * GOAL.from, field.h * GOAL.to, patrol(time, home, field));
 		goHome();
 		drawKeeper();
 	};
@@ -456,6 +560,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	onFrame((dt) => {
 		if (!flying) moveKeeper(dt);
 	});
+	onActive(stadium.setOpen);
 
 	button.addEventListener('pointerdown', grab);
 	button.addEventListener('pointermove', carry);
@@ -467,9 +572,10 @@ const laReta: Scene = (root, { gsap, reduced, onFrame }) => {
 	resized.observe(root);
 
 	return () => {
+		stadium.close();
 		celebration?.progress(1);
 		gsap.ticker.remove(fly);
-		gsap.killTweensOf([setMood, hush]);
+		gsap.killTweensOf([setMood, hush, him]);
 		resized.disconnect();
 		delete button.dataset.rest;
 		keeper.dataset.mood = 'ready';

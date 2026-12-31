@@ -6,5 +6,6 @@ package-lock.json
 /next-env.d.ts
 /public/
 /src/fonts/glyphs.txt
+/content/playlist.json
 /test-results/
 /playwright-report/

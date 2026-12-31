@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Link } from '@content/schema.ts';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand, isBrand } from '@/ui/Brand.tsx';
 import styles from './Train.module.css';
 
 /** The widest platform and what a wagon takes of it: enough copies must run to never see a gap. */
@@ -21,7 +22,7 @@ function Wagon({ link, copy }: { link: Link; copy: boolean }) {
 			{...(copy && { tabIndex: -1, 'aria-hidden': true })}
 		>
 			<span className={styles.windows} aria-hidden="true">
-				<i />
+				<i>{isBrand(link.id) && <Brand id={link.id} eager />}</i>
 				<i />
 				<i />
 				<i />

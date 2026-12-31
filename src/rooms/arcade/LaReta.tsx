@@ -3,6 +3,7 @@ import type { RoomProps } from '@/rooms/types.ts';
 import { Caption } from '@/ui/Caption.tsx';
 import { Go } from '@/ui/Go.tsx';
 import { Keeper } from './Keeper.tsx';
+import { SoundButton } from './SoundButton.tsx';
 import styles from './LaReta.module.css';
 
 const PAPERS = 32;
@@ -48,9 +49,12 @@ export function LaReta({ site }: RoomProps) {
 				</div>
 				<Keeper />
 			</div>
-			<p data-board className={styles.score} aria-live="polite">
-				GOALS <span data-testid="goals">0</span>
-			</p>
+			<div className={styles.corner}>
+				<p data-board className={styles.score} aria-live="polite">
+					GOALS <span data-testid="goals">0</span>
+				</p>
+				<SoundButton />
+			</div>
 			{/* Above everything, and as big as it looks: what it does not cover stays clickable. */}
 			<button type="button" data-ball aria-label="Kick the ball" className={styles.ball}>
 				<span data-shadow className={styles.shadow} />

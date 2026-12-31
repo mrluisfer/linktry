@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { buzz } from '@/lib/haptics.ts';
+import { useAfter } from '@/lib/use-after.ts';
 import styles from './Cat.module.css';
 import { BONE, BONES, bend } from './tail.ts';
 import { cry } from './voice.ts';
@@ -73,24 +74,12 @@ export function Cat() {
 	const [yawning, setYawning] = useState(false);
 	const { mood, says, means } = temperAt(pets);
 
-	useEffect(() => {
-		if (pets === 0) return;
-		const hush = setTimeout(() => setMeowing(false), MEOW_LASTS);
-		const forgive = setTimeout(() => {
-			setYawning(temperAt(pets).mood !== 'asleep');
-			setPets(0);
-		}, GRUDGE);
-		return () => {
-			clearTimeout(hush);
-			clearTimeout(forgive);
-		};
-	}, [pets]);
-
-	useEffect(() => {
-		if (!yawning) return;
-		const timer = setTimeout(() => setYawning(false), YAWN_LASTS);
-		return () => clearTimeout(timer);
-	}, [yawning]);
+	useAfter(MEOW_LASTS, pets, () => setMeowing(false));
+	useAfter(GRUDGE, pets, () => {
+		setYawning(mood !== 'asleep');
+		setPets(0);
+	});
+	useAfter(YAWN_LASTS, yawning, () => setYawning(false));
 
 	return (
 		<div className={styles.perch}>

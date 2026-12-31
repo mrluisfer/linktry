@@ -1,0 +1,107 @@
+.sound {
+	position: relative;
+}
+
+/* It comes out of the button, over whatever is beside it. */
+.panel {
+	--thumb: 16px;
+	position: absolute;
+	left: 0;
+	z-index: 1;
+	width: 44px;
+	height: 120px;
+	padding: 12px 0 9px;
+	background: var(--panel, var(--ink));
+	visibility: hidden;
+	opacity: 0;
+	clip-path: var(--shut);
+	transition:
+		opacity 0.2s 0.25s,
+		clip-path 0.3s 0.25s ease-out,
+		visibility 0s 0.55s;
+}
+
+.up {
+	--shut: inset(100% 0 0);
+	bottom: 100%;
+	border-radius: 14px 14px 0 0;
+}
+
+.down {
+	--shut: inset(0 0 100%);
+	top: calc(100% - 8px);
+	border-radius: 0 0 14px 14px;
+}
+
+/* The track, full up to the middle of the thumb. */
+.panel::before {
+	content: '';
+	position: absolute;
+	inset: 12px 19px 9px;
+	border-radius: 99px;
+	background: linear-gradient(
+		to top,
+		var(--lime) calc(var(--thumb) / 2 + var(--at) * (100% - var(--thumb))),
+		rgb(255 255 255 / 0.24) 0
+	);
+}
+
+.panel input {
+	position: relative;
+	display: block;
+	width: 44px;
+	height: 100%;
+	margin: 0;
+	appearance: none;
+	background: none;
+	border-radius: 14px;
+	cursor: pointer;
+	direction: rtl;
+	writing-mode: vertical-lr;
+}
+
+/* The panel cuts what goes past its edge, so the ring of the focus goes inside, around the track. */
+.panel input:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+.panel:has(input:focus-visible) {
+	outline: 3px solid var(--cream);
+	outline-offset: -3px;
+}
+
+.panel input::-webkit-slider-thumb {
+	width: var(--thumb);
+	height: var(--thumb);
+	appearance: none;
+	border: 0;
+	border-radius: 50%;
+	background: var(--cream);
+}
+
+.panel input::-moz-range-thumb {
+	width: var(--thumb);
+	height: var(--thumb);
+	border: 0;
+	border-radius: 50%;
+	background: var(--cream);
+}
+
+/* A mouse that only goes by, or that comes to mute, does not open it: it has to stay for a second. */
+@media (hover: hover) {
+	.sound:hover .panel {
+		visibility: visible;
+		opacity: 1;
+		clip-path: inset(0);
+		transition-delay: 1s;
+	}
+}
+
+.sound:has(:focus-visible) .panel,
+.sound .panel:has(input:active) {
+	visibility: visible;
+	opacity: 1;
+	clip-path: inset(0);
+	transition-delay: 0s;
+}

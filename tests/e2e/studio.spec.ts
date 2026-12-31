@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { open } from './open';
+import { arrive, open } from './open';
 
 test('the cat answers to touch and keyboard', async ({ page }) => {
 	await open(page, '/#f4');
@@ -65,15 +65,17 @@ test('the cat loses his patience little by little, says so out loud, and forgive
 
 test('the tail of the cat bends, and nothing cuts it', async ({ page }) => {
 	await open(page, '/#f4');
+	await arrive(page);
 	const cat = page.getByRole('button', { name: 'Pet the cat' });
 	const seen = await cat.evaluate(async (el) => {
 		const bones = [...el.querySelectorAll('[data-bone]')];
-		const walls = el.closest('[data-room]')!.getBoundingClientRect();
+		const room = el.closest('[data-room]')!;
 		const poses = new Set<string>();
 		let inside = true;
 		for (let i = 0; i < 40; i++) {
 			await new Promise((next) => setTimeout(next, 40));
 			const tip = bones.at(-1)!.getBoundingClientRect();
+			const walls = room.getBoundingClientRect();
 			inside &&= tip.left > walls.left && tip.top > walls.top;
 			poses.add(bones.map((bone) => bone.getAttribute('transform')).join());
 		}
@@ -124,6 +126,12 @@ test('the chain opens the blinds, and they close on their own', async ({ page })
 	await room.getByRole('button', { name: 'Open the blinds' }).click();
 	const since = Date.now();
 	await expect.poll(covered).toBeLessThan(0.2);
+	// Nothing hangs in front of the view: the rail ends up inside the frame.
+	const left = async () => {
+		const rail = (await room.locator('[data-rail]').boundingBox())!;
+		return rail.y + rail.height - size!.y;
+	};
+	await expect.poll(left).toBeLessThanOrEqual(9);
 	expect((await room.boundingBox())!.height).toBe(size!.height);
 	await expect(room.getByRole('link', { name: /Portfolio/ })).toBeVisible();
 
@@ -134,6 +142,45 @@ test('the chain opens the blinds, and they close on their own', async ({ page })
 	await expect.poll(covered).toBeLessThan(0.2);
 	await room.getByRole('button', { name: 'Close the blinds' }).press('Enter');
 	await expect.poll(covered).toBeGreaterThan(0.85);
+});
+
+test('held, the chain stretches to the hand, and letting go moves the blinds', async ({ page }) => {
+	await open(page, '/#f4');
+	await arrive(page);
+	const room = page.locator('[data-room=portfolio]');
+	// On a phone it is further down, and the mouse only reaches what shows.
+	await room.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+	await arrive(page);
+	const walls = (await room.boundingBox())!;
+	const drop = async () => {
+		const box = (await room.locator('[data-drop]').boundingBox())!;
+		return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+	};
+	const away = async (x: number, y: number) => {
+		const at = await drop();
+		return Math.hypot(at.x - x, at.y - y);
+	};
+	// It comes out of the ceiling, not out of the air.
+	expect((await room.locator('[data-chain]').boundingBox())!.y).toBeLessThan(walls.y);
+
+	const rest = await drop();
+	const hand = [walls.x + walls.width * 0.4, walls.y + walls.height * 0.7] as const;
+	await page.mouse.move(rest.x, rest.y);
+	await page.mouse.down();
+	await page.mouse.move(...hand, { steps: 8 });
+	await expect.poll(() => away(...hand)).toBeLessThan(3);
+	await page.mouse.up();
+	await expect(room.getByRole('button', { name: 'Close the blinds' })).toBeVisible();
+	await expect.poll(() => away(rest.x, rest.y)).toBeLessThan(12);
+
+	// From anywhere in the room, even over its link, which stays closed.
+	await page.mouse.move(walls.x + 60, walls.y + 90);
+	await page.mouse.down();
+	await page.mouse.move(...hand, { steps: 8 });
+	await expect.poll(() => away(...hand)).toBeLessThan(3);
+	await page.mouse.up();
+	await expect(room.getByRole('button', { name: 'Open the blinds' })).toBeVisible();
+	expect(page.context().pages()).toHaveLength(1);
 });
 
 /** How long each bar looks and how far it is from lying down, in degrees. */

@@ -45,15 +45,23 @@ const link = z.object({
 	color
 });
 
+/** What is printed on the can of a project: they are drawn in src/rooms/shop/labels.tsx */
+const canLabel = z.enum(['soda', 'peach', 'pixel', 'drip', 'striker', 'terminal']);
+export type CanLabel = z.infer<typeof canLabel>;
+
 const project = z.object({
 	id: text,
 	name: text,
 	/** The label under the can: nine characters fit. */
 	short: text.max(9),
 	url: z.url(),
+	/** Its code on GitHub. When there is nothing else to open, the same as `url`. */
+	repository: z.url().optional(),
 	summary: text,
 	image: text,
 	color,
+	/** Without one, the can is of the `color` of the project, with its first letter. */
+	can: canLabel.optional(),
 	tech: z.array(text).optional(),
 	year: z.number().int().optional(),
 	longDescription: text.optional()
@@ -104,7 +112,8 @@ export const siteSchema = z
 		links: z.array(link),
 		/** The vending machine holds nine cans. */
 		projects: z.array(project).min(1).max(9),
-		photos: z.array(image).min(2),
+		/** The title is written on the white of the photo. */
+		photos: z.array(image.extend({ title: text.max(28) })).min(2),
 		music: z.object({ title: text, line: text, url: z.url(), count: text, cover: text }),
 		video: z.object({ id: text, title: text, author: text }),
 		floors: z.array(floor).min(1)

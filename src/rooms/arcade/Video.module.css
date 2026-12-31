@@ -33,14 +33,9 @@
 	top: 18px;
 	right: 18px;
 	z-index: 6;
-	display: grid;
-	place-items: center;
 	width: 64px;
 	height: 64px;
 	border-radius: 50%;
-	background: var(--lime);
-	color: var(--ink);
-	transition: scale 0.5s var(--spring);
 }
 
 /* The whole room plays it. */
@@ -50,17 +45,89 @@
 	inset: -18px -18px -300px -1000px;
 }
 
-.play svg {
+/* Over the area that covers the room, to tell the pointer on the button from the one beside it. */
+.button,
+.tip {
+	position: absolute;
+	z-index: 1;
+}
+
+/* The red of YouTube: it says what opens before anyone reads it. */
+.button {
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: #f03;
+	color: #fff;
+	transition: scale 0.5s var(--spring);
+}
+
+.button svg {
 	width: 30px;
 }
 
-.play:active {
+/*
+ * The same bubble as the one of the ball next door, pointing at the button. Its padding is the bridge
+ * between them, so the pointer can reach the tip without losing it.
+ */
+.tip {
+	top: 50%;
+	right: 100%;
+	padding-right: 14px;
+	font: 700 13px/1 var(--font-zen);
+	white-space: nowrap;
+	color: var(--ink);
+	visibility: hidden;
+	opacity: 0;
+	translate: 0 -50%;
+	scale: 0.6;
+	transform-origin: 100% 50%;
+	transition:
+		opacity 0.2s,
+		visibility 0.2s,
+		scale 0.45s var(--spring);
+}
+
+.tip span {
+	position: relative;
+	display: block;
+	padding: 8px 12px;
+	border-radius: 12px;
+	background: var(--cream);
+}
+
+.tip span::after {
+	content: '';
+	position: absolute;
+	top: calc(50% - 6px);
+	left: calc(100% - 1px);
+	width: 7px;
+	height: 12px;
+	background: inherit;
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.play:focus-visible .tip {
+	visibility: visible;
+	opacity: 1;
+	scale: 1;
+}
+
+.play:active .button {
 	scale: 0.88;
 }
 
 @media (hover: hover) {
-	.play:hover {
+	.play:hover .button {
 		scale: 1.1;
+	}
+
+	.button:hover + .tip,
+	.tip:hover {
+		visibility: visible;
+		opacity: 1;
+		scale: 1;
 	}
 }
 

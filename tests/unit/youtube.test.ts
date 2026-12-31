@@ -10,6 +10,7 @@ test('reads what the player tells', () => {
 		say('infoDelivery', { playerState: 1, muted: false, currentTime: 3, duration: 59 })
 	).toEqual({ playing: true, muted: false, at: 3, length: 59 });
 	expect(say('infoDelivery', { currentTime: 4 })).toEqual({ at: 4 });
+	expect(say('infoDelivery', { volume: 35 })).toEqual({ volume: 35 });
 });
 
 test('ignores what it does not understand', () => {
@@ -25,4 +26,5 @@ test('asks for a player without controls that answers to this page', () => {
 	expect(searchParams.get('controls')).toBe('0');
 	expect(searchParams.get('origin')).toBe('https://luis.example');
 	expect(JSON.parse(order('mute'))).toEqual({ event: 'command', func: 'mute', args: [] });
+	expect(JSON.parse(order('setVolume', 35))).toMatchObject({ func: 'setVolume', args: [35] });
 });

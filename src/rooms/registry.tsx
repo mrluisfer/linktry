@@ -98,8 +98,9 @@ export const rooms: Record<RoomId, RoomDef> = {
 	},
 	stage: {
 		size: { s: 7, m: 6, h: 460, hm: 420 },
-		bg: '#1a1030',
+		bg: '#0e0719',
 		fg: 'var(--cream)',
+		scene: 'stage',
 		Room: Stage
 	},
 	photos: {

@@ -53,6 +53,19 @@ test('the antenna shows only its circles until one is pointed at', async ({ page
 	await expect.poll(() => unfolded(page)).toEqual([]);
 });
 
+test('the arm of a sign starts where its border ends', async ({ page }) => {
+	await open(page);
+	const over = await page.locator(`${GUIDE} [data-stop-sign]`).evaluateAll((stops) =>
+		stops.map((stop) => {
+			const sign = stop.querySelector<HTMLElement>(':scope > span:last-child > span')!;
+			const arm = parseFloat(getComputedStyle(sign, '::after').left) + sign.clientLeft;
+			return Math.abs(Math.round(sign.offsetWidth - arm));
+		})
+	);
+	// While a sign slides its arm is painted over it: it would cross the border.
+	expect(over).toEqual([0, 0, 0, 0, 0, 0, 0]);
+});
+
 test('a floor on the antenna takes you there: a click, or a second tap', async ({
 	page,
 	isMobile

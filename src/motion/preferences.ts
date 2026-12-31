@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import { MOTION_KEY, THEME_KEY } from '@/lib/boot-script.ts';
+import { MOTION_KEY, SOUND_KEY, THEME_KEY, VOLUME_KEY } from '@/lib/boot-script.ts';
+import type { Loudness } from '@/ui/Volume.tsx';
 import { skyFor, untilNextSky, type Sky, type Theme } from '@/lib/sky.ts';
 
 export type Motion = 'running' | 'paused';
+export type Sound = 'on' | 'off';
 
 /** A choice that lives in an attribute of <html>, so CSS, React and the scenes all read the same. */
 function preference<T extends string>(attribute: string, key: string) {
@@ -29,6 +31,8 @@ function preference<T extends string>(attribute: string, key: string) {
 
 const theme = preference<Theme>('theme', THEME_KEY);
 const motion = preference<Motion>('motion', MOTION_KEY);
+const sound = preference<Sound>('sound', SOUND_KEY);
+const volume = preference<string>('volume', VOLUME_KEY);
 
 export function useTheme(): [Theme, (next: Theme) => void] {
 	return [useSyncExternalStore(theme.subscribe, theme.read, () => 'auto'), theme.write];
@@ -75,6 +79,23 @@ export function useMotion(): [Motion, (next: Motion) => void] {
 	return [useSyncExternalStore(motion.subscribe, motion.read, () => 'running'), motion.write];
 }
 
+/** How loud the building plays what the visitor starts. */
+export function useLoudness(): [Loudness, (next: Loudness) => void] {
+	const muted = useSyncExternalStore(sound.subscribe, sound.read, () => 'on') === 'off';
+	const level = useSyncExternalStore(volume.subscribe, volume.read, () => '100');
+	return [
+		{ muted, volume: Number(level) },
+		(next) => {
+			volume.write(String(next.volume));
+			sound.write(next.muted ? 'off' : 'on');
+		}
+	];
+}
+
 /** For the scenes, which run outside React. */
 export const onMotionChange = motion.subscribe;
 export const isMotionRunning = () => motion.read() !== 'paused';
+/** Every change of loudness ends in this one. */
+export const onSoundChange = sound.subscribe;
+/** From 0 to 1, as the ear hears it: half way up sounds like half. */
+export const readGain = () => (sound.read() === 'off' ? 0 : (Number(volume.read()) / 100) ** 2);
