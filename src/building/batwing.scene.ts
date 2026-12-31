@@ -1,16 +1,12 @@
 import type { Scene } from '@/motion/scene.ts';
+import { waitTurn } from './turns.ts';
 
-/** How long until it is seen, in seconds: the first time and from then on. Never on a beat. */
-const FIRST = [45, 150] as const;
-const AGAIN = [180, 480] as const;
-/** And with the sky on screen for this long, so nobody finds it halfway. */
-const LOOKING = [1.5, 5] as const;
+/** Never on a beat. */
+const WAITS = { first: [45, 150], again: [180, 480] } as const;
 
 const RISE = 2.7;
 const POSE = 3;
 
-const between = ([least, most]: readonly [number, number]) =>
-	least + Math.random() * (most - least);
 const isNight = () => document.documentElement.dataset.sky === 'night';
 
 /**
@@ -25,8 +21,7 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 		sky.querySelector<HTMLElement>(`[data-${name}]`)
 	);
 	const moonlight = document.querySelector<HTMLElement>('[data-moonlight]');
-	// Nobody who is building the site wants to wait for it: `?batwing` sends it at once.
-	const soon = process.env.NODE_ENV !== 'production' && location.search === '?batwing';
+	const turn = waitTurn('batwing', WAITS);
 
 	/** The ship is one stiff piece: it climbs, banks and dives whole, as a plane does. */
 	const plan = () => {
@@ -69,10 +64,6 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 	};
 
 	let flight: ReturnType<typeof plan> | undefined;
-	let due = performance.now() + (soon ? 0 : between(FIRST) * 1000);
-	let looking = between(LOOKING);
-	let seen = 0;
-	let last = 0;
 
 	const land = () => {
 		flight?.kill();
@@ -81,8 +72,7 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 		gsap.set([moon!, ship!, halo!], { clearProps: 'all' });
 		sky.removeAttribute('data-flying');
 		if (moonlight) moonlight.hidden = true;
-		due = performance.now() + between(AGAIN) * 1000;
-		looking = between(LOOKING);
+		turn.leave();
 	};
 
 	// Paused, or with the sky out of sight, the flight waits. The page does not have to wait in the dark.
@@ -94,14 +84,11 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 
 	// Frames only come with the sky on screen, so off screen the flight waits where it was.
 	onFrame((dt) => {
-		const now = performance.now();
-		seen = now - last > 500 ? 0 : seen + dt / 60;
-		last = now;
 		if (flight) {
 			// The sun comes up, or the visitor turns on the light.
 			if (!isNight() || flight.progress() === 1) land();
 			else flight.time(flight.time() + dt / 60);
-		} else if (now > due && seen > looking && isNight()) {
+		} else if (turn.take(dt, isNight())) {
 			sky.setAttribute('data-flying', '');
 			if (moonlight) moonlight.hidden = false;
 			flight = plan();

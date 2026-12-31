@@ -4,6 +4,7 @@ import type { SceneLoader } from './scene.ts';
 export const scenes = {
 	sign: () => import('@/building/sign.scene.ts'),
 	batwing: () => import('@/building/batwing.scene.ts'),
+	zuiun: () => import('@/building/zuiun.scene.ts'),
 	garden: () => import('@/building/garden.scene.ts'),
 	'la-reta': () => import('@/rooms/arcade/la-reta.scene.ts'),
 	desk: () => import('@/rooms/studio/desk.scene.ts'),

@@ -1,0 +1,115 @@
+.air {
+	--rim: #fff6e9;
+	--pale: #ffd2c0;
+	--warm: #ff9f8d;
+	--deep: #e8596c;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* The same dawn, with the light of the moon. */
+:global([data-sky='night']) .air {
+	--rim: #f1e8ff;
+	--pale: #f0b7dc;
+	--warm: #b46fc4;
+	--deep: #5d3a9c;
+}
+
+/* It hangs from the same point as the sun and the moon: --x and --y are those of the sky. At this size it
+   fits inside them once they come closer, as zuiun-trip.ts says; only its ribbons stay out. */
+.trip {
+	position: absolute;
+	top: var(--y);
+	right: var(--x);
+	width: calc(var(--moon) * 2);
+	aspect-ratio: 200 / 140;
+	translate: 50% -50%;
+}
+
+.zuiun {
+	position: absolute;
+	inset: 0;
+	will-change: transform;
+}
+
+.zuiun svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+/* The disc, as large as the moon gets, and the air around it. */
+.glow {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: calc(var(--moon) * 3.2);
+	aspect-ratio: 1;
+	margin: calc(var(--moon) * -1.6);
+	background: radial-gradient(
+		closest-side,
+		#fffef4 0 48.4%,
+		rgb(255 244 200 / 0.6) 50%,
+		rgb(255 244 206 / 0.24) 68%,
+		rgb(255 246 214 / 0)
+	);
+	opacity: 0;
+	will-change: transform, opacity;
+}
+
+:global([data-sky='night']) .glow {
+	background: radial-gradient(
+		closest-side,
+		rgb(255 249 232 / 0.62) 0 48.2%,
+		rgb(206 204 255 / 0.4) 49.4%,
+		rgb(180 178 250 / 0.14) 70%,
+		rgb(170 168 246 / 0)
+	);
+}
+
+.edge,
+.rim,
+.spiral {
+	fill: var(--rim);
+}
+
+.pale {
+	fill: var(--pale);
+}
+
+.warm {
+	fill: var(--warm);
+}
+
+.deep {
+	fill: var(--deep);
+}
+
+/* Cut paper: every color is the paper, but for the spirals and a line around each curl. */
+.dark {
+	--paper: #1b1626;
+	--rim: var(--paper);
+	--pale: var(--paper);
+	--warm: var(--paper);
+	--deep: var(--paper);
+	--light: #ffe6b5;
+	opacity: 0;
+	visibility: hidden;
+}
+
+:global([data-sky='night']) .dark {
+	--light: #f3e6cf;
+}
+
+.edge {
+	stroke: var(--light, none);
+	stroke-width: 7;
+	paint-order: stroke;
+}
+
+.spiral {
+	fill: var(--light, var(--rim));
+}
