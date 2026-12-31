@@ -8,7 +8,8 @@ import styles from './Train.module.css';
 export const wagonId = (link: Link) => `wagon-${link.id}`;
 
 /**
- * A wagon per link, between two cabs. It moves by hand, and always stops with one in the middle. It has a
+ * A wagon per link, between two cabs. It moves by hand, and always stops with one in the middle: that one
+ * opens its doors, and its logo is waiting inside. It has a
  * host of its own because it comes in when it shows itself, and the signs of the room show long before.
  */
 export function Train({ links }: { links: Link[] }) {
@@ -37,21 +38,21 @@ function Wagon({ link }: { link: Link }) {
 			className={`${styles.car} ${styles.wagon}`}
 			style={{ '--paint': link.color } as CSSProperties}
 		>
-			<span className={styles.door} aria-hidden="true">
-				→
-				<i data-leaf className={styles.leaf} />
-				<i data-leaf className={styles.leaf} />
-			</span>
-			<span className={styles.window} aria-hidden="true">
-				{isBrand(link.id) && <Brand id={link.id} eager />}
-			</span>
-			<span className={styles.label}>
-				<span data-name className={styles.name}>
-					{link.label}
-				</span>{' '}
-				<small data-handle className={styles.handle}>
-					{link.handle}
-				</small>
+			<span className={styles.body}>
+				<span className={styles.door} aria-hidden="true">
+					{isBrand(link.id) ? <Brand id={link.id} badge eager /> : '→'}
+					<i data-leaf className={styles.leaf} />
+					<i data-leaf className={styles.leaf} />
+				</span>
+				<span className={styles.window} aria-hidden="true" />
+				<span className={styles.label}>
+					<span data-name className={styles.name}>
+						{link.label}
+					</span>{' '}
+					<small data-handle className={styles.handle}>
+						{link.handle}
+					</small>
+				</span>
 			</span>
 			<Wheels />
 		</a>
@@ -62,8 +63,10 @@ function Wagon({ link }: { link: Link }) {
 function Cab({ last }: { last?: boolean }) {
 	return (
 		<span className={`${styles.car} ${styles.cab} ${last ? styles.last : ''}`} aria-hidden="true">
-			<span className={styles.windscreen} />
-			<span className={styles.lamp} />
+			<span className={styles.body}>
+				<span className={styles.windscreen} />
+				<span className={styles.lamp} />
+			</span>
 			<Wheels />
 		</span>
 	);

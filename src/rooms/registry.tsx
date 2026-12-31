@@ -111,7 +111,7 @@ export const rooms: Record<RoomId, RoomDef> = {
 	},
 	train: {
 		size: { s: 12, m: 6, h: 484, hm: 500 },
-		bg: '#453970',
+		bg: '#46446c',
 		fg: 'var(--cream)',
 		scene: 'station',
 		Room: Station

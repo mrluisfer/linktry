@@ -2,25 +2,28 @@
 .station {
 	--floor: 184px;
 	--steel: #9a90b5;
+	--side: 10px;
 	position: absolute;
 	inset: 0;
 	container-type: inline-size;
 }
 
 /* ---------- the hall ---------- */
+
+/* As in the subway of Tokyo: a ceiling of steel slats, a line of cold tubes, and the dark beyond them. */
 .hall {
 	position: absolute;
 	inset: 0;
 	background:
-		/* The ceiling, and its lamps with the light they throw on the wall. */
-		repeating-linear-gradient(90deg, #0000 0 60px, #fff1d9 60px 190px, #0000 190px 310px) 0 18px /
-			100% 6px no-repeat,
-		linear-gradient(#1f1933, #1f1933) 0 0 / 100% 20px no-repeat,
-		radial-gradient(130px 110px at 50% 0, rgb(255 241 217 / 0.2), #0000) -30px 24px / 310px 120px
-			repeat-x,
-		/* Tiles. */ repeating-linear-gradient(90deg, #0000 0 38px, #33294f 38px 40px),
-		repeating-linear-gradient(#0000 0 18px, #33294f 18px 20px),
-		#453970;
+		/* The ceiling. */
+		linear-gradient(#0000 26px, #0d0b1c 26px 30px, #0000 30px) no-repeat,
+		repeating-linear-gradient(90deg, #15132a 0 2px, #0000 2px 24px) 0 0 / 100% 30px no-repeat,
+		linear-gradient(#24223d, #4b4c6d) 0 0 / 100% 30px no-repeat,
+		/* How dark it gets far from the light. */
+		linear-gradient(rgb(10 9 24 / 0.3), rgb(10 9 24 / 0.86) 64%),
+		/* Tiles. */ repeating-linear-gradient(90deg, #0000 0 38px, #2b2947 38px 40px),
+		repeating-linear-gradient(#0000 0 18px, #2b2947 18px 20px),
+		#46446c;
 }
 
 /* The train of the other platform, which never stops. */
@@ -32,10 +35,10 @@
 	height: 96px;
 	border-radius: 10px 60px 0 0;
 	background:
-		repeating-linear-gradient(90deg, #0000 0 14px, #ffe9b0 14px 58px, #0000 58px 72px) 0 14px / 100%
+		repeating-linear-gradient(90deg, #0000 0 14px, #e6f1ff 14px 58px, #0000 58px 72px) 0 14px / 100%
 			30px no-repeat,
 		linear-gradient(#0000 60px, var(--teal) 60px 68px, #0000 68px),
-		#6d5f9c;
+		#6c6e92;
 	transform: translateX(-100%);
 	animation: pass 17s linear infinite;
 }
@@ -59,11 +62,11 @@
 		repeating-linear-gradient(
 			90deg,
 			#0000 0 218px,
-			#5a4c88 218px 236px,
-			#4b3f75 236px 244px,
+			#6a6b8f 218px 224px,
+			#4c4b70 224px 244px,
 			#0000 244px 310px
 		),
-		repeating-linear-gradient(90deg, #0000 0 214px, #2b2246 214px 248px, #0000 248px 310px);
+		repeating-linear-gradient(90deg, #0000 0 214px, #1a182f 214px 248px, #0000 248px 310px);
 }
 
 /* Where the train runs: the wall of the other side, the stones with their sleepers, and the rail. */
@@ -73,10 +76,10 @@
 	height: 122px;
 	background:
 		linear-gradient(var(--steel), var(--steel)) 0 calc(100% - 14px) / 100% 4px no-repeat,
-		repeating-linear-gradient(90deg, #665a90 0 14px, #0000 14px 36px) 0 100% / 100% 28px no-repeat,
-		linear-gradient(#5a4c88 0 6px, #2b2246 6px 10px, #0000 10px),
-		linear-gradient(#0000 0 88px, #463b6b 88px),
-		#2f2650;
+		repeating-linear-gradient(90deg, #55547a 0 14px, #0000 14px 36px) 0 100% / 100% 28px no-repeat,
+		linear-gradient(#4b4b70 0 6px, #0f0e1f 6px 10px, #0000 10px),
+		linear-gradient(#0000 0 88px, #34334f 88px),
+		#17152b;
 }
 
 /* Yellow and with bumps, to feel it with the feet. */
@@ -89,6 +92,108 @@
 			10px 8px repeat,
 		var(--mustard);
 	border-block: 3px solid var(--ink);
+}
+
+/* ---------- the tubes ---------- */
+
+/* One after the other, all along the platform: the first is already lit before the room begins. */
+.tubes {
+	position: absolute;
+	inset: 0 0 var(--floor);
+	display: flex;
+	gap: 8px;
+	padding: 14px 0 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.lamp {
+	position: relative;
+	flex: none;
+	width: 190px;
+	height: 6px;
+}
+
+.lamp:first-child {
+	margin-left: -48px;
+}
+
+/* The rail that holds them, in front of the bars of the signs. */
+.rail::before {
+	content: '';
+	position: absolute;
+	inset: 9px 0 auto;
+	height: 16px;
+	border-block: 2px solid #0d0b1c;
+	background: linear-gradient(#8a8dab, #54567a);
+}
+
+.tube,
+.wash {
+	position: absolute;
+	inset: 0;
+}
+
+/* Off, a tube is grey. */
+.lamp:has(> .tube) {
+	border-radius: 2px;
+	background: #9ea3bd;
+}
+
+.tube {
+	border-radius: 2px;
+	background: #fbfeff;
+	box-shadow:
+		0 0 5px 1px rgb(240 249 255 / 0.95),
+		0 0 20px 5px rgb(178 212 255 / 0.6);
+}
+
+/* The light of each one mixes with that of its neighbors, so the wall gets a single even band. */
+.wash::before {
+	content: '';
+	position: absolute;
+	top: 14px;
+	left: 50%;
+	width: 420px;
+	height: 230px;
+	background: radial-gradient(
+		50% 100% at 50% 0,
+		rgb(210 231 255 / 0.5),
+		rgb(176 204 248 / 0.17) 46%,
+		#0000
+	);
+	translate: -50%;
+}
+
+/* It loses its strength for an instant, twice in a row, and burns well for a good while after. */
+.old > * {
+	animation: tremble 9s ease-in-out infinite;
+}
+
+.lamp:nth-child(5) > * {
+	animation-duration: 14s;
+	animation-delay: -5s;
+}
+
+@keyframes tremble {
+	0%,
+	46%,
+	49.5%,
+	53.5%,
+	82%,
+	86%,
+	100% {
+		opacity: 1;
+	}
+	48% {
+		opacity: 0.45;
+	}
+	51.5% {
+		opacity: 0.68;
+	}
+	84% {
+		opacity: 0.6;
+	}
 }
 
 /* ---------- what hangs from the ceiling ---------- */
@@ -108,7 +213,7 @@
 }
 
 .nameboard {
-	left: 10px;
+	left: var(--side);
 	width: min(42cqw, 300px);
 	background: #fff;
 	color: var(--ink);
@@ -143,9 +248,7 @@
 }
 
 .board {
-	right: 10px;
-	display: grid;
-	gap: 7px;
+	right: var(--side);
 	width: min(47cqw, 330px);
 	padding: 11px 12px 12px;
 	background: repeating-linear-gradient(90deg, #0000 0 2px, rgb(18 12 28 / 0.5) 2px 3px), #120c1c;
@@ -154,7 +257,14 @@
 	white-space: nowrap;
 }
 
-.board > * {
+.news {
+	display: grid;
+	gap: 5px;
+}
+
+/* With room below for the tails of the letters, that would be cut. */
+.news > * {
+	padding-bottom: 2px;
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
@@ -165,22 +275,50 @@
 	color: var(--lime);
 }
 
+/* On a phone the news take the whole board. */
+.side {
+	display: none;
+}
+
 @media (min-width: 780px) {
 	.station {
 		--floor: 126px;
-	}
-
-	.nameboard {
-		left: 6cqw;
+		--side: 6cqw;
 	}
 
 	.board {
-		right: 6cqw;
-		padding: 13px 16px 14px;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 12px;
+		padding: 13px 14px 14px 16px;
 		font-size: 15px;
 	}
 
 	.board b {
 		font-size: 29px;
+	}
+
+	/* A line of lamps between the two languages. */
+	.side {
+		display: grid;
+		gap: 7px;
+		justify-items: center;
+		width: 104px;
+		padding-left: 12px;
+		background: radial-gradient(circle, rgb(255 193 61 / 0.6) 0 1.1px, #0000 1.5px) 0 0 / 4px 6px
+			repeat-y;
+	}
+
+	.now {
+		color: #ff7a5c;
+	}
+
+	.platform {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		height: 29px;
+		font-size: 13px;
+		line-height: 1.1;
 	}
 }
