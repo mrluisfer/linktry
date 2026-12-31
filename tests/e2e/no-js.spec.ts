@@ -29,6 +29,15 @@ test('without JavaScript no project covers the next room', async ({ page }) => {
 test('without JavaScript every wagon of the train can be reached', async ({ page }) => {
 	await page.goto('/');
 	for (const { url } of site.links) {
-		await page.locator(`[data-train] a[href="${url}"]:not([aria-hidden])`).click({ trial: true });
+		await page.locator(`[data-train] a[href="${url}"]`).click({ trial: true });
 	}
+});
+
+test('without JavaScript a stop on the map brings its wagon', async ({ page }) => {
+	await page.goto('/');
+	const { id, label } = site.links.at(-1)!;
+	const wagon = page.locator(`#wagon-${id}`);
+	await expect(wagon).not.toBeInViewport({ ratio: 0.9 });
+	await page.getByRole('navigation', { name: 'Line map' }).getByText(label).click();
+	await expect(wagon).toBeInViewport({ ratio: 0.9 });
 });

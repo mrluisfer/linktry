@@ -173,16 +173,10 @@
 .shine {
 	position: absolute;
 	inset: 0 -40px;
-	background: linear-gradient(
-		114deg,
-		#0000 13%,
-		rgb(255 255 255 / 0.24) 13% 25%,
-		#0000 25% 28%,
-		rgb(255 255 255 / 0.3) 28% 30.5%,
-		#0000 30.5% 67%,
-		rgb(255 255 255 / 0.13) 67% 83%,
-		#0000 83%
-	);
+	background:
+		linear-gradient(114deg, #0000 13%, rgb(255 255 255 / 0.24) 13% 25%, #0000 25%),
+		linear-gradient(114deg, #0000 28%, rgb(255 255 255 / 0.3) 28% 30.5%, #0000 30.5%),
+		linear-gradient(114deg, #0000 67%, rgb(255 255 255 / 0.13) 67% 83%, #0000 83%);
 }
 
 /* From time to time, the lights of a car. */

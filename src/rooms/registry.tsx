@@ -8,7 +8,7 @@ import { Tea } from '@/rooms/cafe/Tea.tsx';
 import { Photos } from './live/Photos.tsx';
 import { Stage } from './live/Stage.tsx';
 import { Vending } from './shop/Vending.tsx';
-import { Train } from './station/Train.tsx';
+import { Station } from './station/Station.tsx';
 import { Desk } from './studio/Desk.tsx';
 import { Figma } from './studio/Figma.tsx';
 import { GithubTower } from './studio/GithubTower.tsx';
@@ -110,9 +110,10 @@ export const rooms: Record<RoomId, RoomDef> = {
 		Room: Photos
 	},
 	train: {
-		size: { s: 12, m: 6, h: 350, hm: 340 },
-		bg: '#3a2f5c',
+		size: { s: 12, m: 6, h: 484, hm: 500 },
+		bg: '#453970',
 		fg: 'var(--cream)',
-		Room: Train
+		scene: 'station',
+		Room: Station
 	}
 };

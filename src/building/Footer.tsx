@@ -4,7 +4,7 @@ import type { RoomProps } from '@/rooms/types.ts';
 export function Footer({ site, github }: RoomProps) {
 	const link = 'inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4';
 	return (
-		<footer className="mx-auto flex min-h-[calc(100svh-1160px)] max-w-[1240px] flex-col items-center px-5 pt-6 pb-4 text-center text-sm">
+		<footer className="mx-auto flex min-h-[calc(100svh-1290px)] max-w-[1240px] flex-col items-center px-5 pt-6 pb-4 text-center text-sm">
 			<p>Last stop. Thanks for visiting.</p>
 			<p className="flex flex-wrap justify-center gap-x-6">
 				<a href={site.repositoryUrl} target="_blank" rel="noreferrer" className={link}>

@@ -2,13 +2,19 @@ import type { CSSProperties } from 'react';
 import { seeded } from '@/lib/random.ts';
 import styles from './Lights.module.css';
 
+/** The color of a light, and the one in its middle, where it is almost white. */
+const PINK = { '--light': '255 46 147', '--core': '255 161 206' };
+const BLUE = { '--light': '25 211 255', '--core': '152 235 255' };
+const PURPLE = { '--light': '138 77 255', '--core': '202 175 255' };
+const AMBER = { '--light': '255 179 71', '--core': '255 221 172' };
+
 /** Where each lamp hangs, the three places it looks at (degrees) and its two colors. */
 const LAMPS = [
-	{ x: 11, looks: [-30, 8, -14], one: '#ff2e93', two: '#19d3ff' },
-	{ x: 30.5, looks: [16, -20, -4], one: '#8a4dff', two: '#ff2e93' },
-	{ x: 50, looks: [-9, 0, 9], one: '#ffb347', two: '#8a4dff' },
-	{ x: 69.5, looks: [-16, 20, 4], one: '#8a4dff', two: '#ff2e93' },
-	{ x: 89, looks: [30, -8, 14], one: '#ff2e93', two: '#19d3ff' }
+	{ x: 11, looks: [-30, 8, -14], one: PINK, two: BLUE },
+	{ x: 30.5, looks: [16, -20, -4], one: PURPLE, two: PINK },
+	{ x: 50, looks: [-9, 0, 9], one: AMBER, two: PURPLE },
+	{ x: 69.5, looks: [-16, 20, 4], one: PURPLE, two: PINK },
+	{ x: 89, looks: [30, -8, 14], one: PINK, two: BLUE }
 ];
 
 const random = seeded(29);
@@ -58,11 +64,8 @@ export function Lights() {
 						{ left: `${x}%`, '--a': `${a}deg`, '--b': `${b}deg`, '--c': `${c}deg` } as CSSProperties
 					}
 				>
-					<span className={`loop ${styles.beam}`} style={{ '--light': one } as CSSProperties} />
-					<span
-						className={`loop ${styles.beam} ${styles.second}`}
-						style={{ '--light': two } as CSSProperties}
-					/>
+					<span className={`loop ${styles.beam}`} style={one as CSSProperties} />
+					<span className={`loop ${styles.beam} ${styles.second}`} style={two as CSSProperties} />
 					<span className={styles.can} />
 				</span>
 			))}

@@ -64,19 +64,10 @@
 	place-items: center;
 	border-radius: 50%;
 	background:
-		radial-gradient(
-			closest-side,
-			#0000 57.4%,
-			#050308 57.8% 58.8%,
-			#0000 59.2% 72.4%,
-			#050308 72.8% 73.8%,
-			#0000 74.2% 85.4%,
-			#050308 85.8% 86.8%,
-			#0000 87.2% 95.6%,
-			#050308 96% 97.4%,
-			#4a3c66 98.4%,
-			#17111f 100%
-		),
+		radial-gradient(closest-side, #0000 57.4%, #050308 57.8% 58.8%, #0000 59.2%),
+		radial-gradient(closest-side, #0000 72.4%, #050308 72.8% 73.8%, #0000 74.2%),
+		radial-gradient(closest-side, #0000 85.4%, #050308 85.8% 86.8%, #0000 87.2%),
+		radial-gradient(closest-side, #0000 95.6%, #050308 96% 97.4%, #4a3c66 98.4%, #17111f 100%),
 		repeating-radial-gradient(circle, #17111f 0 1px, #0a0710 2px 3px);
 	/* The hand moves this same animation: see stage.scene.ts */
 	animation: spin 4.8s linear infinite;
@@ -112,18 +103,23 @@
 	position: absolute;
 	inset: 0;
 	border-radius: 50%;
-	background: conic-gradient(
-		from 22deg,
-		#0000 0,
-		rgb(255 160 214 / 0.1) 14deg,
-		rgb(255 214 240 / 0.42) 24deg,
-		rgb(255 160 214 / 0.1) 34deg,
-		#0000 52deg 176deg,
-		rgb(120 200 255 / 0.1) 192deg,
-		rgb(190 230 255 / 0.34) 203deg,
-		rgb(120 200 255 / 0.1) 214deg,
-		#0000 234deg
-	);
+	background:
+		conic-gradient(
+			from 22deg,
+			#0000 0,
+			rgb(255 160 214 / 0.1) 14deg,
+			rgb(255 214 240 / 0.42) 24deg,
+			rgb(255 160 214 / 0.1) 34deg,
+			#0000 52deg
+		),
+		conic-gradient(
+			from 22deg,
+			#0000 176deg,
+			rgb(120 200 255 / 0.1) 192deg,
+			rgb(190 230 255 / 0.34) 203deg,
+			rgb(120 200 255 / 0.1) 214deg,
+			#0000 234deg
+		);
 	mask: radial-gradient(closest-side, #0000 46.5%, #000 47.5%);
 }
 
