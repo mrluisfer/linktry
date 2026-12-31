@@ -41,6 +41,9 @@ Vitest, Playwright. Node 26, npm.
   `content/github-fallback.json`.
 - `content/playlist.json` is the box of records of the club. `scripts/playlist.ts` (`npm run playlist`) writes
   it from the public pages of Spotify, without a key, and `src/rooms/live/box.ts` takes them out at random.
+- `src/rooms/station/` is the station. The train is a list that scrolls by hand, and each stop of the map
+  is a link to its wagon: both work without scripts. Its arrival is CSS, so it never waits for a download.
+  `station.scene.ts` keeps the board and the map on the wagon that is in the middle.
 - `src/rooms/live/` is the club: `stage.scene.ts` turns the record with the hand, and `collage.ts` says how far
   a photo may go.
 
@@ -49,6 +52,8 @@ Vitest, Playwright. Node 26, npm.
 **Motion**
 
 - Animate only `transform`, `opacity` and `clip-path`. No canvas, except the garden.
+- A gradient has up to eight stops, counting one more at each end that does not reach 0 or 100 %, and no
+  `color-mix()` inside: past that, Chrome freezes the first visit while it prepares it. Use several layers.
 - An endless CSS animation needs the `loop` class; an endless GSAP one goes through `loop()` or
   `onFrame()`. That is what stops it off screen, in a hidden tab and with the pause button.
   Off screen a `loop` goes back to its start; add `keep` to one that has to go on from where it was.

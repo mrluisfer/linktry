@@ -1,0 +1,186 @@
+/* Everything stands on the floor, so the heights go from the bottom up. */
+.station {
+	--floor: 184px;
+	--steel: #9a90b5;
+	position: absolute;
+	inset: 0;
+	container-type: inline-size;
+}
+
+/* ---------- the hall ---------- */
+.hall {
+	position: absolute;
+	inset: 0;
+	background:
+		/* The ceiling, and its lamps with the light they throw on the wall. */
+		repeating-linear-gradient(90deg, #0000 0 60px, #fff1d9 60px 190px, #0000 190px 310px) 0 18px /
+			100% 6px no-repeat,
+		linear-gradient(#1f1933, #1f1933) 0 0 / 100% 20px no-repeat,
+		radial-gradient(130px 110px at 50% 0, rgb(255 241 217 / 0.2), #0000) -30px 24px / 310px 120px
+			repeat-x,
+		/* Tiles. */ repeating-linear-gradient(90deg, #0000 0 38px, #33294f 38px 40px),
+		repeating-linear-gradient(#0000 0 18px, #33294f 18px 20px),
+		#453970;
+}
+
+/* The train of the other platform, which never stops. */
+.passing {
+	position: absolute;
+	bottom: calc(var(--floor) + 122px);
+	left: 0;
+	width: 1500px;
+	height: 96px;
+	border-radius: 10px 60px 0 0;
+	background:
+		repeating-linear-gradient(90deg, #0000 0 14px, #ffe9b0 14px 58px, #0000 58px 72px) 0 14px / 100%
+			30px no-repeat,
+		linear-gradient(#0000 60px, var(--teal) 60px 68px, #0000 68px),
+		#6d5f9c;
+	transform: translateX(-100%);
+	animation: pass 17s linear infinite;
+}
+
+@keyframes pass {
+	0%,
+	72% {
+		transform: translateX(-100%);
+	}
+	88%,
+	100% {
+		transform: translateX(100cqw);
+	}
+}
+
+/* Between one track and the other. */
+.pillars {
+	position: absolute;
+	inset: 20px 0 var(--floor);
+	background:
+		repeating-linear-gradient(
+			90deg,
+			#0000 0 218px,
+			#5a4c88 218px 236px,
+			#4b3f75 236px 244px,
+			#0000 244px 310px
+		),
+		repeating-linear-gradient(90deg, #0000 0 214px, #2b2246 214px 248px, #0000 248px 310px);
+}
+
+/* Where the train runs: the wall of the other side, the stones with their sleepers, and the rail. */
+.bed {
+	position: absolute;
+	inset: auto 0 var(--floor);
+	height: 122px;
+	background:
+		linear-gradient(var(--steel), var(--steel)) 0 calc(100% - 14px) / 100% 4px no-repeat,
+		repeating-linear-gradient(90deg, #665a90 0 14px, #0000 14px 36px) 0 100% / 100% 28px no-repeat,
+		linear-gradient(#5a4c88 0 6px, #2b2246 6px 10px, #0000 10px),
+		linear-gradient(#0000 0 88px, #463b6b 88px),
+		#2f2650;
+}
+
+/* Yellow and with bumps, to feel it with the feet. */
+.edge {
+	position: absolute;
+	inset: auto 0 calc(var(--floor) - 6px);
+	height: 20px;
+	background:
+		radial-gradient(circle at 50% 45%, #ffe08a 0 2.4px, #b97c0c 2.6px 3.4px, #0000 3.8px) 0 2px /
+			10px 8px repeat,
+		var(--mustard);
+	border-block: 3px solid var(--ink);
+}
+
+/* ---------- what hangs from the ceiling ---------- */
+.hung {
+	position: absolute;
+	top: 38px;
+	border: 3px solid var(--ink);
+	border-radius: 10px;
+}
+
+.hung::before {
+	content: '';
+	position: absolute;
+	inset: -21px 18px 100%;
+	border: solid var(--ink);
+	border-width: 0 4px;
+}
+
+.nameboard {
+	left: 10px;
+	width: min(42cqw, 300px);
+	background: #fff;
+	color: var(--ink);
+	text-align: center;
+}
+
+.nameboard b {
+	display: block;
+	padding: 9px 0 3px;
+	font: 400 clamp(22px, 7cqw, 34px) / 1 var(--font-dela);
+}
+
+.nameboard small {
+	display: block;
+	padding-bottom: 6px;
+	font-size: 12px;
+	line-height: 1;
+}
+
+.bar {
+	display: block;
+	height: 11px;
+	background: linear-gradient(90deg, var(--coral) 44%, var(--ink) 0 56%, var(--teal) 0);
+}
+
+.next {
+	display: flex;
+	justify-content: space-between;
+	padding: 5px 8px;
+	font-size: 11.5px;
+	line-height: 1;
+}
+
+.board {
+	right: 10px;
+	display: grid;
+	gap: 7px;
+	width: min(47cqw, 330px);
+	padding: 11px 12px 12px;
+	background: repeating-linear-gradient(90deg, #0000 0 2px, rgb(18 12 28 / 0.5) 2px 3px), #120c1c;
+	font: 400 13px/1 var(--font-dot);
+	color: var(--mustard);
+	white-space: nowrap;
+}
+
+.board > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.board b {
+	font-weight: 400;
+	font-size: 23px;
+	color: var(--lime);
+}
+
+@media (min-width: 780px) {
+	.station {
+		--floor: 126px;
+	}
+
+	.nameboard {
+		left: 6cqw;
+	}
+
+	.board {
+		right: 6cqw;
+		padding: 13px 16px 14px;
+		font-size: 15px;
+	}
+
+	.board b {
+		font-size: 29px;
+	}
+}

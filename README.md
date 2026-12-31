@@ -28,7 +28,7 @@ My links, projects and music, as a building you explore floor by floor.
 | 2F    | Connect with me: contact over two cups of tea, a ship at sea, a card that turns over                               |
 | 1F    | Shop: a vending machine with one can per project                                                                   |
 | B1    | Live house: the playlist and a pile of concert photos                                                              |
-| B2    | Station: every link, as the wagons of a train                                                                      |
+| B2    | Station: a train with a wagon per link, and a map of the line that brings the one you pick                         |
 | Below | A garden: sunflowers in the wind, which lose petals when you go by                                                 |
 
 The sky follows the clock of whoever visits. The button on the panel also offers light, dark and the theme

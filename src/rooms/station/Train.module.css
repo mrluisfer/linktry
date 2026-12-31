@@ -1,135 +1,276 @@
-.sign {
+/* The width of a wagon, of a cab and of what joins them, and where the nose of the train stops. */
+.rails {
+	--wagon: 214px;
+	--cab: 124px;
+	--joint: 10px;
+	--nose: max(0px, 50cqw - var(--wagon) / 2 - var(--joint) - var(--cab));
 	position: absolute;
-	top: 26px;
-	right: 0;
-	left: 0;
-	width: min(86%, 440px);
-	margin: auto;
-	overflow: hidden;
-	border-radius: 10px;
-	background: #fff;
-	box-shadow: 0 10px 0 rgb(0 0 0 / 0.2);
-	color: var(--ink);
-	text-align: center;
-}
-
-.sign b {
-	display: block;
-	padding: 16px 0 6px;
-	font: 400 clamp(28px, 9cqw, 44px) / 1 var(--font-dela);
-}
-
-.sign small {
-	display: block;
-	padding-bottom: 11px;
-	font-size: 14px;
-}
-
-.bar {
-	height: 20px;
-	background: linear-gradient(90deg, var(--coral) 44%, var(--ink) 0 56%, var(--teal) 0);
-}
-
-.next {
-	display: flex;
-	justify-content: space-between;
-	padding: 8px 14px 10px;
-	font-size: 12.5px;
+	inset: auto 0 calc(var(--floor) + 16px);
+	height: 174px;
 }
 
 .track {
-	position: absolute;
-	inset: auto 0 0;
-	height: 44px;
-	background: repeating-linear-gradient(90deg, #4a4360 0 12px, #0000 12px 34px), #241d38;
+	height: 100%;
+	padding-top: 18px;
+	overflow: auto hidden;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
 }
 
-/* Room above for a wagon to lift and below for the scrollbar, so nothing moves when it shows. */
-.platform {
-	position: absolute;
-	inset: auto 0 20px;
-	height: 134px;
-	padding-top: 12px;
-	overflow-x: clip;
+.track::-webkit-scrollbar {
+	display: none;
 }
 
-/* Only drawn while the train waits. Safari and Chrome keep it in sight when it is styled like this. */
-.platform::-webkit-scrollbar {
-	height: 10px;
+/* It comes in and brakes each time you get to the platform, also before any script. */
+.rails:not([data-away]) .track {
+	animation: arrive 2.4s cubic-bezier(0.1, 0.7, 0.15, 1) backwards;
 }
 
-.platform::-webkit-scrollbar-thumb {
-	border-radius: 99px;
-	background: var(--cream);
+:global([data-motion='paused']) .rails .track {
+	animation-duration: 0s;
 }
 
-@supports not selector(::-webkit-scrollbar) {
-	.platform {
-		scrollbar-width: thin;
-		scrollbar-color: var(--cream) transparent;
+@media (prefers-reduced-motion: reduce) {
+	.rails .track {
+		animation: none !important;
 	}
 }
 
+/* Its nose shows at the edge of the room at once, however wide the room is. */
+@keyframes arrive {
+	from {
+		transform: translateX(calc(100cqw - var(--nose)));
+	}
+}
+
+/* The first wagon and the last one also reach the middle. */
 .train {
 	display: flex;
+	gap: var(--joint);
 	width: max-content;
-	animation: ride 34s linear infinite;
+	padding-inline: var(--nose);
 }
 
-/* Paused, the train can be moved by hand. */
-:global([data-motion='paused']) .platform,
-.platform:has(:focus-visible) {
-	overflow-x: auto;
+.car {
+	--line: 3px solid var(--ink);
+	position: relative;
+	flex: none;
+	height: 138px;
+	border: var(--line);
+	background:
+		linear-gradient(
+			rgb(255 255 255 / 0.5) 0 5px,
+			#0000 5px 114px,
+			var(--ink) 114px 116px,
+			rgb(27 22 38 / 0.3) 116px
+		),
+		var(--paint);
+	color: var(--ink);
 }
 
-/* With the keyboard it waits at the start of the line, where the browser can reach any wagon. */
-.platform:has(:focus-visible) .train {
-	animation: none;
-}
-
-@media (hover: hover) {
-	.platform:hover .train {
-		animation-play-state: paused !important;
-	}
-
-	.wagon:hover {
-		translate: 0 -9px;
-	}
+/* The cooler on the roof. */
+.car::before {
+	content: '';
+	position: absolute;
+	bottom: 100%;
+	left: 62px;
+	width: 72px;
+	height: 9px;
+	border: var(--line);
+	border-bottom: 0;
+	border-radius: 6px 6px 0 0;
+	background: var(--steel);
 }
 
 .wagon {
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	width: 214px;
-	height: 112px;
-	margin-right: 7px;
-	padding: 12px 12px 24px;
-	border-radius: 20px;
-	box-shadow: inset 0 -13px 0 rgb(27 22 38 / 0.25);
-	font-size: 15.5px;
-	line-height: 1.1;
-	color: var(--ink);
-	transition: translate 0.5s var(--spring);
+	width: var(--wagon);
+	border-radius: 14px 14px 7px 7px;
+	scroll-snap-align: center;
 }
 
-.windows {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 7px;
-	height: 38px;
+/* Without the scene the map brings it to the top of the window: this leaves the signs in sight. */
+.wagon:target {
+	scroll-margin-top: 190px;
 }
 
-.windows i {
+/* The bellows to the next car. */
+.car:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	inset: 22px calc(-1 * var(--joint) - 3px) 14px 100%;
+	background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #5a5170 2px 4px);
+}
+
+/* ---------- the door ---------- */
+.door {
+	position: absolute;
+	top: 14px;
+	bottom: 0;
+	left: 13px;
 	display: grid;
 	place-items: center;
-	font-size: 20px;
-	border-radius: 9px;
-	background: linear-gradient(120deg, #fff 0 30%, #d6efff 30% 46%, #fff 46%);
+	width: 66px;
+	overflow: hidden;
+	border: var(--line);
+	border-bottom: 0;
+	border-radius: 9px 9px 0 0;
+	background: linear-gradient(#fff6d8, #ffe19a 78%, #c99a4e 78%);
+	font-size: 24px;
 }
 
-@keyframes ride {
-	to {
-		transform: translateX(calc(-100% / var(--copies)));
+.leaf {
+	position: absolute;
+	inset: 0 50% 0 0;
+	border-right: 1px solid var(--ink);
+	background: color-mix(in srgb, var(--paint) 45%, #fff);
+	transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.leaf + .leaf {
+	inset: 0 0 0 50%;
+	border-width: 0 0 0 1px;
+	border-left: 1px solid var(--ink);
+}
+
+.leaf::before {
+	content: '';
+	position: absolute;
+	inset: 9px 6px 42px;
+	border: 2px solid var(--ink);
+	border-radius: 5px;
+	background: linear-gradient(120deg, #fff 0 34%, #d6efff 34% 60%, #fff 60%);
+}
+
+/* Nobody travels with the doors open. */
+.track[data-arriving] .leaf {
+	transition: none;
+}
+
+/* It opens at the wagon that stops, not at the ones that go by: that is what the wait is for. */
+.track:not([data-arriving]) .wagon:is([data-at], :target, :focus-visible) .leaf {
+	transform: translateX(-84%);
+	transition-delay: 0.28s;
+}
+
+.track:not([data-arriving]) .wagon:is([data-at], :target, :focus-visible) .leaf + .leaf {
+	transform: translateX(84%);
+}
+
+@media (hover: hover) {
+	.track:not([data-arriving]) .wagon:hover .leaf {
+		transform: translateX(-84%);
 	}
+
+	.track:not([data-arriving]) .wagon:hover .leaf + .leaf {
+		transform: translateX(84%);
+	}
+}
+
+/* ---------- the rest of the wagon ---------- */
+.window {
+	position: absolute;
+	top: 14px;
+	right: 13px;
+	left: 91px;
+	display: grid;
+	place-items: center;
+	height: 48px;
+	border: var(--line);
+	border-radius: 9px;
+	background: linear-gradient(120deg, #fff 0 22%, #d6efff 22% 36%, #fff 36%);
+	font-size: 21px;
+}
+
+.label {
+	position: absolute;
+	top: 70px;
+	right: 6px;
+	left: 92px;
+	line-height: 1.15;
+	white-space: nowrap;
+}
+
+.name,
+.handle {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.name {
+	font-size: 16px;
+	font-weight: 900;
+}
+
+.handle {
+	font-size: 12.5px;
+}
+
+/* Two pairs, each with the frame that holds it. */
+.wheels {
+	--wheel: radial-gradient(circle, var(--steel) 0 3.5px, var(--ink) 4px 8px, #0000 8.5px);
+	position: absolute;
+	inset: calc(100% + 3px) 16px auto;
+	height: 14px;
+	background:
+		var(--wheel) 0 -2px / 18px 18px no-repeat,
+		var(--wheel) 30px -2px / 18px 18px no-repeat,
+		var(--wheel) calc(100% - 30px) -2px / 18px 18px no-repeat,
+		var(--wheel) 100% -2px / 18px 18px no-repeat,
+		linear-gradient(var(--ink), var(--ink)) 6px 0 / 36px 5px no-repeat,
+		linear-gradient(var(--ink), var(--ink)) calc(100% - 6px) 0 / 36px 5px no-repeat;
+}
+
+/* ---------- the cabs ---------- */
+.cab .wheels {
+	right: auto;
+	left: 46px;
+	width: 48px;
+}
+
+.cab {
+	--paint: var(--cream);
+	width: var(--cab);
+	border-radius: 78px 14px 7px 7px / 104px 14px 7px 7px;
+}
+
+.last {
+	transform: scaleX(-1);
+}
+
+.cab::before {
+	left: 78px;
+	width: 30px;
+}
+
+/* It looks back, so its bellows would come out on the far side. */
+.last::after {
+	content: none;
+}
+
+.windscreen {
+	position: absolute;
+	top: 18px;
+	left: 24px;
+	width: 74px;
+	height: 44px;
+	border: var(--line);
+	border-radius: 42px 9px 9px 9px / 40px 9px 9px 9px;
+	background: linear-gradient(120deg, #35507a 0 46%, #54759f 46% 62%, #35507a 62%);
+}
+
+.lamp {
+	position: absolute;
+	top: 80px;
+	left: 10px;
+	width: 17px;
+	height: 17px;
+	border: var(--line);
+	border-radius: 50%;
+	background: #fff6b8;
+}
+
+.last .lamp {
+	background: var(--coral);
 }

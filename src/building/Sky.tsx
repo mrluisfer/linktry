@@ -27,13 +27,13 @@ const STARS = [
 
 /** The few stars bright enough to be seen twinkling. */
 const BRIGHT: Style[] = [
-	{ left: '7%', top: '9%', '--size': '26px', '--tint': '#cfe0ff', animationDelay: '-0.4s' },
-	{ left: '19%', top: '27%', '--size': '18px', '--tint': '#fff', animationDelay: '-2.1s' },
-	{ left: '33%', top: '7%', '--size': '20px', '--tint': '#ffe6c4', animationDelay: '-3.2s' },
-	{ left: '46%', top: '21%', '--size': '28px', '--tint': '#dbe7ff', animationDelay: '-1.3s' },
-	{ left: '61%', top: '10%', '--size': '18px', '--tint': '#fff', animationDelay: '-4.4s' },
-	{ left: '70%', top: '33%', '--size': '22px', '--tint': '#ffdcc2', animationDelay: '-2.8s' },
-	{ left: '94%', top: '38%', '--size': '20px', '--tint': '#cfe0ff', animationDelay: '-0.9s' }
+	{ left: '7%', top: '9%', '--size': '26px', '--tint': '207 224 255', animationDelay: '-0.4s' },
+	{ left: '19%', top: '27%', '--size': '18px', '--tint': '255 255 255', animationDelay: '-2.1s' },
+	{ left: '33%', top: '7%', '--size': '20px', '--tint': '255 230 196', animationDelay: '-3.2s' },
+	{ left: '46%', top: '21%', '--size': '28px', '--tint': '219 231 255', animationDelay: '-1.3s' },
+	{ left: '61%', top: '10%', '--size': '18px', '--tint': '255 255 255', animationDelay: '-4.4s' },
+	{ left: '70%', top: '33%', '--size': '22px', '--tint': '255 220 194', animationDelay: '-2.8s' },
+	{ left: '94%', top: '38%', '--size': '20px', '--tint': '207 224 255', animationDelay: '-0.9s' }
 ];
 
 function Moon() {

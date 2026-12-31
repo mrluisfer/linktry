@@ -105,8 +105,8 @@
 	background: radial-gradient(
 		closest-side,
 		#fff 9%,
-		color-mix(in srgb, var(--tint) 55%, transparent) 15%,
-		color-mix(in srgb, var(--tint) 16%, transparent) 42%,
+		rgb(var(--tint) / 0.55) 15%,
+		rgb(var(--tint) / 0.16) 42%,
 		transparent
 	);
 	animation: twinkle 2.6s ease-in-out infinite alternate;

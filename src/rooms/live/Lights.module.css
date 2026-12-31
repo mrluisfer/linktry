@@ -103,28 +103,34 @@
 	box-shadow: 0 0 16px 6px rgb(255 214 245 / 0.75);
 }
 
-/* Light in smoke: almost white in the middle, thinner towards the edge and the floor. */
+/* Light in smoke: almost white in the middle, thinner towards the edge and the floor. One gradient for
+   each half: with more than eight stops Chrome takes much longer to prepare it. */
 .beam {
-	--thin: color-mix(in srgb, var(--light) 13%, transparent);
-	--half: color-mix(in srgb, var(--light) 34%, transparent);
-	--full: color-mix(in srgb, var(--light) 66%, transparent);
+	--thin: rgb(var(--light) / 0.13);
+	--half: rgb(var(--light) / 0.34);
+	--full: rgb(var(--light) / 0.66);
 	position: absolute;
 	top: 14px;
 	left: -130px;
 	width: 260px;
 	height: 560px;
-	background: conic-gradient(
-		from 168deg at 50% 0,
-		#0000 0,
-		var(--thin) 0.8deg 4deg,
-		var(--half) 5.5deg 8deg,
-		var(--full) 10deg,
-		color-mix(in srgb, #fff 55%, var(--light)) 12deg,
-		var(--full) 14deg,
-		var(--half) 16deg 18.5deg,
-		var(--thin) 20deg 23.2deg,
-		#0000 24deg
-	);
+	background:
+		conic-gradient(
+			from 180deg at 50% 0,
+			rgb(var(--core)) 0,
+			var(--full) 2deg,
+			var(--half) 4deg 6.5deg,
+			var(--thin) 8deg 11.2deg,
+			#0000 12deg
+		),
+		conic-gradient(
+			from 180deg at 50% 0,
+			#0000 348deg,
+			var(--thin) 348.8deg 352deg,
+			var(--half) 353.5deg 356deg,
+			var(--full) 358deg,
+			rgb(var(--core)) 360deg
+		);
 	mask: linear-gradient(#000, rgb(0 0 0 / 0.5) 45%, #0000 92%);
 	animation: color 16s linear infinite;
 }
@@ -173,14 +179,9 @@
 	width: 80%;
 	aspect-ratio: 1;
 	border-radius: 50%;
-	background: radial-gradient(
-		closest-side,
-		#56427d 0 20%,
-		#0b0614 24% 42%,
-		#2b1f45 46% 66%,
-		#0b0614 70% 88%,
-		#6b5796 92%
-	);
+	background:
+		radial-gradient(closest-side, #56427d 20%, #0b0614 24% 33%, #0000 33%),
+		radial-gradient(closest-side, #0b0614 42%, #2b1f45 46% 66%, #0b0614 70% 88%, #6b5796 92%);
 	animation: beat 4s ease-out infinite;
 }
 

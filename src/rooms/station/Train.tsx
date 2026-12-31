@@ -1,64 +1,72 @@
 import type { CSSProperties } from 'react';
 import type { Link } from '@content/schema.ts';
-import type { RoomProps } from '@/rooms/types.ts';
+import { SceneHost } from '@/motion/SceneHost.tsx';
 import { Brand, isBrand } from '@/ui/Brand.tsx';
 import styles from './Train.module.css';
 
-/** The widest platform and what a wagon takes of it: enough copies must run to never see a gap. */
-const PLATFORM = 1240;
-const WAGON = 221;
+/** The id of a wagon, for the map to call it. */
+export const wagonId = (link: Link) => `wagon-${link.id}`;
 
-/** Without JavaScript the train never leaves, so it has to be moved by hand. */
-const BY_HAND = '[data-train] { overflow-x: auto !important; }';
+/**
+ * A wagon per link, between two cabs. It moves by hand, and always stops with one in the middle. It has a
+ * host of its own because it comes in when it shows itself, and the signs of the room show long before.
+ */
+export function Train({ links }: { links: Link[] }) {
+	return (
+		<SceneHost className={styles.rails}>
+			<nav aria-label="All my links" data-train className={styles.track}>
+				<div className={styles.train}>
+					<Cab />
+					{links.map((link) => (
+						<Wagon key={link.id} link={link} />
+					))}
+					<Cab last />
+				</div>
+			</nav>
+		</SceneHost>
+	);
+}
 
-function Wagon({ link, copy }: { link: Link; copy: boolean }) {
+function Wagon({ link }: { link: Link }) {
 	return (
 		<a
+			id={wagonId(link)}
 			href={link.url}
 			target="_blank"
 			rel="noreferrer"
-			className={styles.wagon}
-			style={{ background: link.color }}
-			{...(copy && { tabIndex: -1, 'aria-hidden': true })}
+			className={`${styles.car} ${styles.wagon}`}
+			style={{ '--paint': link.color } as CSSProperties}
 		>
-			<span className={styles.windows} aria-hidden="true">
-				<i>{isBrand(link.id) && <Brand id={link.id} eager />}</i>
-				<i />
-				<i />
-				<i />
+			<span className={styles.door} aria-hidden="true">
+				→
+				<i data-leaf className={styles.leaf} />
+				<i data-leaf className={styles.leaf} />
 			</span>
-			<span>
-				{link.label} <small className="block">{link.handle}</small>
+			<span className={styles.window} aria-hidden="true">
+				{isBrand(link.id) && <Brand id={link.id} eager />}
 			</span>
+			<span className={styles.label}>
+				<span data-name className={styles.name}>
+					{link.label}
+				</span>{' '}
+				<small data-handle className={styles.handle}>
+					{link.handle}
+				</small>
+			</span>
+			<Wheels />
 		</a>
 	);
 }
 
-/** Every link rides past the platform. */
-export function Train({ site: { links } }: RoomProps) {
-	const copies = 1 + Math.ceil(PLATFORM / (links.length * WAGON));
+/** Who drives. The one at the end is the same one, looking back. */
+function Cab({ last }: { last?: boolean }) {
 	return (
-		<>
-			<div className={styles.sign} aria-hidden="true">
-				<b lang="ja">ルイス</b>
-				<small>Luis</small>
-				<div className={styles.bar} />
-				<div className={styles.next}>
-					<span>← Code</span>
-					<span>Music →</span>
-				</div>
-			</div>
-			<div className={styles.track} />
-			<noscript>
-				<style>{BY_HAND}</style>
-			</noscript>
-			<nav aria-label="All my links" data-train className={styles.platform}>
-				<div className={`loop ${styles.train}`} style={{ '--copies': copies } as CSSProperties}>
-					{Array.from({ length: copies }, (_, copy) =>
-						links.map((link) => <Wagon key={`${link.id}-${copy}`} link={link} copy={copy > 0} />)
-					)}
-				</div>
-			</nav>
-		</>
+		<span className={`${styles.car} ${styles.cab} ${last ? styles.last : ''}`} aria-hidden="true">
+			<span className={styles.windscreen} />
+			<span className={styles.lamp} />
+			<Wheels />
+		</span>
 	);
 }
+
+const Wheels = () => <span className={styles.wheels} aria-hidden="true" />;

@@ -11,7 +11,8 @@ export const scenes = {
 	stage: () => import('@/rooms/live/stage.scene.ts'),
 	tea: () => import('@/rooms/cafe/tea.scene.ts'),
 	ship: () => import('@/rooms/cafe/ship.scene.ts'),
-	vending: () => import('@/rooms/shop/vending.scene.ts')
+	vending: () => import('@/rooms/shop/vending.scene.ts'),
+	station: () => import('@/rooms/station/station.scene.ts')
 } satisfies Record<string, SceneLoader>;
 
 export type SceneName = keyof typeof scenes;
