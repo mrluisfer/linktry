@@ -1,6 +1,8 @@
+import { Moonlight } from '@/building/Batwing.tsx';
 import styles from '@/building/Building.module.css';
 import { Floor } from '@/building/Floor.tsx';
 import { Footer } from '@/building/Footer.tsx';
+import { Garden } from '@/building/Garden.tsx';
 import { Haptics } from '@/building/Haptics.tsx';
 import { Panel, type PanelStop } from '@/building/Panel.tsx';
 import { Roof } from '@/building/Roof.tsx';
@@ -31,8 +33,10 @@ export default async function Page() {
 				))}
 			</main>
 			<Footer site={content} github={github} />
+			<Garden />
 			<Panel stops={stops} />
 			<Haptics />
+			<Moonlight />
 		</>
 	);
 }

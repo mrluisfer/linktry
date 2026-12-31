@@ -1,3 +1,14 @@
+/* A shot that misses the ball drags over the pitch: it never selects what is written there. */
+.pitch,
+.corner,
+.ball,
+.hint,
+.result,
+.cheer {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
 .pitch {
 	position: absolute;
 	inset: 0;
@@ -94,17 +105,47 @@
 	background: radial-gradient(circle at 36% 32%, #fff 34%, #cdd6e2);
 }
 
-.score {
+.corner {
 	position: absolute;
 	top: 18px;
 	left: 18px;
 	z-index: 3;
-	padding: 10px 14px;
+	display: flex;
+	gap: 8px;
+	--panel: #10240f;
+}
+
+/* While the volume is open, not even the ball goes over it. */
+.corner:is(:hover, :focus-within) {
+	z-index: 7;
+}
+
+.score {
+	padding: 11px 14px;
 	border-radius: 12px;
 	background: #10240f;
 	font: 400 22px/1 var(--font-dot);
 	color: var(--lime);
 	transform-origin: 0 0;
+}
+
+.sound {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: #10240f;
+	color: var(--lime);
+	transition: scale 0.5s var(--spring);
+}
+
+.sound:active {
+	scale: 0.88;
+}
+
+.sound svg {
+	width: 22px;
 }
 
 .ball {

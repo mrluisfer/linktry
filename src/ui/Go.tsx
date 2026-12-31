@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import styles from './Go.module.css';
 
-type Tone = 'ink' | 'cream' | 'mustard' | 'spotify';
+type Tone = 'ink' | 'line' | 'cream' | 'mustard' | 'spotify';
 
 /** The way out of a room: a pill link that opens in a new tab. */
 export function Go({

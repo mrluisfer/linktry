@@ -31,6 +31,16 @@ test('the footer links to the code with its stars', async ({ page }) => {
 	);
 });
 
+test('every platform shows its logo in the window of its wagon', async ({ page }) => {
+	await open(page, '/#b2');
+	const logos = page.locator('[data-train] a:not([aria-hidden]) [data-brand]');
+	await expect(logos).toHaveCount(site.links.length);
+	for (const logo of await logos.all())
+		await expect
+			.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+			.toBeGreaterThan(0);
+});
+
 test('while it waits, the train shows that more wagons follow', async ({ playwright, baseURL }, {
 	project
 }) => {

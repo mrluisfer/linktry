@@ -54,6 +54,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			data-theme="auto"
 			data-sky="day"
 			data-motion="running"
+			data-sound="on"
+			data-volume="100"
 			className={fontVariables}
 			suppressHydrationWarning // the boot script corrects these attributes before React arrives
 		>

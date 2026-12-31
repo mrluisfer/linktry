@@ -15,14 +15,17 @@ const CHROME =
 	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36';
 const OUT = 'src/fonts';
 
-/** Printable ASCII, Spanish letters and every other character found in the source of `dirs`. */
+/** The letters that names of songs and of bands use. In any other script, they get the font of the system. */
+const EUROPEAN = 'àâãäåæçèêëìîïòôõöøœùûýÿßÀÂÃÄÅÆÇÈÊËÌÎÏÒÔÕÖØŒÙÛÝ’‘“”–—…·';
+
+/** Printable ASCII, European letters and every other character found in the source of `dirs`. */
 export function charactersIn(...dirs: string[]): Set<string> {
-	const found = new Set('áéíóúñüÁÉÍÓÚÑ¿¡');
+	const found = new Set(`áéíóúñüÁÉÍÓÚÑÜ¿¡${EUROPEAN}`);
 	for (let code = 0x20; code < 0x7f; code++) found.add(String.fromCharCode(code));
 	for (const dir of dirs) {
 		if (!existsSync(dir)) continue;
 		for (const file of readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
-			if (!/\.(tsx?|json)$/.test(file)) continue;
+			if (!/\.(tsx?|json)$/.test(file) || file === 'playlist.json') continue;
 			for (const char of readFileSync(join(dir, file), 'utf8'))
 				if (char > '\u007f') found.add(char);
 		}

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { buzz } from '@/lib/haptics.ts';
+import { useAfter } from '@/lib/use-after.ts';
 import { Pill } from '@/ui/Go.tsx';
 import { Tick } from '@/ui/Tick.tsx';
 
@@ -10,12 +11,7 @@ const THANKS_LASTS = 1700;
 /** Copies the address. If the browser refuses, writes it down so it can be copied by hand. */
 export function CopyEmail({ email }: { email: string }) {
 	const [state, setState] = useState<'ready' | 'copied' | 'refused'>('ready');
-
-	useEffect(() => {
-		if (state !== 'copied') return;
-		const timer = setTimeout(() => setState('ready'), THANKS_LASTS);
-		return () => clearTimeout(timer);
-	}, [state]);
+	useAfter(THANKS_LASTS, state === 'copied', () => setState('ready'));
 
 	const copy = async () => {
 		buzz(10);

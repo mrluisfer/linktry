@@ -1,0 +1,17 @@
+/* The lawn is here too, for whoever gets the page without its scene. */
+.garden {
+	--soil: 64px;
+	position: relative;
+	height: 260px;
+	background: linear-gradient(#17604a, #0c352f) 0 100% / 100% var(--soil) no-repeat;
+}
+
+/* Taller than the garden, so petals have some sky to fly in. It lets every click through. */
+.canvas {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	height: calc(100% + 80px);
+	pointer-events: none;
+}

@@ -2,12 +2,16 @@
 
 import { useRef, useState } from 'react';
 import type { Site } from '@content/schema.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import { Player } from './Player.tsx';
 import styles from './Video.module.css';
 
 /** Widths of the lines of code on the screen, and which ones are under review. */
 const CODE = [62, 44, 78, 30, 55, 70, 38, 84, 48, 66, 26, 58];
+
+/** What the tip of the button says, and how its name starts. */
+const PLAY = 'Play the video';
 
 /** A link to YouTube that turns into the player: nothing from YouTube loads before that. */
 export function Video({ video }: { video: Site['video'] }) {
@@ -43,7 +47,7 @@ export function Video({ video }: { video: Site['video'] }) {
 				href={`https://www.youtube.com/watch?v=${video.id}`}
 				target="_blank"
 				rel="noreferrer"
-				aria-label={`Play ${video.title}`}
+				aria-label={`${PLAY}: ${video.title}`}
 				className={styles.play}
 				onClick={(event) => {
 					if (event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -51,13 +55,19 @@ export function Video({ video }: { video: Site['video'] }) {
 					setPlaying(true);
 				}}
 			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M8 4.5v15l12-7.5Z" fill="currentColor" />
-				</svg>
+				<span className={styles.button}>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M8 4.5v15l12-7.5Z" fill="currentColor" />
+					</svg>
+				</span>
+				<span className={styles.tip}>
+					<span>{PLAY}</span>
+				</span>
 			</a>
 			<Caption
 				small
 				title="On repeat"
+				mark={<Brand id="youtube" badge />}
 				text={
 					<>
 						{video.title}

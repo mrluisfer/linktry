@@ -1,26 +1,15 @@
-/*
- * Every --beat a charge climbs the antenna, 260 px each second. Heights are plain numbers, in px from
- * the roof, so each light knows when it passes.
- */
 .tower,
 .mast {
-	--beat: 7.5s;
 	--axis: 38px; /* from the right edge to the center of the mast */
-	--foot: 60; /* below the last circle */
-	--rise: 860; /* up to the red light */
 }
 
-@media (min-width: 780px) {
-	.mast {
-		--rise: 1010;
-	}
+.tower {
+	--foot: 60px; /* below the last circle */
 }
 
 @media (min-width: 1024px) {
-	.tower,
-	.mast {
-		--foot: 88;
-		--rise: 700;
+	.tower {
+		--foot: 88px;
 	}
 }
 
@@ -57,9 +46,11 @@
 	translate: -50%;
 }
 
+/* ---------- the red light ---------- */
 .beacon,
 .wave {
-	--at: calc(var(--rise) / 260 * 1s - var(--beat));
+	--beat: 7.5s;
+	--at: -4.8s; /* the first flash, a moment after arriving */
 	position: absolute;
 	top: -161px;
 	left: 50%;
@@ -93,96 +84,10 @@
 	animation-delay: calc(var(--at) + 0.45s);
 }
 
-/* ---------- electricity ---------- */
-.run {
-	position: absolute;
-	inset: -220px -34px 0;
-	overflow: clip;
-	mask: linear-gradient(#0000, #000 70px); /* it dies out in the air, over the tip */
-	container-type: size;
-}
-
-.charge {
-	position: absolute;
-	top: 100%;
-	left: 0;
-	width: 100%;
-	height: 190px;
-	overflow: clip;
-	mask: linear-gradient(#0000 8px, #000 40px, rgb(0 0 0 / 0.7) 40%, #0000);
-	animation: climb var(--beat) linear infinite;
-}
-
-.still {
-	position: absolute;
-	bottom: 100%;
-	left: 0;
-	width: 100%;
-	height: 100cqh;
-	animation: stay var(--beat) linear infinite;
-}
-
-.lit {
-	position: absolute;
-	inset: 220px 34px 0;
-}
-
-.colors {
-	background: linear-gradient(
-		to top,
-		#1fc3ff,
-		#3f8cff calc(55% - 121px),
-		#b56bff calc(100% - 220px),
-		#ff6a8e calc(100% - 152px),
-		#ff7a2e calc(100% - 84px)
-	);
-}
-
-.halo {
-	mask: radial-gradient(44px 66px at 50% 62px, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.28) 46%, #0000);
-}
-
-/* White hot, in the middle. */
-.halo::after {
-	content: '';
-	position: absolute;
-	top: 36px;
-	left: 50%;
-	width: 14px;
-	height: 44px;
-	margin-left: -7px;
-	background: radial-gradient(closest-side, #fff 30%, #0000);
-}
-
-/* Three bolts that take turns, each at its own pace, so the pattern never shows. */
-.bolt {
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 190' fill='none' stroke='%23000' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath stroke-width='8' stroke-opacity='.22' d='M55 182 45 169 48 157 49 142 63 131 57 119 63 110 67 99 67 84 77 71 77 61 66 51 64 45 55 38 54 30 56 20 54 10'/%3E%3Cpath stroke-width='2.6' d='M55 182 45 169 48 157 49 142 63 131 57 119 63 110 67 99 67 84 77 71 77 61 66 51 64 45 55 38 54 30 56 20 54 10'/%3E%3Cpath stroke-width='1.6' d='M66 51 72 47 79 40 83 32 90 26M63 131 63 122 64 114 72 107 81 100M49 142 46 135 35 128 38 121 32 116'/%3E%3C/svg%3E")
-		0 0 / 100% 100%;
-	animation:
-		climb var(--beat) linear infinite,
-		crackle 0.43s step-end infinite;
-}
-
-.bolt + .bolt {
-	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 190' fill='none' stroke='%23000' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath stroke-width='8' stroke-opacity='.22' d='M51 182 53 171 56 163 44 152 46 143 57 128 59 116 60 103 68 95 71 85 87 77 87 65 88 56 82 46 87 32 70 23 63 10'/%3E%3Cpath stroke-width='2.6' d='M51 182 53 171 56 163 44 152 46 143 57 128 59 116 60 103 68 95 71 85 87 77 87 65 88 56 82 46 87 32 70 23 63 10'/%3E%3Cpath stroke-width='1.6' d='M87 77 97 71 101 68 102 64 109 60M57 128 59 121 51 116 41 108 30 100M68 95 68 92 72 85 81 79 89 74'/%3E%3C/svg%3E");
-	animation-duration: var(--beat), 0.57s;
-	animation-delay:
-		0s,
-		-0.2s;
-}
-
-.bolt + .bolt + .bolt {
-	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 190' fill='none' stroke='%23000' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath stroke-width='8' stroke-opacity='.22' d='M62 182 74 171 82 159 82 153 81 142 90 129 85 115 83 102 87 90 85 81 84 68 85 56 75 43 68 35 73 23 64 15 62 10'/%3E%3Cpath stroke-width='2.6' d='M62 182 74 171 82 159 82 153 81 142 90 129 85 115 83 102 87 90 85 81 84 68 85 56 75 43 68 35 73 23 64 15 62 10'/%3E%3Cpath stroke-width='1.6' d='M81 142 86 134 94 125 101 118 107 111M87 90 94 83 98 74 101 64 113 56M75 43 84 39 87 35 93 32 102 29'/%3E%3C/svg%3E");
-	animation-duration: var(--beat), 0.71s;
-	animation-delay:
-		0s,
-		-0.45s;
-}
-
-/* ---------- a light per floor ---------- */
+/* ---------- a circle per floor ---------- */
 .tower {
 	position: relative;
-	padding-bottom: calc(var(--foot) * 1px);
+	padding-bottom: var(--foot);
 }
 
 .stops {
@@ -199,7 +104,6 @@
 
 .stop {
 	--r: 24px;
-	--at: calc((var(--foot) + 64 + var(--up) * 60) / 260 * 1s - var(--beat));
 	position: relative;
 	isolation: isolate;
 	width: calc(var(--r) * 2);
@@ -233,21 +137,6 @@
 	border-width: 4px;
 	object-fit: cover;
 	object-position: 50% 15%;
-}
-
-/* It lights up when the charge passes, in the color the charge has at that height. */
-.lamp {
-	position: absolute;
-	inset: -20px;
-	border-radius: 50%;
-	background: radial-gradient(
-		closest-side,
-		#0000 50%,
-		color-mix(in oklch, #1fc3ff, #9a6bff calc(var(--up) * 18%)) 56%,
-		#0000
-	);
-	opacity: 0;
-	animation: wake var(--beat) var(--at) infinite;
 }
 
 [data-open] :is(.level, .portrait) {
@@ -285,11 +174,12 @@
 	transition: translate 0.32s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-/* The arm that pushes it. It is as tall as the sign, so the cursor never falls on the way there. */
+/* The arm that pushes it. It is as tall as the sign, so the cursor never falls on the way there. It starts
+   where the border ends (`--edge`): while the sign slides, the arm is painted over it. */
 .sign::after {
 	content: '';
 	position: absolute;
-	inset: 0 -34px 0 100%;
+	inset: 0 -34px 0 calc(100% + var(--edge, 0px));
 	z-index: -1;
 	background:
 		linear-gradient(var(--mast) 0 0) 0 calc(50% - 5px) / 100% 4px no-repeat,
@@ -378,7 +268,8 @@
 
 /* ---------- 4F: the terminal ---------- */
 .f4 {
-	border: 4px solid var(--cream);
+	--edge: 4px;
+	border: var(--edge) solid var(--cream);
 	border-radius: 11px;
 	background: var(--ink);
 	color: var(--lime);
@@ -446,44 +337,33 @@
 	animation: chase 0.8s step-end infinite;
 }
 
-/* ---------- 2F: the awning ---------- */
+/* ---------- 2F: the conversation ---------- */
 .f2 {
-	height: 50px;
-	padding: 14px 18px 0;
-	border-radius: 4px 4px 8px 8px;
+	border-radius: 18px 18px 18px 4px;
 	background: var(--mustard);
 }
 
 .f2 .name {
-	font: 900 19px/1 var(--font-zen);
-	letter-spacing: 0.06em;
+	font: 900 16px/1 var(--font-zen);
 }
 
-/* Stripes, and scallops along the edge. */
-.awning {
+.typing {
 	position: absolute;
-	top: -3px;
-	left: 50%;
-	width: calc(round(100%, 24px) + 12px); /* whole stripes, red at both ends */
-	height: 20px;
-	translate: -50%;
-	border-radius: 5px 5px 0 0;
-	background: repeating-linear-gradient(90deg, var(--coral) 0 12px, var(--cream) 12px 24px);
-	mask:
-		radial-gradient(6px at 6px calc(100% - 6px), #000 96%, #0000) 0 0 / 12px 100%,
-		linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6px) no-repeat;
+	bottom: calc(100% - 7px);
+	left: 14px;
+	width: 44px;
 }
 
-.steam {
-	position: absolute;
-	bottom: calc(100% + 4px);
-	left: 16px;
-	width: 18px;
-	opacity: 0;
+[data-open] .dot {
+	animation: dot 1.2s 0.4s infinite;
 }
 
-[data-open] .steam {
-	animation: steam 2.4s 0.4s infinite;
+[data-open] .dot:nth-of-type(2) {
+	animation-delay: 0.55s;
+}
+
+[data-open] .dot:nth-of-type(3) {
+	animation-delay: 0.7s;
 }
 
 /* ---------- 1F: the vending machine ---------- */
@@ -584,10 +464,8 @@
 
 /* A low window, like a laptop's: everything still fits above the panel. */
 @media (min-width: 1024px) and (max-height: 780px) {
-	.tower,
-	.mast {
-		--foot: 78;
-		--rise: 690;
+	.tower {
+		--foot: 78px;
 	}
 }
 
@@ -599,49 +477,6 @@
 @keyframes arrive {
 	from {
 		transform: scale(0);
-	}
-}
-
-@keyframes climb {
-	66.667%,
-	100% {
-		transform: translateY(-1300px);
-	}
-}
-
-/* What the window goes up, this goes down. */
-@keyframes stay {
-	66.667%,
-	100% {
-		transform: translateY(1300px);
-	}
-}
-
-@keyframes crackle {
-	0% {
-		opacity: 1;
-	}
-	14% {
-		opacity: 0.2;
-	}
-	22% {
-		opacity: 0.85;
-	}
-	40% {
-		opacity: 0;
-	}
-}
-
-@keyframes wake {
-	0% {
-		opacity: 0;
-	}
-	2% {
-		opacity: 1;
-	}
-	12%,
-	100% {
-		opacity: 0;
 	}
 }
 
@@ -687,17 +522,14 @@
 	}
 }
 
-@keyframes steam {
-	0% {
-		opacity: 0;
-		transform: translateY(6px);
-	}
-	27% {
-		opacity: 0.95;
-	}
+@keyframes dot {
+	0%,
+	45%,
 	100% {
-		opacity: 0;
-		transform: translateY(-8px);
+		transform: none;
+	}
+	20% {
+		transform: translateY(-4px);
 	}
 }
 

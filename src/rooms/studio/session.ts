@@ -8,7 +8,7 @@ export const SESSION: Command[][] = [
 	],
 	[{ type: 'nvim ~/ideas/next.md', says: '"next.md" 12L written' }],
 	[{ type: 'npm test', says: 'all green', done: true }],
-	[{ type: 'ls ~/building', says: 'arcade  cafe  live  shop' }],
+	[{ type: 'ls ~/building', says: 'arcade  connect  live  shop' }],
 	[{ type: 'cat ~/mood.txt', says: 'needs coffee' }],
 	[{ type: ':wq', says: 'zsh: command not found: :wq' }],
 	[{ type: 'echo $CAT', says: 'asleep on the monitor' }],

@@ -22,18 +22,36 @@ Vitest, Playwright. Node 26, npm.
   one drawing: change both. `layout.tsx` links each to its color scheme.
 - `src/building/Sky.tsx` is the sky. `scripts/clouds.ts` draws its clouds (`npm run clouds`): each picture
   holds only shape and light, and the tokens of each sky give it color.
+  `Clouds.tsx` sends them across: one goes away when all of it is out, and another comes in.
+- `src/rooms/shop/labels.tsx` is what is printed on each can of the machine; a project picks its own with
+  `can`.
 - `src/rooms/cafe/waves.ts` is the water, as numbers: the server draws its first instant and
   `ship.scene.ts` the rest, with the boat on that same surface.
+- `src/building/garden.ts` is the garden below the last stop, as numbers. `garden-paint.ts` paints each
+  flower once and `garden.scene.ts` stamps them on every frame.
+- `src/building/Batwing.tsx` is an easter egg: some nights, a ship stops in front of the moon.
+  `batwing.scene.ts` decides when, and `Moonlight` darkens the whole page meanwhile; in development,
+  `/?batwing` sends it at once.
+- `/workshop`, only with `npm run dev`, shows each room and each part on its own, at any width, zoom and
+  light. Rooms appear in it by themselves; other parts are listed in `src/workshop/pieces.tsx`. Its pages
+  end in `.dev.tsx`, so no build has them.
+- `src/rooms/arcade/stadium.ts` is the sound of La Reta, with its recordings in `public/sounds/`. Every sound
+  of the site goes through `src/lib/speaker.ts`, and none starts before the visitor plays.
 - `src/lib/github.ts` reads GitHub on the server, once an hour, and falls back to
   `content/github-fallback.json`.
+- `content/playlist.json` is the box of records of the club. `scripts/playlist.ts` (`npm run playlist`) writes
+  it from the public pages of Spotify, without a key, and `src/rooms/live/box.ts` takes them out at random.
+- `src/rooms/live/` is the club: `stage.scene.ts` turns the record with the hand, and `collage.ts` says how far
+  a photo may go.
 
 ## Rules
 
 **Motion**
 
-- Animate only `transform`, `opacity` and `clip-path`. No canvas.
+- Animate only `transform`, `opacity` and `clip-path`. No canvas, except the garden.
 - An endless CSS animation needs the `loop` class; an endless GSAP one goes through `loop()` or
   `onFrame()`. That is what stops it off screen, in a hidden tab and with the pause button.
+  Off screen a `loop` goes back to its start; add `keep` to one that has to go on from where it was.
 - GSAP and Motion never animate the same element. GSAP never loads at the start: only scenes import it.
   Motion always goes inside `<Lazy>`, with `m` from `motion/react-m`.
 - With `prefers-reduced-motion` the result of an action shows at once, without the trip.

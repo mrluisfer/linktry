@@ -1,5 +1,6 @@
 import { getLink } from '@/lib/lookup.ts';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import { BAR, BARS, CODE, GAP } from './bars.ts';
 import styles from './Leetcode.module.css';
@@ -21,7 +22,12 @@ export function Leetcode({ site }: RoomProps) {
 				))}
 				<span data-more className={styles.more} />
 			</div>
-			<Caption small title="LeetCode" href={getLink(site, 'leetcode').url} />
+			<Caption
+				small
+				title="LeetCode"
+				mark={<Brand id="leetcode" badge />}
+				href={getLink(site, 'leetcode').url}
+			/>
 		</>
 	);
 }

@@ -152,6 +152,219 @@ test('only a goal is shouted, and the ball comes back to play', async ({ page })
 		.toBeLessThan(2);
 });
 
+test('a ball that stops by the goal is given back by the keeper, never scored', async ({
+	page
+}) => {
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=la-reta]');
+	await room.scrollIntoViewIfNeeded();
+	await arrive(page);
+	await expect(room.locator('[data-ball]')).toHaveAttribute('data-rest', 'new');
+	// A hand with its own clock, so the push is always as weak: along the top, it dies by the goal.
+	const seen = await room.evaluate(async (root) => {
+		const ball = root.querySelector<HTMLElement>('[data-ball]')!;
+		ball.setPointerCapture = () => {};
+		let [x, y, time] = [0, 0, 0];
+		const hand = (type: string, dx: number, dy: number, ms: number) => {
+			[x, y, time] = [x + dx, y + dy, time + ms];
+			const event = new PointerEvent(type, { bubbles: true, pointerId: 9, clientX: x, clientY: y });
+			Object.defineProperty(event, 'timeStamp', { value: time });
+			ball.dispatchEvent(event);
+		};
+		hand('pointerdown', 0, 0, 0);
+		hand('pointermove', root.clientWidth * 0.56 - ball.offsetLeft, 4 - ball.offsetTop, 2000);
+		for (let i = 0; i < 12; i++) hand('pointermove', i < 8 ? 0 : 3.2, 0, 1000 / 60);
+		hand('pointerup', 0, 0, 1);
+
+		const at = (name: string) =>
+			new DOMMatrix(getComputedStyle(root.querySelector(`[data-${name}]`)!).transform).e;
+		const seen = { reached: 0, left: 0, end: 0 };
+		// He is off his line only for a moment, so every frame counts.
+		while (ball.dataset.rest !== '') {
+			await new Promise(requestAnimationFrame);
+			seen.end = (ball.offsetLeft + at('ball')) / root.clientWidth;
+			seen.reached = Math.max(seen.reached, seen.end);
+			seen.left = Math.max(seen.left, Math.abs(at('keeper')));
+		}
+		return seen;
+	});
+	expect(seen.reached).toBeGreaterThan(0.61);
+	expect(seen.left).toBeGreaterThan(12);
+	expect(seen.end).toBeLessThan(0.5);
+	await expect(room.getByTestId('goals')).toHaveText('0');
+});
+
+/** Writes down every recording that starts or stops: how long it is, and whether it goes round. */
+async function listen(page: Page) {
+	await page.addInitScript(() => {
+		const heard: string[] = [];
+		const { start, stop } = AudioBufferSourceNode.prototype;
+		const name = ({ loop, buffer }: AudioBufferSourceNode) => {
+			if (loop) return 'crowd';
+			const { duration } = buffer!;
+			return duration < 0.3 ? 'ball' : duration < 2 ? 'siu' : duration < 5 ? 'voice' : 'cheer';
+		};
+		AudioBufferSourceNode.prototype.start = function (...args) {
+			heard.push(name(this));
+			return start.apply(this, args);
+		};
+		AudioBufferSourceNode.prototype.stop = function (...args) {
+			heard.push(`${name(this)} leaves`);
+			return stop.apply(this, args);
+		};
+		Object.assign(window, { heard });
+	});
+	return () => page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+}
+
+test('the stadium sounds only when someone plays, and its button silences it for good', async ({
+	page
+}) => {
+	const heard = await listen(page);
+	const recordings: string[] = [];
+	page.on('request', (request) => {
+		if (request.url().endsWith('.aac')) recordings.push(request.url());
+	});
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=la-reta]');
+	await room.scrollIntoViewIfNeeded();
+	await arrive(page);
+	await expect(room.locator('[data-ball]')).toHaveAttribute('data-rest', 'new');
+	expect(await heard()).toEqual([]);
+	expect(recordings).toEqual([]);
+
+	const shoot = () => room.locator('[data-ball]').evaluate((ball: HTMLElement) => ball.click());
+	await shoot();
+	expect(await heard()).toContain('ball');
+	await expect.poll(heard).toContain('crowd');
+
+	await room.getByRole('button', { name: 'Mute the stadium' }).click();
+	expect(await heard()).toContain('crowd leaves');
+	const before = (await heard()).length;
+	await shoot();
+	await page.waitForTimeout(800);
+	expect((await heard()).length).toBe(before);
+
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(room.getByRole('button', { name: 'Unmute the stadium' })).toBeVisible();
+});
+
+test('the stadium has the same volume as the video, and remembers it', async ({
+	page,
+	hasTouch
+}) => {
+	test.skip(hasTouch, 'A phone has buttons of its own for the volume');
+	const heard = await listen(page);
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=la-reta]');
+	await room.scrollIntoViewIfNeeded();
+	await arrive(page);
+	const slider = room.getByRole('slider', { name: 'Volume' });
+	await expect(slider).toBeHidden();
+	await room.getByRole('button', { name: 'Mute the stadium' }).hover();
+	const waits = await room
+		.locator('[data-volume]')
+		.evaluate((panel) => panel.getAnimations().map(({ effect }) => effect!.getTiming().delay));
+	expect(new Set(waits)).toEqual(new Set([1000]));
+	await expect(slider).toBeVisible();
+
+	const { width, height } = (await slider.boundingBox())!;
+	await slider.click({ position: { x: width / 2, y: height * 0.7 } });
+	const level = await slider.inputValue();
+	expect(Number(level)).toBeGreaterThan(10);
+	expect(Number(level)).toBeLessThan(40);
+	// The crowd says how loud it is.
+	await expect.poll(heard).toContain('crowd');
+
+	await room.getByRole('button', { name: 'Mute the stadium' }).click();
+	await expect(slider).toHaveValue('0');
+	await room.getByRole('button', { name: 'Unmute the stadium' }).click();
+	await expect(slider).toHaveValue(level);
+	await page.reload({ waitUntil: 'networkidle' });
+	await room.getByRole('button', { name: 'Mute the stadium' }).hover();
+	await expect(slider).toHaveValue(level);
+});
+
+test('a goal brings the crowd to its feet, and the first one, the commentator too', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const heard = await listen(page);
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=la-reta]');
+	await room.scrollIntoViewIfNeeded();
+	const goals = room.getByTestId('goals');
+	await expect(room.locator('[data-ball]')).toHaveAttribute('data-rest', 'new');
+	// The long recordings only come with the first shot, so the first goals may find them on their way.
+	await expect(async () => {
+		await room.locator('[data-ball]').evaluate((ball: HTMLElement) => ball.click());
+		await page.waitForTimeout(100);
+		expect(await heard()).toEqual(expect.arrayContaining(['ball', 'cheer', 'voice']));
+	}).toPass({ timeout: 18_000, intervals: [50] });
+	expect(Number(await goals.textContent())).toBeGreaterThan(0);
+	// Whoever asked for less motion gets the sound of the shots, without a crowd that never ends.
+	expect(await heard()).not.toContain('crowd');
+});
+
+test('now and then a goal brings a famous shout, and the next ones do not', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const heard = await listen(page);
+	await open(page, '/#f3');
+	const ball = page.locator('[data-room=la-reta] [data-ball]');
+	await ball.scrollIntoViewIfNeeded();
+	await expect(ball).toHaveAttribute('data-rest', 'new');
+	/** Shoots until it has heard this many goals, or this many shouts. */
+	const play = (sound: string, times: number) =>
+		ball.evaluate(
+			async (el: HTMLElement, { sound, times }) => {
+				const { heard } = window as unknown as { heard: string[] };
+				const count = () => heard.filter((one) => one === sound).length;
+				const enough = count() + times;
+				while (count() < enough) {
+					el.click();
+					await new Promise((next) => setTimeout(next, 30));
+				}
+			},
+			{ sound, times }
+		);
+	await play('siu', 1);
+	const goals = (await heard()).filter((one) => /cheer|siu|voice/.test(one));
+	// It comes with the crowd, and the commentator lets him speak.
+	expect(goals.slice(-2)).toEqual(['cheer', 'siu']);
+	await play('cheer', 8);
+	expect((await heard()).filter((one) => one === 'siu')).toHaveLength(1);
+});
+
+test('the Twitch logo drifts in color and only jumps in a corner', async ({ page }) => {
+	await open(page, '/#f3');
+	await arrive(page);
+	const seen = await page.locator('[data-room=twitch] [data-screen]').evaluate((screen) => {
+		const logo = screen.querySelector('[data-logo]')!;
+		const paint = screen.querySelector('[data-paint]')!;
+		const moves = screen.getAnimations({ subtree: true });
+		const lap = Number(paint.getAnimations()[0]!.effect!.getTiming().duration);
+		const border = parseFloat(getComputedStyle(screen).borderTopWidth);
+		const corners: number[] = [];
+		const jumps: number[] = [];
+		let last = 0;
+		for (const move of moves) move.pause();
+		// A little more than one lap, a hundredth at a time.
+		for (let step = 1; step <= 105; step += 0.25) {
+			for (const move of moves) move.currentTime = (lap * step) / 100;
+			const [glass, box, strip] = [screen, logo, paint].map((el) => el.getBoundingClientRect());
+			const touches = (gap: number) => Math.abs(gap - border) < 1;
+			const side = touches(box!.left - glass!.left) || touches(glass!.right - box!.right);
+			const end = touches(box!.top - glass!.top) || touches(glass!.bottom - box!.bottom);
+			if (side && end) corners.push(step);
+			const gone = (box!.top - strip!.top) / (strip!.height - box!.height);
+			if (Math.abs(gone - last) > 0.02) jumps.push(step);
+			last = gone;
+		}
+		return { moves: moves.length, corners, jumps };
+	});
+	expect(seen).toEqual({ moves: 3, corners: [100], jumps: [100] });
+});
+
 test('the video loads only on request', async ({ page }) => {
 	await page.route(/youtube/, (route) => route.fulfill({ body: '' }));
 	await open(page, '/#f3');
@@ -166,15 +379,37 @@ test('the video loads only on request', async ({ page }) => {
 	);
 });
 
+test('the play button says what it does, and only the button', async ({ page, isMobile }) => {
+	await open(page, '/#f3');
+	await arrive(page);
+	const room = page.locator('[data-room=video]');
+	const play = room.getByRole('link', { name: `Play the video: ${site.video.title}` });
+	const tip = room.getByText('Play the video', { exact: true });
+	await expect(tip).toBeHidden();
+	if (!isMobile) {
+		await room.hover({ position: { x: 40, y: 40 } });
+		await page.waitForTimeout(300);
+		await expect(tip).toBeHidden();
+		await play.hover();
+		await expect(tip).toBeVisible();
+		await room.hover({ position: { x: 40, y: 40 } });
+		await expect(tip).toBeHidden();
+	}
+	await page.keyboard.press('Shift');
+	await play.focus();
+	await expect(tip).toBeVisible();
+});
+
 /** A stand-in for YouTube that answers as its player does. */
 const PLAYER = `<script>
 	const say = (event, info) => parent.postMessage(JSON.stringify({ event, info }), '*');
 	addEventListener('message', ({ data }) => {
-		const { event, func } = JSON.parse(data);
+		const { event, func, args } = JSON.parse(data);
 		if (event === 'listening') say('infoDelivery', { playerState: 1, currentTime: 15, duration: 60 });
 		if (func === 'pauseVideo') say('onStateChange', 2);
 		if (func === 'playVideo') say('onStateChange', 1);
-		if (func) document.documentElement.dataset.last = func;
+		if (func === 'setVolume') say('infoDelivery', { volume: args[0] });
+		if (func) document.documentElement.dataset.last = [func, ...args].join(' ');
 	});
 </script>`;
 
@@ -198,6 +433,73 @@ test('the video obeys the buttons beside it', async ({ page }) => {
 	await room.getByRole('button', { name: 'Close the video' }).press('Enter');
 	await expect(page.locator('iframe')).toHaveCount(0);
 	await expect(room.getByRole('link', { name: /Play/ })).toBeFocused();
+});
+
+test('the volume opens when the mouse stays on its button, and a click still mutes', async ({
+	page,
+	hasTouch
+}) => {
+	test.skip(hasTouch, 'A phone has buttons of its own for the volume');
+	await page.route(/youtube/, (route) => route.fulfill({ contentType: 'text/html', body: PLAYER }));
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=video]');
+	await room.getByRole('link', { name: /Play/ }).click();
+	const last = page.frameLocator('iframe').locator('html');
+	const slider = room.getByRole('slider', { name: 'Volume' });
+	const panel = room.locator('[data-volume]');
+	await expect(room.locator('[style*="scaleY(0.25)"]')).toBeAttached();
+	await expect(slider).toBeHidden();
+
+	await room.getByRole('button', { name: 'Mute the video' }).hover();
+	const waits = await panel.evaluate((element) =>
+		element.getAnimations().map((animation) => animation.effect!.getTiming().delay)
+	);
+	expect(waits.length).toBeGreaterThan(0);
+	expect(new Set(waits)).toEqual(new Set([1000]));
+	await expect(slider).toBeVisible();
+	const video = (await page.locator('iframe').boundingBox())!;
+	expect((await panel.boundingBox())!.x).toBeGreaterThanOrEqual(video.x + video.width - 1);
+
+	await room.getByRole('button', { name: 'Mute the video' }).click();
+	await expect(last).toHaveAttribute('data-last', 'mute');
+	await expect(slider).toHaveValue('0');
+	await room.getByRole('button', { name: 'Unmute the video' }).click();
+	await expect(last).toHaveAttribute('data-last', 'unMute');
+	await expect(slider).toHaveValue('100');
+
+	const { width, height } = (await slider.boundingBox())!;
+	await slider.click({ position: { x: width / 2, y: height * 0.75 } });
+	const quarter = Number(await slider.inputValue());
+	expect(quarter).toBeGreaterThan(10);
+	expect(quarter).toBeLessThan(35);
+	await expect(last).toHaveAttribute('data-last', `setVolume ${quarter}`);
+
+	// All the way down is silence, and from there the button brings the sound back.
+	await slider.press('Home');
+	await expect(last).toHaveAttribute('data-last', 'setVolume 0');
+	await room.getByRole('button', { name: 'Unmute the video' }).click();
+	await expect(last).toHaveAttribute('data-last', 'setVolume 50');
+	await page.mouse.move(2, 2);
+	await expect(slider).toBeHidden();
+});
+
+test('the keyboard reaches the volume without waiting', async ({ page }) => {
+	await page.route(/youtube/, (route) => route.fulfill({ contentType: 'text/html', body: PLAYER }));
+	await open(page, '/#f3');
+	const room = page.locator('[data-room=video]');
+	await room.getByRole('link', { name: /Play/ }).press('Enter');
+	const last = page.frameLocator('iframe').locator('html');
+	await expect(room.locator('[style*="scaleY(0.25)"]')).toBeAttached();
+	await room.getByRole('button', { name: 'Pause the video' }).press('Tab');
+	await expect(room.getByRole('button', { name: 'Mute the video' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	const slider = room.getByRole('slider', { name: 'Volume' });
+	await expect(slider).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(last).toHaveAttribute('data-last', 'setVolume 99');
+	await page.keyboard.press('ArrowUp');
+	await expect(last).toHaveAttribute('data-last', 'setVolume 100');
+	await expect(slider).toHaveAttribute('aria-valuetext', '100%');
 });
 
 test('when the video ends, its room comes back', async ({ page }) => {

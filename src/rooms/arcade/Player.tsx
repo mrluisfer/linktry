@@ -3,19 +3,24 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Site } from '@content/schema.ts';
 import { buzz } from '@/lib/haptics.ts';
+import { Volume, type Loudness } from '@/ui/Volume.tsx';
 import styles from './Player.module.css';
 import { embed, HELLO, order, readNews, YOUTUBE, type Order } from './youtube.ts';
 
 const KNOCK_EVERY = 400;
+/** The player repeats each volume it gets. This soon after a change, in milliseconds, it is old news. */
+const ECHO = 500;
 
 /**
  * The video with three buttons of our own beside it. Beside and not over it: YouTube asks to leave
- * its player uncovered. When the video ends, or with the first button, the room comes back.
+ * its player uncovered, so the volume also opens there. When the video ends, or with the first button,
+ * the room comes back.
  */
 export function Player({ video, onClose }: { video: Site['video']; onClose: () => void }) {
 	const frame = useRef<HTMLIFrameElement>(null);
 	const [playing, setPlaying] = useState(true);
-	const [muted, setMuted] = useState(false);
+	const [loudness, setLoudness] = useState<Loudness>({ volume: 100, muted: false });
+	const turnedAt = useRef(-ECHO);
 	const [at, setAt] = useState(0);
 	const [length, setLength] = useState(Infinity);
 
@@ -24,12 +29,21 @@ export function Player({ video, onClose }: { video: Site['video']; onClose: () =
 		buzz(8);
 		send(order(what));
 	};
+	const turnTo = (next: Loudness) => {
+		turnedAt.current = performance.now();
+		if (next.muted !== loudness.muted) send(order(next.muted ? 'mute' : 'unMute'));
+		if (next.volume !== loudness.volume) send(order('setVolume', next.volume));
+		setLoudness(next);
+	};
 	const onMessage = useEffectEvent(({ source, origin, data }: MessageEvent) => {
 		if (origin !== YOUTUBE || source !== frame.current?.contentWindow) return;
 		const news = readNews(data);
 		if (news.ended) return onClose();
 		if (news.playing !== undefined) setPlaying(news.playing);
-		if (news.muted !== undefined) setMuted(news.muted);
+		if (performance.now() - turnedAt.current > ECHO) {
+			const { muted = loudness.muted, volume = loudness.volume } = news;
+			if (muted !== loudness.muted || volume !== loudness.volume) setLoudness({ muted, volume });
+		}
 		if (news.at !== undefined) setAt(news.at);
 		if (news.length !== undefined) setLength(news.length);
 	});
@@ -74,14 +88,7 @@ export function Player({ video, onClose }: { video: Site['video']; onClose: () =
 						setPlaying(!playing);
 					}}
 				/>
-				<Key
-					label={muted ? 'Unmute the video' : 'Mute the video'}
-					icon={`M4 9.5v5h3.5L12 19V5L7.5 9.5Z${muted ? 'm12 0 5 5m0-5-5 5' : 'M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11'}`}
-					onClick={() => {
-						tell(muted ? 'unMute' : 'mute');
-						setMuted(!muted);
-					}}
-				/>
+				<Volume of="the video" opens="up" className={styles.key} {...loudness} onChange={turnTo} />
 			</div>
 		</div>
 	);

@@ -29,6 +29,12 @@
 	color: var(--cream);
 }
 
+/* Beside an ink one, for what comes second. */
+.line {
+	box-shadow: inset 0 0 0 2px var(--ink);
+	color: var(--ink);
+}
+
 .cream {
 	background: var(--cream);
 	color: var(--ink);

@@ -1,5 +1,6 @@
 import { getLink } from '@/lib/lookup.ts';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import styles from './Figma.module.css';
 
@@ -37,7 +38,12 @@ export function Figma({ site }: RoomProps) {
 					</span>
 				</span>
 			</div>
-			<Caption small title="Figma" href={getLink(site, 'figma').url} />
+			<Caption
+				small
+				title="Figma"
+				mark={<Brand id="figma" badge />}
+				href={getLink(site, 'figma').url}
+			/>
 		</>
 	);
 }

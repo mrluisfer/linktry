@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import { CatFace } from '@/ui/CatFace.tsx';
 import { Go } from '@/ui/Go.tsx';
@@ -214,6 +215,7 @@ export function Tea({ site }: RoomProps) {
 			<button type="button" data-pour aria-label="Pour more tea" className={styles.touch} />
 			<Caption title="Let's talk.">
 				<Go href={`mailto:${site.email}`} tone="mustard">
+					<Brand id="gmail" />
 					Email me
 				</Go>
 				<CopyEmail email={site.email} />

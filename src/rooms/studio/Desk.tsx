@@ -1,11 +1,11 @@
 import { getProject } from '@/lib/lookup.ts';
 import type { RoomProps } from '@/rooms/types.ts';
+import { Brand } from '@/ui/Brand.tsx';
 import { Caption } from '@/ui/Caption.tsx';
 import { Go } from '@/ui/Go.tsx';
 import { Tick } from '@/ui/Tick.tsx';
 import { Cat } from './Cat.tsx';
 import styles from './Desk.module.css';
-import { NeovimMark } from './NeovimMark.tsx';
 
 /** Luis's terminal at work, with the cat on top of the screen. */
 export function Desk({ site }: RoomProps) {
@@ -27,7 +27,7 @@ export function Desk({ site }: RoomProps) {
 				<span className={`loop ${styles.cursor}`} />
 			</div>
 			<Cat />
-			<Caption title="Lives in Neovim" mark={<NeovimMark className={styles.mark} />}>
+			<Caption title="Lives in Neovim" mark={<Brand id="neovim" badge />}>
 				<Go href={getProject(site, 'nvim').url} tone="mustard">
 					Use my config
 				</Go>

@@ -1,92 +1,55 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
-import Image from 'next/image';
-import * as m from 'motion/react-m';
+import { useState, type ReactNode } from 'react';
 import type { Site } from '@content/schema.ts';
 import { buzz } from '@/lib/haptics.ts';
+import { useAfter } from '@/lib/use-after.ts';
 import { Caption } from '@/ui/Caption.tsx';
 import { Pill } from '@/ui/Go.tsx';
 import styles from './Photos.module.css';
+import { FLIGHT, Print } from './Print.tsx';
 
-/** How far (px) or how fast (px/s) a photo has to go to leave the hand. */
-const FAR = 70;
-const FAST = 500;
-const FLIGHT = 320;
-
+/** Each photo keeps its own, wherever it goes. */
 const TILT = [-4, 6, -9, 11];
-const rest = (depth: number) => ({
-	x: '0%',
-	y: depth * 5,
-	rotate: TILT[depth % TILT.length]!,
-	scale: 1 - depth * 0.03
-});
 
-type Side = -1 | 1;
-
-/** A pile of photos: throw the one on top to either side, or use the button. */
+/** A pile of photos to go through with the button, or to spread over the wall as a collage. */
 export function PhotoStack({ photos, children }: { photos: Site['photos']; children: ReactNode }) {
-	const [passed, setPassed] = useState(0);
-	const [flying, setFlying] = useState<{ src: string; side: Side }>();
-	const top = photos[passed % photos.length]!;
+	/** From the one on top to the one below the others. */
+	const [pile, setPile] = useState(() => photos.map((_, i) => i));
+	const [flying, setFlying] = useState<number>();
+	const [passed, setPassed] = useState(false);
+	const top = pile[0]!;
+	useAfter(FLIGHT, flying !== undefined && `photo ${flying}`, () => setFlying(undefined));
 
-	useEffect(() => {
-		if (!flying) return;
-		const timer = setTimeout(() => setFlying(undefined), FLIGHT);
-		return () => clearTimeout(timer);
-	}, [flying]);
-
-	const pass = (side: Side) => {
+	const pass = () => {
 		buzz(8);
-		setPassed(passed + 1);
-		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setFlying({ src: top.src, side });
+		setPassed(true);
+		setPile([...pile.slice(1), top]);
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setFlying(top);
 	};
+	const lift = (i: number) =>
+		setPile((now) => (now[0] === i ? now : [i, ...now.filter((n) => n !== i)]));
 
 	return (
 		<>
-			{photos.map((photo, i) => {
-				const depth = (i - (passed % photos.length) + photos.length) % photos.length;
-				const flight = flying?.src === photo.src ? flying : undefined;
-				return (
-					<m.div
+			<div className={styles.wall}>
+				{photos.map((photo, i) => (
+					<Print
 						key={photo.src}
-						data-top={depth === 0}
-						className={styles.photo}
-						style={{ zIndex: flight ? photos.length + 1 : photos.length - depth }}
-						initial={false}
-						animate={
-							flight ? { x: `${flight.side * 150}%`, rotate: flight.side * 30 } : rest(depth)
-						}
-						transition={
-							flight
-								? { duration: FLIGHT / 1000, ease: 'easeIn' }
-								: { type: 'spring', stiffness: 220, damping: 18 }
-						}
-						drag={depth === 0 ? 'x' : false}
-						dragSnapToOrigin
-						whileDrag={{ scale: 1.04 }}
-						onDragEnd={(_, { offset, velocity }) => {
-							const thrown = Math.abs(velocity.x) > FAST ? velocity.x : offset.x;
-							if (Math.abs(thrown) > FAR) pass(thrown > 0 ? 1 : -1);
-						}}
-					>
-						<Image
-							src={photo.src}
-							alt={photo.alt}
-							width={600}
-							height={600}
-							sizes="240px"
-							className={styles.print}
-						/>
-					</m.div>
-				);
-			})}
+						photo={photo}
+						tilt={TILT[i % TILT.length]!}
+						depth={pile.indexOf(i)}
+						flight={flying === i ? 1 : undefined}
+						onLift={() => lift(i)}
+					/>
+				))}
+			</div>
 			<p role="status" className="sr-only">
-				{passed > 0 && top.alt}
+				{passed && photos[top]!.alt}
 			</p>
 			<Caption small title="From the front row">
 				{children}
-				<Pill onClick={() => pass(1)}>Next photo</Pill>
+				<Pill onClick={pass}>Next photo</Pill>
 			</Caption>
 		</>
 	);

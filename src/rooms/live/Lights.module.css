@@ -1,0 +1,351 @@
+.lights {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	background: #0e0719;
+	pointer-events: none;
+}
+
+/* The smoke takes the color of the lights: warm below, cold on top, and the cold one comes and goes. */
+.glow {
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		75% 62% at 50% 42%,
+		rgb(214 30 140 / 0.5),
+		rgb(74 20 110 / 0.35) 55%,
+		#0000
+	);
+}
+
+.cold {
+	background: radial-gradient(
+		75% 62% at 50% 42%,
+		rgb(40 90 255 / 0.55),
+		rgb(40 20 120 / 0.4) 55%,
+		#0000
+	);
+	opacity: 0;
+	animation: color 16s linear -8s infinite;
+}
+
+/* ---------- screen ---------- */
+
+/* Each light of a column is 8 px tall, and the columns go up and down one whole light at a time. */
+.screen {
+	position: absolute;
+	top: 13%;
+	left: 50%;
+	display: flex;
+	gap: 5px;
+	width: min(74%, 460px);
+	height: 160px;
+	translate: -50%;
+	opacity: 0.6;
+}
+
+.column {
+	flex: 1;
+	overflow: hidden;
+}
+
+.level {
+	display: block;
+	height: 100%;
+	background:
+		repeating-linear-gradient(#0e0719 0 3px, #0000 3px 8px),
+		linear-gradient(#ff5db1, #8a4dff 55%, #2f6bff);
+	transform: translateY(calc(var(--low) * 8px));
+	animation: level 4s steps(4) infinite;
+}
+
+/* ---------- lamps ---------- */
+
+.truss {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 24px;
+}
+
+.lamp {
+	position: absolute;
+	top: 31px;
+	width: 0;
+	height: 0;
+	transform: rotate(var(--a));
+	animation: look 8s ease-in-out infinite;
+}
+
+.can {
+	position: absolute;
+	top: -13px;
+	left: -12px;
+	width: 24px;
+	height: 30px;
+	border-radius: 9px 9px 5px 5px;
+	background: linear-gradient(90deg, #2a1d47, #7a65a8 42%, #2a1d47);
+	box-shadow: 0 0 0 2px #0e0719;
+}
+
+.can::after {
+	content: '';
+	position: absolute;
+	right: 2px;
+	bottom: -4px;
+	left: 2px;
+	height: 8px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 16px 6px rgb(255 214 245 / 0.75);
+}
+
+/* Light in smoke: almost white in the middle, thinner towards the edge and the floor. */
+.beam {
+	--thin: color-mix(in srgb, var(--light) 13%, transparent);
+	--half: color-mix(in srgb, var(--light) 34%, transparent);
+	--full: color-mix(in srgb, var(--light) 66%, transparent);
+	position: absolute;
+	top: 14px;
+	left: -130px;
+	width: 260px;
+	height: 560px;
+	background: conic-gradient(
+		from 168deg at 50% 0,
+		#0000 0,
+		var(--thin) 0.8deg 4deg,
+		var(--half) 5.5deg 8deg,
+		var(--full) 10deg,
+		color-mix(in srgb, #fff 55%, var(--light)) 12deg,
+		var(--full) 14deg,
+		var(--half) 16deg 18.5deg,
+		var(--thin) 20deg 23.2deg,
+		#0000 24deg
+	);
+	mask: linear-gradient(#000, rgb(0 0 0 / 0.5) 45%, #0000 92%);
+	animation: color 16s linear infinite;
+}
+
+.second {
+	opacity: 0;
+	animation-delay: -8s;
+}
+
+/* ---------- speakers ---------- */
+
+.speakers {
+	position: absolute;
+	top: 33%;
+	left: 2.5%;
+	display: grid;
+	gap: 4px;
+	width: clamp(46px, 13.5%, 86px);
+}
+
+.speakers + .speakers {
+	right: 2.5%;
+	left: auto;
+}
+
+.horn,
+.box {
+	border: 2px solid #3d2d5c;
+	border-top-color: #7a5ba8;
+	border-radius: 7px;
+	background: #150d24;
+}
+
+.horn {
+	height: 26px;
+	background: repeating-linear-gradient(90deg, #150d24 0 4px, #2a1e42 4px 6px);
+}
+
+.box {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+}
+
+.woofer {
+	width: 80%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(
+		closest-side,
+		#56427d 0 20%,
+		#0b0614 24% 42%,
+		#2b1f45 46% 66%,
+		#0b0614 70% 88%,
+		#6b5796 92%
+	);
+	animation: beat 4s ease-out infinite;
+}
+
+/* ---------- lasers and smoke ---------- */
+
+.laser {
+	position: absolute;
+	top: 33%;
+	left: 9%;
+	width: 100%;
+}
+
+.right {
+	right: 9%;
+	left: auto;
+	scale: -1 1;
+}
+
+.fan {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transform-origin: 0 0;
+	animation: laser 16s ease-in-out infinite;
+}
+
+.fan i {
+	position: absolute;
+	width: 100%;
+	height: 1.5px;
+	background: linear-gradient(90deg, #e9fff4, #4dffa8 8%, rgb(77 255 168 / 0.15) 80%, #0000);
+	transform-origin: 0 50%;
+}
+
+.fog {
+	position: absolute;
+	right: -30%;
+	bottom: 14%;
+	left: -30%;
+	height: 34%;
+	background:
+		radial-gradient(38% 50% at 28% 60%, rgb(226 190 255 / 0.24), #0000),
+		radial-gradient(42% 46% at 72% 50%, rgb(255 170 220 / 0.2), #0000);
+	animation: drift 11s ease-in-out infinite alternate;
+}
+
+/* Lamps go fast to a place and stay there for a couple of beats, as the real ones do. */
+@keyframes look {
+	0%,
+	12% {
+		transform: rotate(var(--a));
+	}
+	25%,
+	37% {
+		transform: rotate(var(--b));
+	}
+	50%,
+	62% {
+		transform: rotate(var(--c));
+	}
+	75%,
+	87% {
+		transform: rotate(var(--b));
+	}
+	100% {
+		transform: rotate(var(--a));
+	}
+}
+
+@keyframes color {
+	0%,
+	44% {
+		opacity: 1;
+	}
+	50%,
+	94% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+
+/* From here to the end, each round lasts several beats: whenever a loop starts again the page has to
+   hear about it, and with short ones that was fifty times a second. */
+
+/* Always four lights or eight, so with four steps each one stops exactly on a light. */
+@keyframes level {
+	0%,
+	33.3%,
+	75%,
+	100% {
+		transform: translateY(calc(var(--low) * 8px));
+	}
+	8.3%,
+	25%,
+	50%,
+	66.6%,
+	91.6% {
+		transform: translateY(calc((var(--low) + 8) * 8px));
+	}
+	16.6%,
+	41.6%,
+	58.3%,
+	83.3% {
+		transform: translateY(calc((var(--low) + 4) * 8px));
+	}
+}
+
+@keyframes beat {
+	0%,
+	12.5%,
+	25%,
+	37.5%,
+	50%,
+	62.5%,
+	75%,
+	87.5% {
+		transform: scale(1.1);
+	}
+	12.4%,
+	24.9%,
+	37.4%,
+	49.9%,
+	62.4%,
+	74.9%,
+	87.4%,
+	100% {
+		transform: scale(1);
+	}
+}
+
+/* Only for a while, as a surprise: the fan opens, closes and goes away. */
+@keyframes laser {
+	0%,
+	50% {
+		opacity: 0;
+		transform: rotate(0) scaleY(0.3);
+	}
+	54% {
+		opacity: 1;
+		transform: rotate(-4deg) scaleY(0.4);
+	}
+	64% {
+		transform: rotate(3deg) scaleY(1);
+	}
+	74% {
+		transform: rotate(-6deg) scaleY(0.5);
+	}
+	84% {
+		opacity: 1;
+		transform: rotate(2deg) scaleY(1.1);
+	}
+	88%,
+	100% {
+		opacity: 0;
+		transform: rotate(0) scaleY(0.3);
+	}
+}
+
+@keyframes drift {
+	from {
+		transform: translateX(-9%);
+	}
+	to {
+		transform: translateX(9%);
+	}
+}

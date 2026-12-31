@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { open } from './open';
+import { arrive, open } from './open';
 
 test('copies the address and says so', async ({ page }) => {
 	await page.addInitScript(() => {
@@ -45,6 +45,46 @@ test('the card turns over and LinkedIn stays reachable', async ({ page }) => {
 				.evaluate((el) => Math.round(new DOMMatrix(getComputedStyle(el).transform).a))
 		)
 		.toBe(-1);
+});
+
+test('wherever it is touched, the card shows its other face, and straight', async ({ page }) => {
+	test.slow(); // Twelve turns, and most of them have to land.
+	await open(page, '/#f2');
+	await arrive(page);
+	const room = page.locator('[data-room=card]');
+	const card = room.getByRole('button', { name: 'Turn the card over' });
+	const { width, height } = (await card.boundingBox())!;
+	/** One face looks up, nothing turned or mirrored, and the other one looks away. */
+	const crooked = (face: number) =>
+		room.locator('[data-card]').evaluate((el, face) => {
+			const seen = [...el.children].map((child) =>
+				[el, child]
+					.map((of) => new DOMMatrix(getComputedStyle(of).transform))
+					.reduce((all, one) => all.multiply(one))
+			);
+			const [up, down] = [seen[face]!, seen[1 - face]!];
+			return Math.hypot(up.m11 - 1, up.m12, up.m13, up.m21, up.m22 - 1, up.m33 - 1, down.m33 + 1);
+		}, face);
+	const spots = [
+		[0.88, 0.5],
+		[0.5, 0.14],
+		[0.12, 0.5],
+		[0.5, 0.86],
+		[0.86, 0.16]
+	] as const;
+	for (const [i, [x, y]] of spots.entries()) {
+		await card.click({ position: { x: width * x, y: height * y } });
+		const face = (i + 1) % 2;
+		await expect(card).toHaveAttribute('aria-pressed', String(face === 1));
+		await expect.poll(() => crooked(face)).toBeLessThan(0.02);
+	}
+	// In a hurry, without letting it land: it was on the back, and seven touches leave the front.
+	for (let i = 0; i < 7; i++) {
+		const [x, y] = spots[i % spots.length]!;
+		await card.click({ position: { x: width * x, y: height * y }, delay: i * 12 });
+	}
+	await expect(card).toHaveAttribute('aria-pressed', 'false');
+	await expect.poll(() => crooked(0)).toBeLessThan(0.02);
 });
 
 test('with reduced motion the card changes sides at once', async ({ page }) => {

@@ -14,8 +14,10 @@ export const MAX_SPIN = 0.022;
 export const GOAL = { from: 0.19, to: 0.71 };
 /** Posts are round: `x` is how far their middle is from the right edge. */
 export const POST = { x: 44, radius: 9 };
-/** Frames the keeper takes to go up, down and back while nobody shoots. */
-export const KEEPER_LAP = 210;
+/** The ball cannot be carried past here, a share of the width: from there on, it has to fly. */
+export const CARRY_LIMIT = 0.6;
+/** In this many frames the keeper has waited everywhere he can wait. */
+export const LONG_WAIT = 4000;
 
 const FRICTION = 0.985;
 /** The grass also takes a little on every frame, so the ball stops instead of creeping. */
@@ -28,9 +30,12 @@ const KEEPER = {
 	line: 100,
 	back: 62,
 	middle: 0.45,
-	walk: 0.13,
+	/** How much of what the ball goes up or down he goes with it. */
+	watch: 0.25,
 	reach: 0.105,
-	speed: 1.9,
+	/** This close to his middle he catches it. Farther, he can only send it back. */
+	hands: 0.045,
+	speed: 1.6,
 	sight: 70
 };
 const BOUNCE = { wall: 0.8, post: 0.7, net: 0.2, keeper: 0.6 };
@@ -132,9 +137,20 @@ export function kick(ball: Ball, { w, h, size }: Field, luck: number, curl: numb
 	return { ...ball, vx, vy: clamp(-MAX_SPEED, MAX_SPEED, vy), spin: (curl - 0.5) * 0.01 };
 }
 
-/** Where the keeper walks while nobody shoots. */
-export function patrol(time: number, { h }: Field): number {
-	return h * (KEEPER.middle + KEEPER.walk * Math.sin((time / KEEPER_LAP) * Math.PI * 2));
+/**
+ * Where the keeper waits for a shot: he follows the ball, but only part of the way, and never stands
+ * still. The three waves never line up again, so there is no rhythm to learn.
+ */
+export function patrol(time: number, ball: Spot, { h, size }: Field): number {
+	const restless =
+		Math.sin(time / 41) * 0.16 + Math.sin(time / 23.3 + 2) * 0.07 + Math.sin(time / 67.9 + 4) * 0.1;
+	const watching = ((ball.y + size / 2) / h - KEEPER.middle) * KEEPER.watch;
+	return h * clamp(GOAL.from + 0.06, GOAL.to - 0.06, KEEPER.middle + restless + watching);
+}
+
+/** A ball that comes straight at him stays in his gloves. */
+export function catches(ball: Spot, keeperY: number, { h, size }: Field): boolean {
+	return Math.abs(ball.y + size / 2 - keeperY) < KEEPER.hands * h;
 }
 
 /** True from the moment the keeper sees that the ball is coming for him. */
@@ -143,10 +159,60 @@ export function isComing({ x, vx }: Ball, { w, size }: Field): boolean {
 	return vx > 2 && left > 0 && left < KEEPER.sight;
 }
 
+/** Where he stands, from the right edge, and where he holds the ball: the middle of one from the other. */
+const STANDS = 80;
+const GLOVES = { x: -38, y: 6 };
+/** How fast he walks when he goes for a ball that nobody plays. */
+const STROLL = 2.8;
+
+export type Spot = { x: number; y: number };
+
+/** Still, and too close to the goal for the visitor to reach it. */
+export function isLoose({ x, vx, vy }: Ball, { w }: Field): boolean {
+	return vx === 0 && vy === 0 && x > w * CARRY_LIMIT;
+}
+
+/** Where the keeper has to be to take the ball: on the side of his goal, with the ball ahead. */
+export function besides(ball: Ball, { w, h, size }: Field): Spot {
+	return {
+		x: Math.min(34, ball.x + size / 2 - GLOVES.x - (w - STANDS)),
+		y: clamp(h * 0.1, h * 0.9, ball.y + size / 2 - GLOVES.y)
+	};
+}
+
+/** One turn of a walk in a straight line. It gets to the spot and stays there. */
+export function stroll(from: Spot, to: Spot, dt: number): Spot {
+	const far = Math.hypot(to.x - from.x, to.y - from.y);
+	const share = far <= STROLL * dt ? 1 : (STROLL * dt) / far;
+	return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+}
+
+/** The ball in his gloves. While he holds it nothing can touch it, so it cannot end in his own goal. */
+export function inGloves(keeper: Spot, { w, h, size }: Field): Spot {
+	return {
+		x: w - STANDS + keeper.x + GLOVES.x - size / 2,
+		y: clamp(0, h - size, keeper.y + GLOVES.y - size / 2)
+	};
+}
+
+/** He throws it so that it stops at a spot, always away from his goal. */
+export function throwTo(from: Spot, to: Spot): Ball {
+	const away = { x: Math.min(-1, to.x - from.x), y: to.y - from.y };
+	const far = Math.hypot(away.x, away.y);
+	// The grass takes a share of the speed and a little more. Each round gets closer to what is needed.
+	const loss = -Math.log(FRICTION);
+	let speed = 0;
+	for (let i = 0; i < 40; i++) {
+		speed = far * loss + (GRASS * Math.log(1 + (loss * speed) / GRASS)) / loss;
+	}
+	speed = Math.min(MAX_SPEED, speed);
+	return { ...from, vx: (away.x / far) * speed, vy: (away.y / far) * speed, spin: 0 };
+}
+
 /** One turn of the keeper: he runs to where the ball will cross his line, but only so fast. */
 export function guard(keeperY: number, ball: Ball, field: Field, time: number, dt: number): number {
 	const { w, h, size } = field;
-	let target = patrol(time, field);
+	let target = patrol(time, ball, field);
 	if (isComing(ball, field)) {
 		const frames = (w - KEEPER.line - size - ball.x) / ball.vx;
 		target = clamp(h * GOAL.from, h * GOAL.to, ball.y + size / 2 + ball.vy * frames);

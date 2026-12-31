@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react';
 import { seeded } from '@/lib/random.ts';
+import { SceneHost } from '@/motion/SceneHost.tsx';
+import { Batwing } from './Batwing.tsx';
+import { Clouds } from './Clouds.tsx';
 import styles from './Sky.module.css';
 
 type Style = CSSProperties & Record<`--${string}`, string | number>;
@@ -33,33 +36,9 @@ const BRIGHT: Style[] = [
 	{ left: '94%', top: '38%', '--size': '20px', '--tint': '#cfe0ff', animationDelay: '-0.9s' }
 ];
 
-/** From the farthest to the nearest: what is far is smaller, paler, lower and slower. */
-const CLOUDS: { shape: 'tall' | 'wide' | 'small'; style: Style }[] = [
-	{
-		shape: 'small',
-		style: { top: '43%', '--size': 0.42, '--clear': 0.55, '--trip': '320s', '--at': 0.6 }
-	},
-	{
-		shape: 'wide',
-		style: { top: '35%', '--size': 0.5, '--clear': 0.72, '--trip': '280s', '--at': 0.72 }
-	},
-	{
-		shape: 'small',
-		style: { top: '12%', '--size': 0.72, '--clear': 0.9, '--trip': '220s', '--at': 0.85 }
-	},
-	{
-		shape: 'wide',
-		style: { top: '3%', '--size': 0.8, '--clear': 0.95, '--trip': '190s', '--at': 0.02 }
-	},
-	{
-		shape: 'tall',
-		style: { top: '8%', '--size': 1, '--clear': 1, '--trip': '160s', '--at': 0.33 }
-	}
-];
-
 function Moon() {
 	return (
-		<svg className={styles.moon} viewBox="-60 -60 120 120">
+		<svg data-moon className={styles.moon} viewBox="-60 -60 120 120">
 			<defs>
 				<radialGradient id="moon-light" cx="0.62" cy="0.36" r="0.72">
 					<stop offset="0" stopColor="#fffdf4" />
@@ -104,7 +83,7 @@ function Moon() {
 /** Air, light and weather over the city. Decoration: nothing here is read or touched. */
 export function Sky() {
 	return (
-		<div className={styles.sky} aria-hidden="true">
+		<SceneHost scene="batwing" className={styles.sky} aria-hidden="true">
 			<div className={styles.night}>
 				<svg className={styles.stars} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice">
 					{STARS.map(({ d, size, opacity }) => (
@@ -120,11 +99,15 @@ export function Sky() {
 			<div className={styles.day}>
 				<div className={styles.sun} />
 			</div>
-			{CLOUDS.map(({ shape, style }, i) => (
-				<div key={i} data-cloud className={`loop ${styles.cloud} ${styles[shape]}`} style={style} />
-			))}
+			<Clouds />
 			<div className={styles.bloom} />
-			<svg className={styles.town} viewBox="0 0 1400 380" preserveAspectRatio="xMidYMax slice">
+			<Batwing />
+			<svg
+				data-town
+				className={styles.town}
+				viewBox="0 0 1400 380"
+				preserveAspectRatio="xMidYMax slice"
+			>
 				<linearGradient id="town-haze" x2="0" y2="1">
 					<stop offset="0.2" stopColor="var(--sky2)" stopOpacity="0" />
 					<stop offset="0.85" stopColor="var(--sky2)" stopOpacity="0.6" />
@@ -139,6 +122,6 @@ export function Sky() {
 					d="M0 380V270h150v-40h90v60h140v-70h70v90h180v-50h120v40h150v-90h110v70h130v-40h100v60h160v110Z"
 				/>
 			</svg>
-		</div>
+		</SceneHost>
 	);
 }
