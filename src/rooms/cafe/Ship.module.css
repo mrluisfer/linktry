@@ -1,63 +1,226 @@
-.sea {
+.view {
 	position: absolute;
-	inset: auto 0 0;
-	z-index: 1;
+	inset: 0;
+	background: linear-gradient(#8fd6f7, #c6ecfb 34%, #f0fbff 54%);
+}
+
+/* Low over the water, with its light trembling right below. */
+.sun {
+	position: absolute;
+	top: 54%;
+	left: 27%;
+	width: 210px;
+	height: 210px;
+	background: radial-gradient(
+		closest-side,
+		#fffbe6 0 21%,
+		rgb(255 240 178 / 0.75) 22%,
+		rgb(255 243 200 / 0) 100%
+	);
+	translate: -50% -58%;
+}
+
+.clouds {
+	position: absolute;
+	right: 0;
+	bottom: 46%;
+	left: 0;
 	width: 100%;
-	height: 44%;
+	height: 60px;
+	fill: #fff;
+	opacity: 0.85;
 }
 
-/* The waves repeat every 120 units of the drawing, so the loop has no seam. */
-.back {
-	animation: tide 6s linear infinite;
-}
-
-.front {
-	animation: tide 4.6s linear infinite reverse;
-}
-
-.route {
+.horizon {
 	position: absolute;
-	right: 12%;
-	bottom: 31%;
-	width: min(38%, 150px);
-	transition: transform 2.4s cubic-bezier(0.5, 0, 0.3, 1);
+	inset: 54% 0 0;
+	background: linear-gradient(#b9e8f2, #6cc4dc 14%, #4bb0cd 40%);
 }
 
+.glints {
+	position: absolute;
+	inset: 54% 0 auto;
+}
+
+.glint {
+	position: absolute;
+	top: 5px;
+	left: 27%;
+	width: 58px;
+	height: 2px;
+	border-radius: 2px;
+	background: #fffdf0;
+	translate: -50%;
+	animation: glint 2.4s ease-in-out infinite alternate;
+}
+
+.glint:nth-child(2) {
+	top: 10px;
+	width: 34px;
+	margin-left: 9px;
+	animation-delay: -1.1s;
+}
+
+.glint:nth-child(3) {
+	top: 15px;
+	width: 46px;
+	margin-left: -6px;
+	animation-delay: -2s;
+}
+
+.glint:nth-child(4) {
+	top: 20px;
+	width: 22px;
+	margin-left: 13px;
+	animation-delay: -0.5s;
+}
+
+.glint:nth-child(5) {
+	top: 25px;
+	width: 30px;
+	margin-left: -10px;
+	animation-delay: -1.6s;
+}
+
+.layer {
+	--foam: #a9dfec;
+	--water: #58b8d2;
+	--deep: #46a9c6;
+	position: absolute;
+	inset: 0;
+}
+
+.layer:nth-of-type(3) {
+	--foam: #cdeff6;
+	--water: #379fc1;
+	--deep: #2a8db0;
+}
+
+.layer:nth-of-type(4) {
+	--foam: #f2fcff;
+	--water: #1f82a8;
+	--deep: #176d92;
+}
+
+.layer:nth-of-type(5) {
+	--foam: #dff5fb;
+	--water: #13638a;
+	--deep: #0c4666;
+}
+
+/* Each layer rests 20 px below its top: CREST in waves.ts. */
+.swell {
+	position: absolute;
+	inset: 0;
+	margin-top: -20px;
+	background: var(--foam);
+}
+
+.swell > * {
+	height: 100%;
+	background: linear-gradient(var(--water) 16px, var(--deep) 90px);
+}
+
+.water {
+	position: absolute;
+	right: 0;
+	left: 0;
+}
+
+/* It sinks to where the hull would. */
 .boat {
-	transform-origin: 50% 90%;
-	animation: float 3.6s ease-in-out infinite alternate;
+	position: absolute;
+	bottom: -15px;
+	left: 66%;
+	width: min(38%, 150px);
+	transform-origin: 50% 88%;
+	translate: -50%;
 }
 
-@media (hover: hover) {
-	:global([data-room='ship']):hover .route {
-		transform: translateX(-34cqw);
-	}
+.gull {
+	position: absolute;
+	top: var(--y);
+	left: 0;
+	width: var(--size);
+	animation: fly var(--trip) var(--from) linear infinite;
 }
 
-/* Nobody hovers a phone, so there it sails on its own. */
-@media (hover: none) {
-	.route {
-		animation: sail 12s ease-in-out infinite alternate;
-	}
+.first {
+	--y: 36%;
+	--size: 40px;
+	--trip: 21s;
+	--from: -9s;
 }
 
-@keyframes tide {
-	to {
-		transform: translateX(120px);
-	}
+.second {
+	--y: 29%;
+	--size: 26px;
+	--trip: 29s;
+	--from: -20s;
 }
 
-@keyframes float {
+.third {
+	--y: 43%;
+	--size: 20px;
+	--trip: 36s;
+	--from: -4s;
+}
+
+.glide {
+	display: block;
+	width: 100%;
+	overflow: visible;
+	animation: glide 2.7s ease-in-out infinite alternate;
+}
+
+/* A few beats and then the air does the work. */
+.wing {
+	transform-origin: 32px 27px;
+	animation: flap 3.2s var(--from) ease-in-out infinite;
+}
+
+@keyframes glint {
 	from {
-		transform: rotate(-5deg) translateY(4px);
+		opacity: 0.25;
+		transform: scaleX(0.6);
 	}
 	to {
-		transform: rotate(6deg) translateY(-7px);
+		opacity: 1;
+		transform: none;
 	}
 }
 
-@keyframes sail {
+@keyframes fly {
+	from {
+		transform: translateX(-60px);
+	}
 	to {
-		transform: translateX(-40cqw);
+		transform: translateX(calc(100cqw + 20px));
+	}
+}
+
+@keyframes glide {
+	from {
+		transform: translateY(-5px) rotate(-5deg);
+	}
+	to {
+		transform: translateY(6px) rotate(3deg);
+	}
+}
+
+@keyframes flap {
+	0%,
+	24%,
+	48%,
+	100% {
+		transform: none;
+	}
+	12%,
+	36% {
+		transform: scaleY(-0.55);
+	}
+	60%,
+	88% {
+		transform: scaleY(0.62);
 	}
 }

@@ -1,4 +1,14 @@
+/* By day, the greens of a GitHub profile in its light theme. By night, lamps. */
 .tower {
+	--wave: 6s;
+	--wall-0: #f6f8fa;
+	--level-0: #dfe3e8;
+	--level-1: #9be9a8;
+	--level-2: #40c463;
+	--level-3: #30a14e;
+	--level-4: #216e39;
+	--lamp: none;
+	--glint: rgb(255 255 255 / 0.75);
 	position: absolute;
 	top: 20px;
 	bottom: 104px;
@@ -6,33 +16,89 @@
 	right: 22px;
 	display: grid;
 	grid-template-columns: repeat(15, 1fr);
-	grid-auto-rows: 1fr;
 	gap: 5px;
 	padding: 14px;
+	overflow: hidden;
 	border-radius: 16px 16px 0 0;
-	background: #2c2068;
+	background: var(--wall-0);
 }
 
-.tower span {
+:global([data-sky='night']) .tower {
+	--wall-0: #2c2068;
+	--level-0: #3d2f85;
+	--level-1: #8a6a4d;
+	--level-2: #e59d3a;
+	--level-3: #ffe08a;
+	--level-4: #ffe08a;
+	--lamp: 0 0 10px rgb(255 193 61 / 0.53);
+	--glint: rgb(255 236 190 / 0.2);
+}
+
+/* A wave runs down the street and every column rides it, with the light right behind. */
+.column {
+	display: grid;
+	grid-auto-rows: 1fr;
+	gap: 5px;
+	animation: ride var(--wave) calc(var(--column) * 0.09s - var(--wave)) ease-in-out infinite;
+}
+
+.column span {
 	border-radius: 3px;
-	background: #3d2f85;
+	background: var(--level-0);
 }
 
-.tower [data-level='1'] {
-	background: #8a6a4d;
+.column [data-level='1'] {
+	background: var(--level-1);
 }
 
-.tower [data-level='2'] {
-	background: #e59d3a;
+.column [data-level='2'] {
+	background: var(--level-2);
 }
 
-.tower :is([data-level='3'], [data-level='4']) {
-	background: #ffe08a;
-	box-shadow: 0 0 10px rgb(255 193 61 / 0.53);
+.column [data-level='3'] {
+	background: var(--level-3);
+	box-shadow: var(--lamp);
+}
+
+.column [data-level='4'] {
+	background: var(--level-4);
+	box-shadow: var(--lamp);
 }
 
 .flicker {
 	animation: flicker 5s steps(1) infinite;
+}
+
+.glint {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(105deg, #0000 38%, var(--glint) 50%, #0000 62%);
+	transform: translateX(-100%);
+	animation: glint var(--wave) linear infinite;
+}
+
+@keyframes ride {
+	0%,
+	14%,
+	100% {
+		transform: none;
+	}
+	6% {
+		transform: translateY(-7px) scaleY(1.03);
+	}
+	10% {
+		transform: translateY(2px);
+	}
+}
+
+@keyframes glint {
+	0% {
+		transform: translateX(-60%);
+	}
+	32%,
+	100% {
+		transform: translateX(100%);
+	}
 }
 
 @keyframes flicker {

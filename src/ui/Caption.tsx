@@ -12,6 +12,7 @@ export function Caption({
 	small,
 	top,
 	tag,
+	mark,
 	children
 }: {
 	title: string;
@@ -21,12 +22,15 @@ export function Caption({
 	top?: boolean;
 	/** Paints the title as a label, to read it over a picture. */
 	tag?: boolean;
+	/** A logo before the title, for the eyes only: the title already names it. */
+	mark?: ReactNode;
 	children?: ReactNode;
 }) {
 	const classes = [styles.caption, small && styles.small, top && styles.top, tag && styles.tag];
 	return (
 		<div data-caption className={classes.filter(Boolean).join(' ')}>
-			<h3 className={styles.title}>
+			<h3 className={mark ? `${styles.title} ${styles.marked}` : styles.title}>
+				{mark}
 				{href ? (
 					<a href={href} target="_blank" rel="noreferrer" className={styles.cover}>
 						{title}

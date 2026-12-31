@@ -30,7 +30,6 @@
 	--pink: #ff9ad0;
 	--lime: #c6f135;
 	--gap: 10px;
-	--cabin-line: min(50vh, 360px);
 	--spring: linear(
 		0,
 		0.009,
@@ -61,125 +60,49 @@
 	);
 }
 
-/* The building is lit by the hour in Mexico: see src/lib/boot-script.ts */
+/* By default the building is lit by the visitor's own clock: see src/lib/sky.ts */
 [data-sky='day'] {
 	color-scheme: light;
-	--sky1: #7fd0ff;
-	--sky2: #ffe3b8;
+	--sky1: #2f86dc;
+	--sky-mid: #7cc0f3;
+	--sky-low: #cbe5f2;
+	--sky2: #ffe6c2;
 	--page: #ffe3b8;
 	--wall: #fffaf0;
 	--txt: #1b1626;
-	--shaft: #efdcbd;
 	--far: #f3b98a;
 	--near: #e88f64;
-	--orb: var(--mustard);
-	--orb-shade: 0 0;
-	--orb-turn: 0deg;
 	--cloud: #fff;
-	--stars: 0;
-	--neon: #ff5c8f;
-	--neon-glow: none;
+	--cloud-shade: #a3bde0;
+	--cloud-base: #c3c6dc;
+	--bloom: rgb(255 250 226 / 0.62);
+	--steel: #3a3050;
+	--mast: #2b4fae;
 }
 
 [data-sky='night'] {
 	color-scheme: dark;
-	--sky1: #120c2e;
-	--sky2: #4a2c86;
+	--sky1: #080a20;
+	--sky-mid: #1f1a52;
+	--sky-low: #3f2a75;
+	--sky2: #6a3f92;
 	--page: #120c2e;
 	--wall: #2a2145;
 	--txt: #fff1d9;
-	--shaft: #1a1430;
 	--far: #2a1c5c;
 	--near: #1c1342;
-	--orb: var(--cream);
-	--orb-shade: -18px -10px;
-	--orb-turn: -25deg;
-	--cloud: #4a3480;
-	--stars: 1;
-	--neon: #ffd9ec;
-	--neon-glow: 0 0 6px #ff4f9a, 0 0 22px #ff2f8a, 0 0 50px #ff2f8a;
+	--cloud: #8f8fd0;
+	--cloud-shade: #1d1a48;
+	--cloud-base: #3d2a6c;
+	--bloom: rgb(206 206 255 / 0.2);
+	--steel: #b7a9d6;
+	--mast: #7390f2;
 }
 
-/* Registered as colors, so dawn and dusk fade everywhere from this one transition. */
-@property --sky1 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --sky2 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --page {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --wall {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --txt {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --shaft {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --far {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --near {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --orb {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --cloud {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-@property --neon {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #000;
-}
-
-html {
-	transition:
-		--sky1 0.8s,
-		--sky2 0.8s,
-		--page 0.8s,
-		--wall 0.8s,
-		--txt 0.8s,
-		--shaft 0.8s,
-		--far 0.8s,
-		--near 0.8s,
-		--orb 0.8s,
-		--cloud 0.8s,
-		--neon 0.8s;
+/* Dawn and dusk are one fade of the whole window: see changeSky() in src/motion/preferences.ts */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.7s;
 }
 
 [data-motion='running'] {
@@ -222,6 +145,13 @@ body {
 [data-active] .loop::before,
 [data-active] .loop::after {
 	animation-play-state: running !important;
+}
+
+/* A paused animation keeps its layer, and the browser sorts every layer on every frame. */
+[data-away] .loop,
+[data-away] .loop::before,
+[data-away] .loop::after {
+	animation-name: none !important;
 }
 
 .glass {

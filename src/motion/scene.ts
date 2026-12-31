@@ -63,7 +63,8 @@ let watcher: IntersectionObserver | undefined;
 
 /**
  * Gives life to an element. It is active while it shows, the tab is in front and motion is not
- * paused; `data-active` says so to the CSS loops. Returns how to leave it as it was.
+ * paused; `data-active` says so to the CSS loops, and `data-away` that nobody sees them. Returns how
+ * to leave it as it was.
  */
 export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 	let visible = false;
@@ -73,6 +74,7 @@ export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 	const sync = () => {
 		const active = visible && !document.hidden && isMotionRunning();
 		root.toggleAttribute('data-active', active);
+		root.toggleAttribute('data-away', !visible);
 		player?.setActive(active);
 	};
 
@@ -86,9 +88,13 @@ export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 		sync();
 	};
 
-	watcher ??= new IntersectionObserver((entries) => {
-		for (const { isIntersecting, target } of entries) seers.get(target)?.(isIntersecting);
-	});
+	// A sliver at the edge does not count: a floor link leaves one of the floor above.
+	watcher ??= new IntersectionObserver(
+		(entries) => {
+			for (const { isIntersecting, target } of entries) seers.get(target)?.(isIntersecting);
+		},
+		{ rootMargin: '-16px 0px' }
+	);
 	seers.set(root, (next) => {
 		visible = next;
 		sync();
@@ -106,5 +112,6 @@ export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 		forget();
 		player?.stop();
 		root.removeAttribute('data-active');
+		root.removeAttribute('data-away');
 	};
 }

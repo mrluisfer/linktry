@@ -10,7 +10,7 @@ export const ROOM_IDS = [
 	'la-reta',
 	'twitch',
 	'video',
-	'coffee',
+	'tea',
 	'ship',
 	'card',
 	'vending',
@@ -89,7 +89,7 @@ export const siteSchema = z
 		url: z.url().refine((url) => !url.endsWith('/'), 'leave out the last slash'),
 		name: text,
 		role: text,
-		greeting: text,
+		hello: text,
 		description: text,
 		/** ISO country code, for search engines. */
 		country: text.length(2),

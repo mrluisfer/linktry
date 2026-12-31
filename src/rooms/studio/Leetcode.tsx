@@ -1,23 +1,25 @@
 import { getLink } from '@/lib/lookup.ts';
 import type { RoomProps } from '@/rooms/types.ts';
 import { Caption } from '@/ui/Caption.tsx';
-import { BARS } from './bars.ts';
+import { BAR, BARS, CODE, GAP } from './bars.ts';
 import styles from './Leetcode.module.css';
 
+/** An algorithm from start to end: a mess, some order, and the code that did it. */
 export function Leetcode({ site }: RoomProps) {
 	return (
 		<>
-			<div className={styles.bars} aria-hidden="true">
-				{BARS.map((height) => (
+			<div data-stage className={styles.stage} aria-hidden="true">
+				{BARS.map((height, i) => (
 					<span
 						key={height}
 						data-bar
 						className={styles.bar}
-						style={{ transform: `translateY(${100 - height}%)` }}
+						style={{ left: `${i * (BAR + GAP)}%`, width: `${BAR}%`, height: `${height}%` }}
 					>
-						<span data-sorted className={styles.sorted} />
+						<span data-color className={styles.color} style={{ background: CODE[i]!.color }} />
 					</span>
 				))}
+				<span data-more className={styles.more} />
 			</div>
 			<Caption small title="LeetCode" href={getLink(site, 'leetcode').url} />
 		</>

@@ -19,6 +19,8 @@ reduced to the characters it uses (`npm run fonts`).
 
 ## Brands and media
 
+- The [Neovim logo](https://neovim.io) is by Jason Long, under
+  [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), here with a sticker border.
 - The Twitch mark belongs to Twitch and only points to Luis's channel.
 - The video on repeat is by Joma Tech. It plays from YouTube, and only when asked to.
 - The picture on the record goes with the Spotify playlist it links to.

@@ -3,8 +3,8 @@ import { LaReta } from './arcade/LaReta.tsx';
 import { Twitch } from './arcade/Twitch.tsx';
 import { Video } from './arcade/Video.tsx';
 import { BusinessCard } from './cafe/BusinessCard.tsx';
-import { Coffee } from './cafe/Coffee.tsx';
 import { Ship } from './cafe/Ship.tsx';
+import { Tea } from '@/rooms/cafe/Tea.tsx';
 import { Photos } from './live/Photos.tsx';
 import { Stage } from './live/Stage.tsx';
 import { Vending } from './shop/Vending.tsx';
@@ -68,16 +68,19 @@ export const rooms: Record<RoomId, RoomDef> = {
 		fg: 'var(--cream)',
 		Room: ({ site }) => <Video video={site.video} />
 	},
-	coffee: {
-		size: { s: 5, m: 6, h: 380, hm: 370 },
-		bg: '#6e53e5',
+	tea: {
+		size: { s: 5, m: 6, h: 380, hm: 330 },
+		// The wood of the table, where the words are. The drawing paints the wall.
+		bg: '#7a4527',
 		fg: 'var(--cream)',
-		Room: Coffee
+		scene: 'tea',
+		Room: Tea
 	},
 	ship: {
 		size: { s: 4, m: 6, h: 380, hm: 320 },
-		bg: '#ff7a45',
+		bg: '#8fd6f7',
 		fg: 'var(--ink)',
+		scene: 'ship',
 		Room: Ship
 	},
 	card: {

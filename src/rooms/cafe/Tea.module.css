@@ -1,0 +1,115 @@
+/* What the words need under the table: the drawing takes the rest. */
+.table,
+.touch {
+	--front: 116px;
+}
+
+@media (min-width: 780px) {
+	.table,
+	.touch {
+		--front: 126px;
+	}
+}
+
+.table {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: calc(100% - var(--front));
+	overflow: visible;
+}
+
+/* The cups and the pot. No taller, so the panel never hides it from whoever uses the keyboard. */
+.touch {
+	position: absolute;
+	bottom: var(--front);
+	left: 0;
+	width: 100%;
+	height: 140px;
+	cursor: pointer;
+}
+
+.touch:focus-visible {
+	outline-offset: -9px;
+	box-shadow: inset 0 0 0 6px var(--ink);
+}
+
+.steam {
+	opacity: 0;
+	animation: steam 2.8s ease-out infinite;
+}
+
+.steam:nth-child(2) {
+	animation-delay: -1.3s;
+}
+
+.stream {
+	animation: fall 0.16s linear infinite;
+}
+
+.bamboo,
+.leaves {
+	transform-origin: 392px 0;
+	animation: sway 7s ease-in-out infinite alternate;
+}
+
+.leaves {
+	animation-duration: 4.3s;
+}
+
+/* The water is boiling: now and then the lid says so. */
+.lid {
+	transform-box: fill-box;
+	transform-origin: 90% 100%;
+	animation: rattle 4.6s linear infinite;
+}
+
+@keyframes steam {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+	35% {
+		opacity: 0.9;
+	}
+	to {
+		opacity: 0;
+		transform: translateY(-16px);
+	}
+}
+
+/* One wave of the stream, so the next one starts where it was. */
+@keyframes fall {
+	to {
+		transform: translateY(24px);
+	}
+}
+
+@keyframes sway {
+	from {
+		transform: rotate(-2deg);
+	}
+	to {
+		transform: rotate(2.5deg);
+	}
+}
+
+@keyframes rattle {
+	0%,
+	3%,
+	6%,
+	9%,
+	12%,
+	100% {
+		transform: none;
+	}
+	1.5%,
+	7.5% {
+		transform: translateY(-1px) rotate(3.5deg);
+	}
+	4.5%,
+	10.5% {
+		transform: translateY(-1.5px) rotate(-2deg);
+	}
+}

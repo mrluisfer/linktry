@@ -14,6 +14,13 @@ export const metadata: Metadata = {
 	authors: [{ name: content.name, url: content.websiteUrl }],
 	creator: content.name,
 	alternates: { canonical: '/' },
+	// Two files, not one that adapts inside: only a change of link makes Chrome paint the tab again.
+	icons: {
+		icon: [
+			{ url: '/icon-night.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: dark)' },
+			{ url: '/icon.svg', type: 'image/svg+xml', media: '(prefers-color-scheme: light)' }
+		]
+	},
 	openGraph: {
 		type: 'profile',
 		url: '/',
@@ -44,10 +51,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 	return (
 		<html
 			lang="en"
+			data-theme="auto"
 			data-sky="day"
 			data-motion="running"
 			className={fontVariables}
-			suppressHydrationWarning // the boot script corrects both attributes before React arrives
+			suppressHydrationWarning // the boot script corrects these attributes before React arrives
 		>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />

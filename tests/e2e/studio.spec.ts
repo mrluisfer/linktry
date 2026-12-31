@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { open } from './open';
 
 test('the cat answers to touch and keyboard', async ({ page }) => {
@@ -10,6 +10,82 @@ test('the cat answers to touch and keyboard', async ({ page }) => {
 	await expect(meow).toBeHidden();
 	await cat.press('Enter');
 	await expect(meow).toBeVisible();
+});
+
+test('the cat loses his patience little by little, says so out loud, and forgives', async ({
+	page
+}) => {
+	// Every cry wakes the sound card up first.
+	await page.addInitScript(() => {
+		const count = { cries: 0 };
+		const { resume } = AudioContext.prototype;
+		AudioContext.prototype.resume = function () {
+			count.cries += 1;
+			return resume.call(this);
+		};
+		Object.assign(window, { count });
+	});
+	await open(page, '/#f4');
+	const cat = page.getByRole('button', { name: 'Pet the cat' });
+	const cries = () =>
+		page.evaluate(() => (window as unknown as { count: { cries: number } }).count.cries);
+	const room = page.locator('[data-room=desk]');
+	const expected = [
+		['asleep', 0, 'ニャー'],
+		['asleep', 0, 'ニャー'],
+		['peek', 1, 'You again?'],
+		['peek', 2, 'You again?'],
+		['glare', 3, 'I was napping!'],
+		['glare', 4, 'I was napping!'],
+		['hiss', 5, 'Back off!']
+	] as const;
+	for (const [mood, heard, says] of expected) {
+		await cat.press('Enter');
+		await expect(cat).toHaveAttribute('data-mood', mood);
+		await expect(room.getByRole('status')).toContainText(says);
+		expect(await cries()).toBe(heard);
+	}
+
+	// What he says stays inside the room and out of his face.
+	await expect(async () => {
+		const [bubble, face, walls] = await Promise.all(
+			[room.getByRole('status'), cat.locator('[data-head]'), room].map(
+				async (part) => (await part.boundingBox())!
+			)
+		);
+		expect(bubble!.x + bubble!.width).toBeLessThanOrEqual(walls!.x + walls!.width);
+		expect(bubble!.y).toBeGreaterThanOrEqual(walls!.y);
+		expect(bubble!.x).toBeGreaterThan(face!.x + face!.width * 0.75);
+	}).toPass({ timeout: 900 });
+
+	await expect(cat).toHaveAttribute('data-mood', 'yawn', { timeout: 6000 });
+	await expect(cat).toHaveAttribute('data-mood', 'asleep');
+	expect(await cries()).toBe(5);
+});
+
+test('the tail of the cat bends, and nothing cuts it', async ({ page }) => {
+	await open(page, '/#f4');
+	const cat = page.getByRole('button', { name: 'Pet the cat' });
+	const seen = await cat.evaluate(async (el) => {
+		const bones = [...el.querySelectorAll('[data-bone]')];
+		const walls = el.closest('[data-room]')!.getBoundingClientRect();
+		const poses = new Set<string>();
+		let inside = true;
+		for (let i = 0; i < 40; i++) {
+			await new Promise((next) => setTimeout(next, 40));
+			const tip = bones.at(-1)!.getBoundingClientRect();
+			inside &&= tip.left > walls.left && tip.top > walls.top;
+			poses.add(bones.map((bone) => bone.getAttribute('transform')).join());
+		}
+		return {
+			poses: poses.size,
+			inside,
+			clips: getComputedStyle(el.querySelector('svg')!).overflow
+		};
+	});
+	expect(seen.poses).toBeGreaterThan(20);
+	expect(seen.inside).toBe(true);
+	expect(seen.clips).toBe('visible');
 });
 
 test('the terminal types on its own and rests with the pause', async ({ page }) => {
@@ -30,29 +106,147 @@ test('one window per day, described in words', async ({ page }) => {
 	await expect(tower).toContainText(/\d+ neighbors follow along/);
 });
 
-test('the blinds open to show the portfolio', async ({ page, isMobile }) => {
+test('the chain opens the blinds, and they close on their own', async ({ page }) => {
+	// Ten seconds of it are the blinds waiting to close.
+	test.setTimeout(40_000);
 	await open(page, '/#f4');
 	const room = page.locator('[data-room=portfolio]');
-	const slat = room.locator('[data-slat]').first();
-	const height = () => slat.evaluate((el) => el.getBoundingClientRect().height);
-	const closed = await height();
-	if (isMobile) await room.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-	else await room.hover();
-	await expect.poll(height).toBeLessThan(closed / 3);
+	const covered = () =>
+		room.evaluate((el) => {
+			const slats = [...el.querySelectorAll('[data-slat]')].map((slat) =>
+				slat.getBoundingClientRect()
+			);
+			return (Math.max(...slats.map(({ bottom }) => bottom)) - slats[0]!.top) / el.clientHeight;
+		});
+	const size = await room.boundingBox();
+	expect(await covered()).toBeGreaterThan(0.85);
+
+	await room.getByRole('button', { name: 'Open the blinds' }).click();
+	const since = Date.now();
+	await expect.poll(covered).toBeLessThan(0.2);
+	expect((await room.boundingBox())!.height).toBe(size!.height);
+	await expect(room.getByRole('link', { name: /Portfolio/ })).toBeVisible();
+
+	await expect.poll(covered, { timeout: 14_000 }).toBeGreaterThan(0.85);
+	expect(Date.now() - since).toBeGreaterThan(9500);
+
+	await room.getByRole('button', { name: 'Open the blinds' }).press('Enter');
+	await expect.poll(covered).toBeLessThan(0.2);
+	await room.getByRole('button', { name: 'Close the blinds' }).press('Enter');
+	await expect.poll(covered).toBeGreaterThan(0.85);
 });
 
-test('the bars sort themselves', async ({ page }) => {
+/** How long each bar looks and how far it is from lying down, in degrees. */
+const readBars = (room: Locator) =>
+	room.locator('[data-bar]').evaluateAll((all) =>
+		all.map((bar) => {
+			const { clipPath, transform } = getComputedStyle(bar);
+			const cut = clipPath.match(/[\d.]+px/g)!.map(parseFloat);
+			const { a, b } = new DOMMatrix(transform);
+			return {
+				length: Math.round((bar as HTMLElement).offsetWidth - 2 * cut[1]!),
+				turn: Math.round(Math.abs(Math.atan2(b, a) * 57.3)),
+				color: Number(getComputedStyle(bar.firstElementChild!).opacity)
+			};
+		})
+	);
+
+test('the bars sort themselves, and only take color as code', async ({ page }) => {
+	test.setTimeout(45_000);
 	await open(page, '/#f4');
-	const bars = page.locator('[data-room=leetcode] [data-bar]');
-	await bars.first().scrollIntoViewIfNeeded();
+	const room = page.locator('[data-room=leetcode]');
+	await room.scrollIntoViewIfNeeded();
+	const size = await room.evaluate((el) => [el.clientWidth, el.clientHeight]);
+
 	await expect
 		.poll(
-			() =>
-				bars.evaluateAll((all) => {
-					const tops = all.map((bar) => bar.getBoundingClientRect().top);
-					return tops.every((top, i) => i === 0 || top < tops[i - 1]!);
-				}),
-			{ intervals: [100], timeout: 8000 }
+			async () => {
+				const bars = await readBars(room);
+				return bars.every(
+					({ length, turn, color }, i) =>
+						turn === 90 && color === 0 && (i === 0 || length > bars[i - 1]!.length)
+				);
+			},
+			{ intervals: [80], timeout: 15_000 }
+		)
+		.toBe(true);
+	await expect
+		.poll(
+			async () => (await readBars(room)).every(({ turn, color }) => turn === 0 && color === 1),
+			{
+				intervals: [100],
+				timeout: 10_000
+			}
+		)
+		.toBe(true);
+	expect(await room.evaluate((el) => [el.clientWidth, el.clientHeight])).toEqual(size);
+	await expect
+		.poll(
+			async () => (await readBars(room)).every(({ turn, color }) => turn === 90 && color === 0),
+			{
+				intervals: [100],
+				timeout: 10_000
+			}
 		)
 		.toBe(true);
 });
+
+test('what the terminal ran goes up, without growing', async ({ page }) => {
+	test.setTimeout(60_000);
+	await open(page, '/#f4');
+	const terminal = page.locator('[data-terminal]');
+	const look = () =>
+		terminal.evaluate((el) => ({
+			lines: [...el.querySelectorAll('[data-log] > div')].map((line) => line.textContent),
+			fits: el.scrollHeight <= el.clientHeight,
+			height: el.clientHeight
+		}));
+	const first = await look();
+	const seen = new Set(first.lines);
+	await expect
+		.poll(
+			async () => {
+				const now = await look();
+				expect(now.fits).toBe(true);
+				expect(now.height).toBe(first.height);
+				now.lines.forEach((line) => seen.add(line));
+				// It keeps the last ones on screen and lets the oldest go.
+				return seen.size >= 8 && now.lines.length > 2 && !now.lines.includes(first.lines[0]!);
+			},
+			{ intervals: [250], timeout: 45_000 }
+		)
+		.toBe(true);
+});
+
+test('the Figma selection resizes on its own', async ({ page }) => {
+	await open(page, '/#f4');
+	const cursor = page.locator('[data-room=figma]').getByText('Luis');
+	await cursor.scrollIntoViewIfNeeded();
+	const place = () =>
+		cursor.evaluate((el) => {
+			const room = el.closest('[data-room]')!.getBoundingClientRect();
+			return Math.round(el.getBoundingClientRect().left - room.left);
+		});
+	const seen: number[] = [];
+	const travel = async () => {
+		seen.push(await place());
+		return Math.max(...seen) - Math.min(...seen);
+	};
+	await expect.poll(travel, { timeout: 9000, intervals: [200] }).toBeGreaterThan(20);
+});
+
+for (const [theme, lamp] of [
+	['light', 'rgb(33, 110, 57)'],
+	['dark', 'rgb(255, 224, 138)']
+] as const) {
+	test(`the windows next door follow the ${theme} theme`, async ({ page }) => {
+		await page.addInitScript((theme) => localStorage.setItem('linktry-theme', theme), theme);
+		await open(page, '/#f4');
+		const color = await page.locator('[data-room=github]').evaluate((room) => {
+			const lit = room.querySelector<HTMLElement>('[data-level]')!;
+			lit.dataset.level = '4';
+			return getComputedStyle(lit).backgroundColor;
+		});
+		expect(color).toBe(lamp);
+	});
+}

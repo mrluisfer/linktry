@@ -6,6 +6,8 @@ export const scenes = {
 	'la-reta': () => import('@/rooms/arcade/la-reta.scene.ts'),
 	desk: () => import('@/rooms/studio/desk.scene.ts'),
 	leetcode: () => import('@/rooms/studio/leetcode.scene.ts'),
+	tea: () => import('@/rooms/cafe/tea.scene.ts'),
+	ship: () => import('@/rooms/cafe/ship.scene.ts'),
 	vending: () => import('@/rooms/shop/vending.scene.ts')
 } satisfies Record<string, SceneLoader>;
 

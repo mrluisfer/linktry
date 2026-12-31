@@ -2,7 +2,7 @@
 
 # ルイスビル · Luis's building
 
-My links, projects and music, as a building you ride by elevator.
+My links, projects and music, as a building you explore floor by floor.
 
 [![The rooftop at night: a sign that reads Luis Alvarez over the city](src/app/opengraph-image.png)](https://linktree-mrluisfer.vercel.app)
 
@@ -20,15 +20,18 @@ My links, projects and music, as a building you ride by elevator.
 
 ## What is inside
 
-| Floor | What you find                                                                           |
-| ----- | --------------------------------------------------------------------------------------- |
-| RF    | The name as a rooftop sign, over a city that follows the time of day in Mexico          |
-| 4F    | Studio: a desk with a cat, GitHub as the building next door, portfolio, Figma, LeetCode |
-| 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat             |
-| 2F    | Café: contact, a ship, a business card that turns over                                  |
-| 1F    | Shop: a vending machine with one can per project                                        |
-| B1    | Live house: the playlist and a pile of concert photos                                   |
-| B2    | Station: every link, as the wagons of a train                                           |
+| Floor | What you find                                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------------------ |
+| RF    | The name in neon and an antenna: each of its lights unfolds the sign of a floor                                    |
+| 4F    | Studio: a desk with a cat who naps (up to a point), GitHub next door, the portfolio behind blinds, Figma, LeetCode |
+| 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat                                        |
+| 2F    | Café: contact over two cups of tea, a ship at sea, a card that turns over                                          |
+| 1F    | Shop: a vending machine with one can per project                                                                   |
+| B1    | Live house: the playlist and a pile of concert photos                                                              |
+| B2    | Station: every link, as the wagons of a train                                                                      |
+
+The sky follows the clock of whoever visits. The button on the panel also offers light, dark and the theme
+of the device.
 
 It works without JavaScript, with a keyboard, with a screen reader and at 320 px wide. Endless motion
 stops off screen, with the pause button, and for anyone who asked their system for less motion.
@@ -53,6 +56,7 @@ npm run dev
 | `npm test`         | Unit tests                                                           |
 | `npm run test:e2e` | Tests in Chrome, Safari and Firefox (once: `npx playwright install`) |
 | `npm run fonts`    | Rebuilds the fonts with the characters the site uses                 |
+| `npm run clouds`   | Draws the clouds of the rooftop again                                |
 | `npm run og`       | Retakes the picture for social networks, with `npm start` running    |
 
 ## Change what it says
@@ -81,9 +85,16 @@ taking its room off `floors`, if it has one: the build tells you which.
 **A photo.** Save it in `public/images/instagram/` and add it to `photos` with an `alt` that says what is
 in it.
 
-**A floor.** Add it to `floors` with the rooms it holds. A new kind of room needs three things: its id in
+**A floor.** Add it to `floors` with the rooms it holds, and give its sign on the antenna a color in
+[`src/building/Tower.tsx`](src/building/Tower.tsx). A new kind of room needs three things: its id in
 `ROOM_IDS` ([`content/schema.ts`](content/schema.ts)), its component in `src/rooms/`, and its size and
 colors in [`src/rooms/registry.tsx`](src/rooms/registry.tsx). A new floor id goes in the schema too.
+
+**The colors of the sign.** Every visit deals them at random, and each touch moves a letter to the next one.
+They are in [`src/building/neons.ts`](src/building/neons.ts): add as many as you like.
+
+**What the terminal types.** The commands and their answers are in
+[`src/rooms/studio/session.ts`](src/rooms/studio/session.ts).
 
 After writing a new Japanese word or symbol, run `npm run fonts`.
 
@@ -105,7 +116,7 @@ The shape is `PublicProfile`, in [`src/lib/public-profile.ts`](src/lib/public-pr
 ```
 content/        what the site says, and the rules it must follow
 src/app/        page, metadata, sitemap, robots, manifest and API
-src/building/   roof, floors, elevator, panel and footer
+src/building/   roof, sky, floors, panel and footer
 src/rooms/      one folder per floor, one component per room
 src/motion/     when things move: scenes, preferences, gestures
 src/lib/        GitHub, sky, search engine data, haptics

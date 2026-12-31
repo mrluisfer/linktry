@@ -1,0 +1,71 @@
+/* Above the panel, towards the button that opens it, and always inside the window. */
+.menu {
+	--width: min(316px, 100vw - 16px);
+	position: fixed;
+	inset: auto auto calc(max(16px, env(safe-area-inset-bottom)) + 68px)
+		min(50% + 150px, 100% - var(--width) / 2 - 8px);
+	width: var(--width);
+	padding: 8px;
+	border: 0;
+	border-radius: 24px;
+	translate: -50%;
+	background: var(--wall);
+	color: var(--txt);
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--txt) 14%, transparent),
+		0 14px 34px rgb(20 8 50 / 0.34);
+	transform-origin: 60% 100%;
+}
+
+:global([data-motion='running']) .menu:popover-open {
+	animation: rise 0.45s var(--spring);
+}
+
+.options {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+}
+
+.option {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 5px;
+	height: 62px;
+	border-radius: 17px;
+	font-size: 12.5px;
+	line-height: 1;
+	cursor: pointer;
+	transition: background-color 0.25s;
+}
+
+.option:has(:checked) {
+	background: var(--coral);
+	color: var(--ink);
+}
+
+.option:has(:focus-visible) {
+	outline: 3px solid var(--txt);
+	outline-offset: -3px;
+}
+
+@media (hover: hover) {
+	.option:not(:has(:checked)):hover {
+		background: color-mix(in srgb, var(--txt) 10%, transparent);
+	}
+}
+
+.hint {
+	padding: 9px 8px 4px;
+	font-size: 12.5px;
+	line-height: 1.3;
+	text-align: center;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px) scale(0.92);
+	}
+}

@@ -1,8 +1,7 @@
 # Linktry: ルイスビル
 
-Luis Alvarez's personal site: a building with a rooftop and six floors that you ride by elevator. It is
-not a list of links: every room has a life of its own. `README.md` explains how to run it and how to
-change its content.
+Luis Alvarez's personal site: a building with a rooftop and six floors. It is not a list of links: every
+room has a life of its own. `README.md` explains how to run it and how to change its content.
 
 **Stack:** Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, GSAP, Motion, Zod,
 Vitest, Playwright. Node 26, npm.
@@ -18,6 +17,13 @@ Vitest, Playwright. Node 26, npm.
   which download when their room is one window away.
 - `src/app/globals.css` holds the tokens (day and night live in `data-sky` on `<html>`) and shared
   rules. Each component keeps its styles in a CSS Module beside it; Tailwind is for layout and text.
+- `src/lib/sky.ts` turns the theme (light, dark, system or auto, by the visitor's clock) into day or night.
+- `public/icon.svg` and `public/icon-night.svg` are the logo, the building as a bento box. They share
+  one drawing: change both. `layout.tsx` links each to its color scheme.
+- `src/building/Sky.tsx` is the sky. `scripts/clouds.ts` draws its clouds (`npm run clouds`): each picture
+  holds only shape and light, and the tokens of each sky give it color.
+- `src/rooms/cafe/waves.ts` is the water, as numbers: the server draws its first instant and
+  `ship.scene.ts` the rest, with the boat on that same surface.
 - `src/lib/github.ts` reads GitHub on the server, once an hour, and falls back to
   `content/github-fallback.json`.
 

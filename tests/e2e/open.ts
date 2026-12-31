@@ -5,7 +5,7 @@ export async function open(page: Page, path = '/') {
 	await page.goto(path, { waitUntil: 'networkidle' });
 }
 
-/** Waits for the elevator to stop: Playwright times out clicking in Firefox mid-scroll. */
+/** Waits for the page to stop moving: Playwright times out clicking in Firefox mid-scroll. */
 export async function arrive(page: Page) {
 	await page.evaluate(
 		() =>
