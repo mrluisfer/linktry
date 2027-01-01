@@ -1,21 +1,43 @@
-/* The width of a wagon, of a cab and of what joins them, and where the nose of the train stops. */
+/* The width of a wagon, of a cab and of what joins them, and where the nose of the train stops. The track is
+   wider than the room by `--more` on each side: on a phone its edges would cut the cabs. */
 .rails {
 	--wagon: 214px;
 	--cab: 124px;
 	--joint: 10px;
-	--nose: max(0px, 50cqw - var(--wagon) / 2 - var(--joint) - var(--cab));
+	--more: 100px;
+	--nose: max(0px, 50cqw + var(--more) - var(--wagon) / 2 - var(--joint) - var(--cab));
+	--trip: calc(100cqw + var(--more) - var(--nose));
 	position: absolute;
 	inset: auto 0 calc(var(--floor) + 16px);
 	height: 174px;
+	overflow-x: clip;
 }
 
 .track {
+	position: relative;
 	height: 100%;
+	margin-inline: calc(-1 * var(--more));
 	padding-top: 18px;
+	scroll-padding-inline: var(--more);
 	overflow: auto hidden;
 	scroll-snap-type: x mandatory;
 	scrollbar-width: none;
 	overscroll-behavior-x: contain;
+	user-select: none;
+}
+
+/* While station.scene.ts drives, it decides where the train stops. */
+.track[data-driven] {
+	scroll-snap-type: none;
+}
+
+.track[data-grab] {
+	cursor: grab;
+}
+
+.track[data-grab='held'],
+.track[data-grab='held'] a {
+	cursor: grabbing;
 }
 
 .track::-webkit-scrollbar {
@@ -37,10 +59,30 @@
 	}
 }
 
+/* It pulls away by the other side, and nobody gets on. Then the platform is empty until the next one,
+   which comes in with the same animation as the first. */
+.rails .track[data-going] {
+	overflow: hidden;
+	pointer-events: none;
+	animation: depart 3.2s cubic-bezier(0.55, 0, 0.9, 0.6) forwards;
+}
+
+.rails .track[data-gone] {
+	visibility: hidden;
+	animation: none;
+}
+
 /* Its nose shows at the edge of the room at once, however wide the room is. */
 @keyframes arrive {
 	from {
-		transform: translateX(calc(100cqw - var(--nose)));
+		transform: translateX(var(--trip));
+	}
+}
+
+/* Until the last cab is out. */
+@keyframes depart {
+	to {
+		transform: translateX(calc(-1 * var(--trip) - 16px));
 	}
 }
 
@@ -57,20 +99,31 @@
 	position: relative;
 	flex: none;
 	height: 138px;
+}
+
+/* It leans over its wheels, which never leave the rail. The tubes of the ceiling shine along its roof. */
+.body {
+	position: absolute;
+	inset: 0;
 	border: var(--line);
+	border-radius: inherit;
 	background:
-		linear-gradient(
-			rgb(255 255 255 / 0.5) 0 5px,
-			#0000 5px 114px,
-			var(--ink) 114px 116px,
-			rgb(27 22 38 / 0.3) 116px
-		),
+		linear-gradient(#0000 0 114px, var(--ink) 114px 116px, rgb(27 22 38 / 0.3) 116px),
+		linear-gradient(90deg, #0000, #f6fbff 8px calc(100% - 8px), #0000) 50% 4px / calc(100% - 22px)
+			3px no-repeat,
+		linear-gradient(rgb(235 245 255 / 0.55), #0000) 0 0 / 100% 16px no-repeat,
 		var(--paint);
 	color: var(--ink);
+	transform: skewX(var(--lean, 0deg));
+	transform-origin: 50% 100%;
+}
+
+.track[data-moving] .body {
+	will-change: transform;
 }
 
 /* The cooler on the roof. */
-.car::before {
+.body::before {
 	content: '';
 	position: absolute;
 	bottom: 100%;
@@ -95,7 +148,7 @@
 }
 
 /* The bellows to the next car. */
-.car:not(:last-child)::after {
+.car:not(:last-child) .body::after {
 	content: '';
 	position: absolute;
 	inset: 22px calc(-1 * var(--joint) - 3px) 14px 100%;
@@ -115,8 +168,9 @@
 	border: var(--line);
 	border-bottom: 0;
 	border-radius: 9px 9px 0 0;
-	background: linear-gradient(#fff6d8, #ffe19a 78%, #c99a4e 78%);
-	font-size: 24px;
+	/* What is lit inside: the wall, the floor and the yellow line of the step. */
+	background: linear-gradient(#fff, #dde8f6 76%, #8d90a8 76% 94%, var(--mustard) 94%);
+	font-size: 27px;
 }
 
 .leaf {
@@ -147,22 +201,29 @@
 	transition: none;
 }
 
+.track[data-moving] .leaf {
+	transition-duration: 0.25s;
+}
+
 /* It opens at the wagon that stops, not at the ones that go by: that is what the wait is for. */
-.track:not([data-arriving]) .wagon:is([data-at], :target, :focus-visible) .leaf {
+.track:not([data-arriving], [data-moving]) .wagon:is([data-at], :target, :focus-visible) .leaf {
 	transform: translateX(-84%);
 	transition-delay: 0.28s;
 }
 
-.track:not([data-arriving]) .wagon:is([data-at], :target, :focus-visible) .leaf + .leaf {
+.track:not([data-arriving], [data-moving])
+	.wagon:is([data-at], :target, :focus-visible)
+	.leaf
+	+ .leaf {
 	transform: translateX(84%);
 }
 
 @media (hover: hover) {
-	.track:not([data-arriving]) .wagon:hover .leaf {
+	.track:not([data-arriving], [data-moving]) .wagon:hover .leaf {
 		transform: translateX(-84%);
 	}
 
-	.track:not([data-arriving]) .wagon:hover .leaf + .leaf {
+	.track:not([data-arriving], [data-moving]) .wagon:hover .leaf + .leaf {
 		transform: translateX(84%);
 	}
 }
@@ -173,13 +234,19 @@
 	top: 14px;
 	right: 13px;
 	left: 91px;
-	display: grid;
-	place-items: center;
 	height: 48px;
 	border: var(--line);
 	border-radius: 9px;
-	background: linear-gradient(120deg, #fff 0 22%, #d6efff 22% 36%, #fff 36%);
-	font-size: 21px;
+	/* The shine of the glass, the rail with its straps, and the seat. `space` never cuts a strap. */
+	background:
+		linear-gradient(120deg, #0000 22%, rgb(255 255 255 / 0.55) 22% 34%, #0000 34%),
+		radial-gradient(circle, #0000 2.2px, #6f7391 2.8px 4.2px, #0000 4.8px) 0 12px / 17px 12px space
+			no-repeat,
+		linear-gradient(90deg, #0000 7.5px, #6f7391 7.5px 9.5px, #0000 9.5px) 0 5px / 17px 9px space
+			no-repeat,
+		linear-gradient(#6f7391, #6f7391) 0 4px / 100% 2px no-repeat,
+		linear-gradient(#7a5fc0 0 3px, #5f479f 3px) 0 100% / 100% 11px no-repeat,
+		linear-gradient(#fff, #d9e6f6);
 }
 
 .label {
@@ -187,7 +254,7 @@
 	top: 70px;
 	right: 6px;
 	left: 92px;
-	line-height: 1.15;
+	line-height: 1.25;
 	white-space: nowrap;
 }
 
@@ -211,7 +278,7 @@
 .wheels {
 	--wheel: radial-gradient(circle, var(--steel) 0 3.5px, var(--ink) 4px 8px, #0000 8.5px);
 	position: absolute;
-	inset: calc(100% + 3px) 16px auto;
+	inset: 100% 19px auto;
 	height: 14px;
 	background:
 		var(--wheel) 0 -2px / 18px 18px no-repeat,
@@ -225,7 +292,7 @@
 /* ---------- the cabs ---------- */
 .cab .wheels {
 	right: auto;
-	left: 46px;
+	left: 49px;
 	width: 48px;
 }
 
@@ -235,18 +302,18 @@
 	border-radius: 78px 14px 7px 7px / 104px 14px 7px 7px;
 }
 
+/* It looks back, and leans the same way as the others. */
 .last {
 	transform: scaleX(-1);
 }
 
-.cab::before {
-	left: 78px;
-	width: 30px;
+.last .body {
+	transform: skewX(calc(-1 * var(--lean, 0deg)));
 }
 
-/* It looks back, so its bellows would come out on the far side. */
-.last::after {
-	content: none;
+.cab .body::before {
+	left: 78px;
+	width: 30px;
 }
 
 .windscreen {

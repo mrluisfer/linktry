@@ -1,0 +1,41 @@
+/* On the wall, behind everything else: the light of the tubes and the dark of the hall fall on them too. */
+.stickers {
+	position: absolute;
+	inset: 30px 0 calc(var(--floor) + 122px);
+	overflow: hidden;
+	opacity: 0.86;
+}
+
+.stickers svg {
+	position: absolute;
+	left: var(--x);
+	overflow: visible;
+}
+
+/* Only where the two signs leave a wall between them. */
+.high {
+	top: calc(var(--y) - 30px);
+	display: none;
+}
+
+.low {
+	bottom: var(--y);
+	transform-origin: 0 100%;
+}
+
+/* On a phone the signs almost reach the foot of the wall. */
+@media (max-width: 779px) {
+	.low {
+		scale: 0.78;
+	}
+
+	.upper {
+		display: none;
+	}
+}
+
+@container (min-width: 1000px) {
+	.high {
+		display: block;
+	}
+}

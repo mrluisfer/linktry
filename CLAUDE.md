@@ -47,7 +47,10 @@ Vitest, Playwright. Node 26, npm.
   it from the public pages of Spotify, without a key, and `src/rooms/live/box.ts` takes them out at random.
 - `src/rooms/station/` is the station. The train is a list that scrolls by hand, and each stop of the map
   is a link to its wagon: both work without scripts. Its arrival is CSS, so it never waits for a download.
-  `station.scene.ts` keeps the board and the map on the wagon that is in the middle.
+  `station.scene.ts` keeps the board and the map on the wagon that is in the middle. Left alone, it shows
+  the wagons one by one, sends the train away by the left, taking each car out of the page once it is out of
+  sight, and lets the next one come in. `ride.ts` is how it pulls, brakes and leans, as numbers.
+  `Stickers.tsx` is what is stuck on its wall, drawn between one pillar and the next.
 - `src/rooms/live/` is the club: `stage.scene.ts` turns the record with the hand, and `collage.ts` says how far
   a photo may go.
 

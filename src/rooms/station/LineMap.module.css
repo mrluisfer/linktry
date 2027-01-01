@@ -5,17 +5,27 @@
 	height: calc(var(--floor) - 6px);
 	padding: 12px 10px 10px;
 	background:
-		linear-gradient(rgb(27 22 38 / 0.35) 0 5px, #0000 5px),
-		repeating-linear-gradient(90deg, #0000 0 58px, #6a5c98 58px 60px), #7769a6;
+		linear-gradient(rgb(13 11 28 / 0.45) 0 5px, #0000 5px),
+		linear-gradient(rgb(214 232 255 / 0.3), #0000 55%),
+		repeating-linear-gradient(90deg, #0000 0 28px, #4a4866 28px 30px),
+		repeating-linear-gradient(#0000 0 18px, #4a4866 18px 20px), #5f5d7e;
 }
 
+/* Each stop fills its cell, with its dot and its name in the middle of it. */
 .line {
+	--dot: 28px;
+	--gap: 5px;
+	--text: 17px;
+	--wire: 6px;
+	--side: 4px;
+	/* From the middle of a cell up to the middle of its dot. */
+	--up: calc((var(--gap) + var(--text)) / 2);
 	position: relative;
 	display: grid;
 	grid-template-columns: repeat(var(--half), minmax(0, 1fr));
-	row-gap: 6px;
+	grid-auto-rows: minmax(0, 1fr);
 	height: 100%;
-	padding: 8px 4px;
+	padding: 6px var(--side);
 	border: 3px solid var(--ink);
 	border-radius: 16px;
 	background: #fffaf0;
@@ -24,14 +34,16 @@
 
 /* From the middle of the first dot to the middle of the last one. */
 .line::before {
+	--end: calc((100% - 2 * var(--side)) / var(--half) / 2 + var(--side) - var(--wire) / 2);
+	--half-row: calc((100% - 12px) / 4 + 6px);
 	content: '';
 	position: absolute;
-	top: 26px;
-	right: calc((100% - 8px) / var(--half) / 2 + 4px);
-	bottom: 46px;
-	left: calc((100% - 8px) / var(--half) / 2 + 4px);
-	border: 8px solid var(--teal);
-	border-radius: 20px;
+	top: calc(var(--half-row) - var(--up) - var(--wire) / 2);
+	right: var(--end);
+	bottom: calc(var(--half-row) + var(--up) - var(--wire) / 2);
+	left: var(--end);
+	border: var(--wire) solid var(--teal);
+	border-radius: 16px;
 }
 
 .place {
@@ -41,24 +53,24 @@
 .stop {
 	position: relative;
 	display: grid;
+	align-content: center;
 	justify-items: center;
-	gap: 3px;
+	gap: var(--gap);
+	height: 100%;
 	border-radius: 12px;
-	font-size: 12px;
-	line-height: 1.15;
+	font-size: 12.5px;
+	line-height: var(--text);
 }
 
 .dot {
-	display: grid;
-	place-items: center;
-	width: 44px;
-	height: 44px;
-	border: 4px solid var(--teal);
+	width: var(--dot);
+	height: var(--dot);
+	border: 6px solid var(--teal);
 	border-radius: 50%;
 	background: #fff;
-	font-size: 17px;
 	transition:
 		scale 0.5s var(--spring),
+		background-color 0.2s,
 		border-color 0.2s;
 }
 
@@ -79,17 +91,18 @@
 
 .stop[aria-current] .dot {
 	border-color: var(--ink);
-	box-shadow: 0 0 0 4px var(--mustard);
-	scale: 1.1;
+	background: var(--mustard);
+	scale: 1.2;
 }
 
 .stop:active .dot {
-	scale: 0.93;
+	scale: 0.9;
 }
 
 @media (hover: hover) {
-	.stop:not([aria-current]):hover .dot {
-		scale: 1.1;
+	.stop:not([aria-current], :active):hover .dot {
+		background: var(--mustard);
+		scale: 1.2;
 	}
 }
 
@@ -99,16 +112,15 @@
 	}
 
 	.line {
+		--side: 14px;
 		grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
-		padding: 10px 14px;
 	}
 
 	.line::before {
-		top: 28px;
-		right: calc((100% - 28px) / var(--stops) / 2 + 14px);
+		--end: calc((100% - 2 * var(--side)) / var(--stops) / 2 + var(--side));
+		top: calc(50% - var(--up) - var(--wire) / 2);
 		bottom: auto;
-		left: calc((100% - 28px) / var(--stops) / 2 + 14px);
-		border-width: 0 0 8px;
+		border-width: 0 0 var(--wire);
 		border-radius: 0;
 	}
 

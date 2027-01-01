@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import type { Link } from '@content/schema.ts';
-import { Brand, isBrand } from '@/ui/Brand.tsx';
 import styles from './LineMap.module.css';
 import { wagonId } from './Train.tsx';
 
 /**
- * Every stop of the line. Each one goes to its wagon, so it works before the scene, and without it. On a
+ * Every stop of the line, as a plain dot: a logo here would look like the link itself, and that is the
+ * wagon. Each one goes to its wagon, so it works before the scene, and without it. On a
  * phone the line is a loop: it goes along the top and comes back below, and so do the stops.
  */
 export function LineMap({ links }: { links: Link[] }) {
@@ -22,9 +22,7 @@ export function LineMap({ links }: { links: Link[] }) {
 					return (
 						<li key={link.id} className={styles.place} style={place as CSSProperties}>
 							<a href={`#${wagonId(link)}`} data-stop-of={wagonId(link)} className={styles.stop}>
-								<span className={styles.dot} aria-hidden="true">
-									{isBrand(link.id) && <Brand id={link.id} />}
-								</span>
+								<span className={styles.dot} aria-hidden="true" />
 								<span className={styles.name}>
 									{link.label}
 									<span className="sr-only"> wagon</span>

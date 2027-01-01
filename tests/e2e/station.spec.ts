@@ -48,6 +48,28 @@ test('a stop brings its wagon to the platform, and the board announces it', asyn
 	expect(page.url()).toMatch(/#b2$/);
 });
 
+test('the board gives the same news in Japanese, where it fits', async ({ page }, { project }) => {
+	await reach(page);
+	const japanese = page.locator('[data-led-ja]');
+	await expect(japanese).toBeVisible({
+		visible: project.name !== 'phone' && project.name !== 'safari'
+	});
+	await expect(japanese).toHaveText('停車中');
+	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
+	await expect(page.locator('[data-led]')).toContainText('Now departing', { timeout: 9000 });
+	await expect(japanese).toHaveText('発車します');
+	// Nothing on the board is cut.
+	const cut = await page
+		.locator('[data-led], [data-led-ja]')
+		.evaluateAll(
+			(all) =>
+				all
+					.flatMap((el) => [el, ...el.children])
+					.filter((el) => el.scrollWidth > el.clientWidth + 1).length
+		);
+	expect(cut).toBe(0);
+});
+
 test('the doors open only at the wagon that is on the platform', async ({ page }) => {
 	await open(page, '/#b2');
 	await arrive(page);
@@ -154,14 +176,204 @@ test('every stop can be pressed on the narrowest phone', async ({ page }) => {
 	}
 });
 
-test('every platform shows its logo in the window of its wagon', async ({ page }) => {
+test('every platform has its logo inside its wagon, and none on the map', async ({ page }) => {
 	await open(page, '/#b2');
-	const logos = page.locator('[data-train] a [data-brand]');
+	const logos = page.locator('[data-train] a :has(> [data-leaf]) [data-brand]');
 	await expect(logos).toHaveCount(site.links.length);
 	for (const logo of await logos.all())
 		await expect
 			.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth))
 			.toBeGreaterThan(0);
+	await expect(page.locator('[data-room=train] [data-brand]')).toHaveCount(site.links.length);
+});
+
+/** Waits for the train to be still, with that wagon in the middle and its doors free to open. */
+async function stopped(page: Page, i: number) {
+	const { id } = site.links[i]!;
+	await expect(wagon(page, id)).toHaveAttribute('data-at');
+	await expect(track(page)).not.toHaveAttribute('data-moving');
+	await expect(track(page)).not.toHaveAttribute('data-driven');
+	expect(await offCenter(wagon(page, id))).toBeLessThan(2);
+}
+
+/** A place of the train to put the mouse on, once it is in. */
+async function reach(page: Page) {
+	await open(page, '/#b2');
+	await arrive(page);
+	await expect(track(page)).toHaveAttribute('data-grab');
+	await expect(track(page)).not.toHaveAttribute('data-arriving');
+	await stopped(page, 0);
+	const { x, y, width, height } = (await track(page).boundingBox())!;
+	return { x: x + width / 2, y: y + height / 2 };
+}
+
+test('the mouse pulls the train, which stops at a wagon and opens no link', async ({
+	page,
+	isMobile
+}) => {
+	test.skip(isMobile, 'It has no mouse');
+	const { x, y } = await reach(page);
+	const popups: Page[] = [];
+	page.on('popup', (popup) => popups.push(popup));
+	await page.mouse.move(x + 60, y);
+	await page.mouse.down();
+	await page.mouse.move(x, y, { steps: 6 });
+	const before = await track(page).evaluate((el) => el.scrollLeft);
+	await page.mouse.move(x - 100, y, { steps: 10 });
+	await expect(track(page)).toHaveAttribute('data-grab', 'held');
+	// It goes with the hand, pixel by pixel.
+	const pulled = (await track(page).evaluate((el) => el.scrollLeft)) - before;
+	expect(Math.abs(pulled - 100)).toBeLessThan(2);
+	await page.waitForTimeout(150);
+	await page.mouse.up();
+	await stopped(page, 1);
+	expect(popups).toHaveLength(0);
+	// And a click is still a click.
+	const popup = page.waitForEvent('popup');
+	await wagon(page, site.links[1]!.id).click();
+	await popup;
+});
+
+test('with Shift, each notch of the wheel is a wagon', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'It has no wheel');
+	const { x, y } = await reach(page);
+	const top = await page.evaluate(() => scrollY);
+	await page.mouse.move(x, y);
+	await page.keyboard.down('Shift');
+	await page.mouse.wheel(0, 100);
+	await stopped(page, 1);
+	await page.mouse.wheel(0, 100);
+	await page.mouse.wheel(0, 100);
+	await stopped(page, 3);
+	await page.mouse.wheel(0, -100);
+	await stopped(page, 2);
+	await page.keyboard.up('Shift');
+	expect(await page.evaluate(() => scrollY)).toBe(top);
+});
+
+test('a finger scrolls the train, and it stops at a wagon', async ({ page }, { project }) => {
+	test.skip(project.name !== 'phone', 'Only Chrome lets a test move a finger');
+	const { x, y } = await reach(page);
+	const chrome = await page.context().newCDPSession(page);
+	const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by?: number) =>
+		chrome.send('Input.dispatchTouchEvent', {
+			type,
+			touchPoints: by === undefined ? [] : [{ x: Math.round(x + 90 - by), y: Math.round(y) }]
+		});
+	await touch('touchStart', 0);
+	for (let by = 15; by <= 180; by += 15) {
+		await touch('touchMove', by);
+		await page.waitForTimeout(16);
+	}
+	await touch('touchEnd');
+	await expect(wagon(page, site.links[0]!.id)).not.toHaveAttribute('data-at');
+	const i = await page
+		.locator('[data-train] a')
+		.evaluateAll((all) => all.findIndex((el) => el.hasAttribute('data-at')));
+	await stopped(page, i);
+});
+
+test('nobody travels with the doors open', async ({ page }) => {
+	await reach(page);
+	const last = site.links.length - 1;
+	await stops(page).nth(last).click();
+	await expect(track(page)).toHaveAttribute('data-moving');
+	/** How far open the doors of the first wagon are, from 0 to 1. */
+	const open = () =>
+		wagon(page, site.links[0]!.id)
+			.locator('[data-leaf]')
+			.first()
+			.evaluate((leaf) => Math.abs(new DOMMatrix(getComputedStyle(leaf).transform).e));
+	await expect.poll(open).toBe(0);
+	await stopped(page, last);
+});
+
+test('left alone, it goes on to the next wagon by itself', async ({ page }) => {
+	await reach(page);
+	await expect(wagon(page, site.links[1]!.id)).toHaveAttribute('data-at', '', { timeout: 9000 });
+	await stopped(page, 1);
+});
+
+test('with the mouse on a wagon the train waits', async ({ page, isMobile }) => {
+	test.skip(isMobile, 'It has no mouse');
+	const { x, y } = await reach(page);
+	await page.mouse.move(x, y);
+	await page.waitForTimeout(7000);
+	await stopped(page, 0);
+});
+
+/** Leaves it at its last wagon as if it had got there alone, and waits for it to go. */
+async function depart(page: Page) {
+	await reach(page);
+	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
+	await expect(track(page)).toHaveAttribute('data-going', '', { timeout: 9000 });
+}
+
+test('after the last wagon it leaves by the left, and another one comes in by the right', async ({
+	page
+}) => {
+	test.setTimeout(40_000);
+	await reach(page);
+	await page.evaluate(() => {
+		const train = document.querySelector('[data-train]')!.firstElementChild!;
+		const room = train.closest('[data-room]')!;
+		const seen = window as unknown as { cars: Set<number>; back: number; early: number };
+		Object.assign(seen, { cars: new Set(), back: 0, early: 0 });
+		let before = Infinity;
+		let first = train.firstElementChild;
+		const look = () => {
+			const going = train.parentElement!.hasAttribute('data-going');
+			const tail = train.lastElementChild?.getBoundingClientRect().left;
+			if (going && tail !== undefined) {
+				seen.cars.add(train.children.length);
+				// Nothing that is still in sight goes away, and the others do not notice.
+				if (before !== Infinity && tail > before + 1) seen.back++;
+				const next = train.firstElementChild!;
+				const edge = room.getBoundingClientRect().left;
+				if (next !== first && next.getBoundingClientRect().left > edge + 40) seen.early++;
+				first = next;
+				before = tail;
+			}
+			requestAnimationFrame(look);
+		};
+		look();
+	});
+	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
+	await expect(track(page)).toHaveAttribute('data-gone', '', { timeout: 14_000 });
+	await expect(track(page).getByRole('link')).toHaveCount(0);
+	const seen = await page.evaluate(() => {
+		const { cars, back, early } = window as unknown as {
+			cars: Set<number>;
+			back: number;
+			early: number;
+		};
+		return { steps: cars.size, back, early };
+	});
+	expect(seen.steps).toBeGreaterThanOrEqual(3);
+	expect(seen.back).toBe(0);
+	expect(seen.early).toBe(0);
+	await expect(track(page)).toHaveAttribute('data-arriving', '', { timeout: 6000 });
+	await expect(track(page).getByRole('link')).toHaveCount(site.links.length);
+	await expect(track(page)).not.toHaveAttribute('data-arriving');
+	await stopped(page, 0);
+});
+
+test('a stop pressed while the train leaves brings its wagon', async ({ page }) => {
+	test.setTimeout(40_000);
+	await depart(page);
+	await stops(page).nth(2).click();
+	await stopped(page, 2);
+	await expect(track(page).getByRole('link')).toHaveCount(site.links.length);
+	await expect(wagon(page, site.links[2]!.id)).toBeFocused();
+});
+
+test('paused, nobody is left with an empty platform', async ({ page }) => {
+	test.setTimeout(40_000);
+	await depart(page);
+	await page.getByRole('button', { name: 'Pause motion' }).click();
+	await expect(track(page)).not.toHaveAttribute('data-going');
+	await expect(track(page).getByRole('link')).toHaveCount(site.links.length);
+	await stopped(page, 0);
 });
 
 test('the footer links to the code with its stars', async ({ page }) => {

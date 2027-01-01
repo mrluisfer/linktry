@@ -11,7 +11,7 @@
 	--glint: rgb(255 255 255 / 0.75);
 	position: absolute;
 	top: 20px;
-	bottom: 104px;
+	bottom: 114px;
 	left: 22px;
 	right: 22px;
 	display: grid;
@@ -19,7 +19,7 @@
 	gap: 5px;
 	padding: 14px;
 	overflow: hidden;
-	border-radius: 16px 16px 0 0;
+	border-radius: 16px;
 	background: var(--wall-0);
 }
 

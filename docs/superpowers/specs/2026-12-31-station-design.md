@@ -41,3 +41,21 @@ o si la sala pesa en la primera carga.
   cero JavaScript más en la primera carga.
 - Solo se animan `transform` y `opacity`. El tren del fondo es CSS con la clase `loop`.
 - Con movimiento reducido o en pausa, el vagón aparece ya en su sitio.
+
+## Retoques del mismo día, pedidos por Luis
+
+- **Logo dentro del vagón:** ocupa el lugar de la flecha, en su tecla 3D (`Brand` con `badge`), y se descubre al abrirse
+  las puertas. La ventana enseña el interior: agarraderas y asiento.
+- **Mapa con puntos:** con el logo, cada parada parecía el enlace. Ahora es un punto que trae el vagón.
+- **Luz de metro japonés**, según sus fotos: techo de lamas, una línea continua de tubos fríos y oscuridad al fondo. Los
+  tubos van por delante de las barras de los carteles, y dos tiemblan de vez en cuando.
+- **A mano:** también se arrastra con el ratón, y con Shift cada muesca de la rueda es un vagón. Nadie viaja con las
+  puertas abiertas, y los vagones se inclinan un poco al arrancar y al frenar.
+- **Solo:** cada 5 s pasa al vagón siguiente. Después del último se va por la izquierda y llega otro por la derecha, con la
+  misma animación de siempre. Cada vagón sale del documento en cuanto deja de verse, como las nubes.
+- **Tablero con su lado japonés:** la misma noticia en japonés, la vía (B2 es la 2) y los coches del tren, uno por red. En
+  un teléfono no cabe, y se queda solo con el inglés.
+- **Pegatinas en la pared**, según sus fotos: losetas con plantilla, barriles de sake, tablillas de papel, el 福 chino, una
+  rama de ciruelo y el dragón con su perla. Van detrás de todo lo demás, y las bajas se ven enteras con el andén vacío.
+- **(propuesta)** Espera si el ratón está sobre el tren o el foco del teclado está en la sala, y 14 s después de que alguien
+  lo mueva: un enlace no se escapa de quien va a pulsarlo. Con movimiento reducido no se mueve solo.
