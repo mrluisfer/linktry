@@ -2,6 +2,9 @@
 
 /** Pixels per second squared that make a pond of this size feel like the sea. */
 const GRAVITY = 70;
+/** How long the sea takes to do the same again, in seconds: in it, each wave goes by a whole number of times. */
+export const LAP = 30;
+const TURN = (Math.PI * 2) / LAP;
 /** How much a crest sharpens and a trough flattens. Zero is a plain sine, which reads as jelly. */
 const SHARPNESS = 0.2;
 const STEP = 12;
@@ -53,7 +56,8 @@ export function lift(swells: Swell[], x: number, time: number): number {
 	let sum = 0;
 	for (const { height, length } of swells) {
 		const k = (Math.PI * 2) / Math.abs(length);
-		const angle = k * x - Math.sign(length) * Math.sqrt(GRAVITY * k) * time + length;
+		const pace = Math.round(Math.sqrt(GRAVITY * k) / TURN) * TURN;
+		const angle = k * x - Math.sign(length) * pace * time + length;
 		sum += height * (Math.cos(angle) + SHARPNESS * Math.cos(2 * angle));
 	}
 	return sum;
@@ -66,9 +70,11 @@ export function outline(swells: Swell[], width: number, time: number, foam = fal
 		return CREST - up + (foam ? 1.4 + Math.max(0, up) * 0.42 : 0);
 	};
 	let path = `M${-STEP} ${edge(-STEP).toFixed(1)}`;
+	let here = edge(0);
 	for (let x = 0; x <= width + STEP; x += STEP) {
-		const middle = (edge(x) + edge(x + STEP)) / 2;
-		path += `Q${x} ${edge(x).toFixed(1)} ${x + STEP / 2} ${middle.toFixed(1)}`;
+		const next = edge(x + STEP);
+		path += `Q${x} ${here.toFixed(1)} ${x + STEP / 2} ${((here + next) / 2).toFixed(1)}`;
+		here = next;
 	}
 	return `path("${path}V999H${-STEP}Z")`;
 }

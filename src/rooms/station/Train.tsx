@@ -38,7 +38,7 @@ function Wagon({ link }: { link: Link }) {
 			className={`${styles.car} ${styles.wagon}`}
 			style={{ '--paint': link.color } as CSSProperties}
 		>
-			<span className={styles.body}>
+			<span data-body className={styles.body}>
 				<span className={styles.door} aria-hidden="true">
 					{isBrand(link.id) ? <Brand id={link.id} badge eager /> : '→'}
 					<i data-leaf className={styles.leaf} />
@@ -63,7 +63,7 @@ function Wagon({ link }: { link: Link }) {
 function Cab({ last }: { last?: boolean }) {
 	return (
 		<span className={`${styles.car} ${styles.cab} ${last ? styles.last : ''}`} aria-hidden="true">
-			<span className={styles.body}>
+			<span data-body className={styles.body}>
 				<span className={styles.windscreen} />
 				<span className={styles.lamp} />
 			</span>

@@ -44,9 +44,14 @@
 	display: none;
 }
 
-/* It comes in and brakes each time you get to the platform, also before any script. */
-.rails:not([data-away]) .track {
+/* It comes in and brakes the first time you get to the platform, also before any script. */
+.rails .track {
 	animation: arrive 2.4s cubic-bezier(0.1, 0.7, 0.15, 1) backwards;
+}
+
+/* Until then it waits. Never after: without its animation, it would come in again for whoever comes back. */
+.rails:where([data-away]:not([data-seen])) .track {
+	animation: none;
 }
 
 :global([data-motion='paused']) .rails .track {
@@ -114,7 +119,6 @@
 		linear-gradient(rgb(235 245 255 / 0.55), #0000) 0 0 / 100% 16px no-repeat,
 		var(--paint);
 	color: var(--ink);
-	transform: skewX(var(--lean, 0deg));
 	transform-origin: 50% 100%;
 }
 
@@ -302,13 +306,9 @@
 	border-radius: 78px 14px 7px 7px / 104px 14px 7px 7px;
 }
 
-/* It looks back, and leans the same way as the others. */
+/* It looks back. */
 .last {
 	transform: scaleX(-1);
-}
-
-.last .body {
-	transform: skewX(calc(-1 * var(--lean, 0deg)));
 }
 
 .cab .body::before {

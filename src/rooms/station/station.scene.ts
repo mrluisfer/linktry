@@ -39,6 +39,7 @@ const station: Scene = (root, { reduced, onActive, onFrame }) => {
 	const train = track.firstElementChild as HTMLElement;
 	const cars = [...train.children] as HTMLElement[];
 	const wagons = [...track.querySelectorAll<HTMLAnchorElement>('a')];
+	const bodies = track.querySelectorAll<HTMLElement>('[data-body]');
 	const stops = wagons.map((wagon) => root.querySelector(`[data-stop-of="${wagon.id}"]`)!);
 	const lines = [
 		...root.querySelector('[data-led]')!.children,
@@ -213,8 +214,30 @@ const station: Scene = (root, { reduced, onActive, onFrame }) => {
 	let last = place();
 	let speed: number | undefined;
 	let body = { lean: 0, turn: 0 };
+	let parked = false;
+
+	/** Each one by itself: a property on the train for all of them would be a new style for all that it carries. */
+	const tilt = (angle: number) =>
+		bodies.forEach(({ style }, i) => {
+			// The cab at the end looks back, and leans the same way as the others.
+			const way = i === bodies.length - 1 ? -1 : 1;
+			style.transform = angle ? `skewX(${(angle * way).toFixed(3)}deg)` : '';
+		});
+	const isStill = () =>
+		!['moving', 'arriving', 'going'].some((state) => track.hasAttribute(`data-${state}`)) &&
+		body.lean === 0 &&
+		body.turn === 0;
 
 	const lean = (dt: number) => {
+		// Parked, there is nothing to measure.
+		const was = parked;
+		parked = isStill();
+		if (parked) return;
+		if (was) {
+			last = place();
+			speed = 0;
+			return;
+		}
 		const now = place();
 		const by = now - last;
 		last = now;
@@ -224,9 +247,9 @@ const station: Scene = (root, { reduced, onActive, onFrame }) => {
 		// A hand trembles, and the wagons are too heavy to notice.
 		speed = before + (by / dt - before) * Math.min(1, 0.25 * dt);
 		if (Math.abs(speed) < 0.01) speed = 0;
-		const was = body.lean;
+		const leaned = body.lean;
 		body = sway(body, (speed - before) / dt, dt);
-		if (body.lean !== was) track.style.setProperty('--lean', `${body.lean.toFixed(3)}deg`);
+		if (body.lean !== leaned) tilt(body.lean);
 	};
 	onFrame((dt) => {
 		if (goal !== undefined) {
@@ -247,16 +270,23 @@ const station: Scene = (root, { reduced, onActive, onFrame }) => {
 		active = now;
 		last = place();
 		speed = undefined;
-		if (now) return;
-		// Nobody is left with an empty platform.
-		if (isGoing() || isGone()) comeBack();
+		if (now) {
+			// Nor does it leave in front of whoever has just come back.
+			patience = Math.max(patience, STAY);
+			return;
+		}
+		// Nobody is left with an empty platform, nor comes back to see it come in.
+		if (isGoing() || isGone()) {
+			comeBack();
+			stopNow();
+		}
 		if (goal !== undefined) {
 			move(goal);
 			giveBack();
 			restSoon();
 		}
 		body = { lean: 0, turn: 0 };
-		track.style.removeProperty('--lean');
+		tilt(0);
 	});
 
 	/* ---------- its arrival ---------- */
@@ -414,7 +444,7 @@ const station: Scene = (root, { reduced, onActive, onFrame }) => {
 		leave();
 		for (const state of ['arriving', 'driven', 'moving', 'grab'])
 			track.removeAttribute(`data-${state}`);
-		track.style.removeProperty('--lean');
+		tilt(0);
 	};
 };
 

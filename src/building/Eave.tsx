@@ -72,7 +72,7 @@ export function EavePaint() {
 						d="M3.3 54.300H8.700V58.700H3.300ZM16.3 54.300H21.700V58.700H16.300Z"
 						className={styles.tip}
 					/>
-					<path d="M0 50H26V55H0Z" fill="#12081a" opacity=".5" />
+					<path d="M0 50H26V55H0Z" fill="#12081a" fillOpacity=".5" />
 					<path d="M0 44H26V52H0Z" fill="url(#eave-board)" />
 
 					{/* The curved tiles, one over another, and the round ones that cover their joints. */}
@@ -95,14 +95,14 @@ export function EavePaint() {
 						d={COURSES.map((y) => `M6.6 ${y - 1}Q13 ${y + 2.5} 19.4 ${y - 1}`).join('')}
 						className={styles.joint}
 					/>
-					<path d="M12 9V38" className={styles.gleam} />
+					<rect y="8.35" width="1.3" height="30.3" rx=".65" className={styles.gleam} />
 					<path d="M0 8H26V43H0Z" fill="url(#eave-slope)" />
 
 					{/* The tile that drips, and the seal. Each leaves its shadow on the board. */}
 					<path
 						d="M-8 37Q0 42 8 37V42Q5 47 0 51-5 47-8 42ZM18 37Q26 42 34 37V42Q31 47 26 51 21 47 18 42Z"
 						fill="#0c0718"
-						opacity=".55"
+						fillOpacity=".55"
 					/>
 					<path
 						d="M-8 34Q0 39 8 34V39Q5 44 0 48-5 44-8 39ZM18 34Q26 39 34 34V39Q31 44 26 48 21 44 18 39Z"
@@ -112,7 +112,7 @@ export function EavePaint() {
 						d="M-8 39Q-5 44 0 48 5 44 8 39M18 39Q21 44 26 48 31 44 34 39"
 						className={styles.shine}
 					/>
-					<circle cx="13.5" cy="41.5" r="8.4" fill="#0c0718" opacity=".6" />
+					<circle cx="13.5" cy="41.5" r="8.4" fill="#0c0718" fillOpacity=".6" />
 					<circle cx="13" cy="39" r="8.2" fill="url(#eave-seal)" />
 					<circle cx="13" cy="39" r="5.4" className={styles.groove} />
 					<circle cx="13" cy="39" r="2.3" className={styles.heart} />
@@ -121,7 +121,7 @@ export function EavePaint() {
 					<path d="M0 0H26V9H0Z" fill="url(#eave-ridge)" />
 					<path d="M0 0H26V1.4H0Z" className={styles.bright} />
 					<path d="M0 5H26V6H0Z" className={styles.deep} />
-					<path d="M0 9H26V12H0Z" fill="#0a0818" opacity=".5" />
+					<path d="M0 9H26V12H0Z" fill="#0a0818" fillOpacity=".5" />
 				</g>
 				<clipPath id="eave-wing">
 					<path d="M74 0H66C48 7 22 9-4 9.5-30 8-48 4-58-4V16L0 61 22 68 48 72.5 74 74Z" />
@@ -144,7 +144,7 @@ export function EavePaint() {
 							);
 						})}
 						{/* What the wing keeps from the light as it goes away from the wall. */}
-						<path d="M26 74V56L-58 12V20L0 74Z" fill="#100818" opacity=".5" />
+						<path d="M26 74V56L-58 12V20L0 74Z" fill="#100818" fillOpacity=".5" />
 					</g>
 					<path
 						d="M84 0C58 5 22 6-4 6.5-34 5-54-4-68-26-62 0-44 16-4 17 24 17 56 14 84 8Z"
@@ -201,7 +201,7 @@ function Corner({ bell, right = false }: { bell: boolean; right?: boolean }) {
 				<g transform="translate(-44 22)">
 					<path d="M0-4V6" stroke="#1b1020" strokeWidth="1.4" />
 					<path d="M-7 24C-4 20-6 7 0 6 6 7 4 20 7 24Z" fill="#3f8f83" />
-					<path d="M0 6C6 7 4 20 7 24H1C2 18 2 11 0 6Z" fill="#163c46" opacity=".65" />
+					<path d="M0 6C6 7 4 20 7 24H1C2 18 2 11 0 6Z" fill="#163c46" fillOpacity=".65" />
 					<path d="M-4 20C-3.4 16-3.8 11-1.8 9" className={styles.shine} />
 					<path d="M0 24V30M-3 30H3V37H-3Z" stroke="#1d4f4b" fill="#2c6d66" />
 				</g>
@@ -230,7 +230,7 @@ export function Ridge({ className }: { className?: string }) {
 							className={styles.tile}
 						/>
 						<path d="M0 12.5H51M0 19.5H25M27 19.5H52M0 26.5H51" className={styles.shine} />
-						<path d="M0 10H52V14H0Z" fill="#0a0818" opacity=".45" />
+						<path d="M0 10H52V14H0Z" fill="#0a0818" fillOpacity=".45" />
 						<path d="M0 0H52V11H0Z" fill="url(#ridge-round)" />
 						<path d="M1 0Q4 5.5 1 11M27 0Q30 5.5 27 11" className={styles.joint} />
 					</pattern>

@@ -48,7 +48,10 @@ const desk: Scene = (root, context) => {
 					ease: `steps(${type.length})`,
 					immediateRender: false,
 					onUpdate: () => {
-						line.textContent = type.slice(0, Math.round(typed.letters));
+						const now = type.slice(0, Math.round(typed.letters));
+						// Between one letter and the next there are several frames.
+						if (line.textContent === now) return;
+						line.textContent = now;
 						fit();
 					}
 				},

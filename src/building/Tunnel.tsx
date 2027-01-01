@@ -185,7 +185,7 @@ export function Tunnel({ of, id }: { of: Mouth; id: string }) {
 						<g key={from}>
 							<path d={step} fill={tone(STEP, light)} />
 							<path d={step} fill={`url(#${id}-dark)`} />
-							<path d={step} fill={`url(#${id}-lit)`} opacity={n(0.22 + light * 0.7)} />
+							<path d={step} fill={`url(#${id}-lit)`} fillOpacity={n(0.22 + light * 0.7)} />
 						</g>
 					);
 				})}
@@ -227,7 +227,7 @@ function Gates({ at, y, id }: { at: number[]; y: number; id: string }) {
 	return at.map((x) => (
 		<g key={x} transform={`translate(${n(x)} ${y})`}>
 			{/* Its two doors of glass, folded to the sides: the light goes through them. */}
-			<path d="M-12-23H12V-8H-12Z" fill="#3fc0a8" opacity=".82" />
+			<path d="M-12-23H12V-8H-12Z" fill="#3fc0a8" fillOpacity=".82" />
 			<path d="M-12-23H12" stroke="#d8fff0" strokeWidth="1.2" />
 			<path d="M-7 1V-34L-4-38H4L7-34V1Z" fill={`url(#${id}-gate)`} />
 			{/* The light goes around it. */}
@@ -284,11 +284,16 @@ function Side({ of, side, id }: { of: Mouth; side: number; id: string }) {
 function Pole({ of: { x, y, tall }, light }: { of: Post; light: number }) {
 	return (
 		<g transform={`translate(${n(x)} ${n(y)}) scale(${(tall / 104).toFixed(2)})`}>
-			<ellipse cx="6" rx="17" ry="4" fill="#120b2b" opacity=".5" />
+			<ellipse cx="6" rx="17" ry="4" fill="#120b2b" fillOpacity=".5" />
 			<path d="M-6 0V-100H6V0Z" fill={tone(RAIL, light)} />
-			<path d="M0 0V-100H6V0Z" fill="#4d1230" opacity=".36" />
-			<path d="M3.4 0V-100H6V0Z" fill="#35092c" opacity=".5" />
-			<path d="M-4.9 0V-96" stroke="#ffd9a0" strokeWidth="2.2" opacity={n(0.45 + light * 0.5)} />
+			<path d="M0 0V-100H6V0Z" fill="#4d1230" fillOpacity=".36" />
+			<path d="M3.4 0V-100H6V0Z" fill="#35092c" fillOpacity=".5" />
+			<path
+				d="M-4.9 0V-96"
+				stroke="#ffd9a0"
+				strokeWidth="2.2"
+				strokeOpacity={n(0.45 + light * 0.5)}
+			/>
 			{/* Bronze, green with the years: the drop that ends the posts of old bridges. */}
 			<path
 				d="M-7.5-96V-109H7.5V-96ZM-5-109C-12-119-6-126 0-134 6-126 12-119 5-109Z"
@@ -297,7 +302,7 @@ function Pole({ of: { x, y, tall }, light }: { of: Post; light: number }) {
 			<path
 				d="M1-96V-109C7-118 4-127 0-134 6-126 12-119 5-109H7.5V-96Z"
 				fill="#173f4a"
-				opacity=".62"
+				fillOpacity=".62"
 			/>
 			<path
 				d="M-5.6-97V-107M-5.4-112C-8.4-118-5-123-2-127.5"
@@ -305,7 +310,7 @@ function Pole({ of: { x, y, tall }, light }: { of: Post; light: number }) {
 				strokeWidth="1.8"
 				strokeLinecap="round"
 				fill="none"
-				opacity={n(0.5 + light * 0.4)}
+				strokeOpacity={n(0.5 + light * 0.4)}
 			/>
 			<path d="M-7.5-104H7.5M-5-109.5H5" stroke="#1d4f4b" strokeWidth="2" />
 		</g>

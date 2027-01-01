@@ -8,15 +8,17 @@
 
 /* Somebody lights them as the sun goes down, and puts them out once it is up. */
 .night {
-	opacity: calc(0.9 * var(--light-low, 0));
+	--glow: calc(0.9 * var(--light-low, 0));
+	fill-opacity: var(--glow);
+	stroke-opacity: var(--glow);
 }
 
 :global([data-sky='night']) .night {
-	opacity: 1;
+	--glow: 1;
 }
 
 :global([data-sky='night']) .day {
-	opacity: 0;
+	fill-opacity: 0;
 }
 
 /* The side that looks away from the sun is the dark one. */

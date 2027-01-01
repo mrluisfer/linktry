@@ -127,6 +127,84 @@ test('while the station is only peeping in, the train waits to be seen', async (
 	await expect.poll(comings).toBe(1);
 });
 
+/** Goes up to the roof until the station is out of sight, does something there, and comes back. */
+async function goUpAndBack(page: Page, meanwhile?: () => Promise<unknown>) {
+	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+	await expect(track(page).locator('..')).toHaveAttribute('data-away');
+	await meanwhile?.();
+	await page.evaluate(() =>
+		document
+			.querySelector('[data-room=train]')!
+			.scrollIntoView({ block: 'center', behavior: 'instant' })
+	);
+	await expect(track(page).locator('..')).not.toHaveAttribute('data-away');
+}
+
+/** Counts from now on how many times the train comes in, and how far from its place it is seen. */
+const watchTrips = (page: Page) =>
+	page.evaluate(() => {
+		const train = document.querySelector('[data-train]')!;
+		const room = train.closest('[data-room]')!;
+		const rest = train.getBoundingClientRect().x - room.getBoundingClientRect().x;
+		const seen = { comings: 0, off: 0 };
+		Object.assign(window, { seen });
+		train.addEventListener('animationstart', ({ target }) => {
+			if (target === train) seen.comings++;
+		});
+		const look = () => {
+			const x = train.getBoundingClientRect().x - room.getBoundingClientRect().x;
+			seen.off = Math.max(seen.off, Math.abs(x - rest));
+			requestAnimationFrame(look);
+		};
+		look();
+	});
+const trips = (page: Page) =>
+	page.evaluate(() => (window as unknown as { seen: { comings: number; off: number } }).seen);
+
+test('whoever goes up and comes back finds the train where it was', async ({ page }) => {
+	await reach(page);
+	await stops(page).nth(3).click();
+	await stopped(page, 3);
+	await watchTrips(page);
+	for (let time = 0; time < 2; time++) {
+		await goUpAndBack(page);
+		// More than enough for a train that came in again to show.
+		await page.waitForTimeout(500);
+		await stopped(page, 3);
+	}
+	expect(await trips(page)).toEqual({ comings: 0, off: 0 });
+});
+
+test('a train that was coming in does not start again for whoever looks away', async ({ page }) => {
+	await open(page);
+	await page.evaluate(() => {
+		const train = document.querySelector('[data-train]')!;
+		const seen = { comings: 0 };
+		Object.assign(window, { seen });
+		train.addEventListener('animationstart', ({ target }) => {
+			if (target === train) seen.comings++;
+		});
+		document
+			.querySelector('[data-room=train]')!
+			.scrollIntoView({ block: 'center', behavior: 'instant' });
+	});
+	await expect.poll(async () => (await trips(page)).comings).toBe(1);
+	await goUpAndBack(page);
+	await expect(track(page)).not.toHaveAttribute('data-arriving');
+	await stopped(page, 0);
+	expect((await trips(page)).comings).toBe(1);
+});
+
+test('a train that was leaving waits at the platform for whoever comes back', async ({ page }) => {
+	test.slow();
+	await depart(page);
+	await goUpAndBack(page, () => expect(track(page)).not.toHaveAttribute('data-going'));
+	const off = await offCenter(wagon(page, site.links[0]!.id));
+	expect(off).toBeLessThan(2);
+	await expect(track(page).getByRole('link')).toHaveCount(site.links.length);
+	await expect(page.locator('[data-led]')).toContainText('Now boarding');
+});
+
 test('whoever asked for less motion gets the wagon at once', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await open(page, '/#b2');

@@ -172,7 +172,6 @@ function Front({ of, id }: { of: Mouth; id: 'wide' | 'narrow' }) {
 				rx={board.half * 1.2}
 				ry="105"
 				fill={`url(#${id}-pool)`}
-				opacity=".55"
 				className={styles.glow}
 			/>
 

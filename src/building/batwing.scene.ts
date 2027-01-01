@@ -1,7 +1,7 @@
 import { isHigh } from '@/lib/sky.ts';
 import { readArc } from '@/motion/preferences.ts';
 import type { Scene } from '@/motion/scene.ts';
-import { waitTurn } from './turns.ts';
+import { LOOK, waitTurn } from './turns.ts';
 
 /** Never on a beat. */
 const WAITS = { first: [45, 150], again: [180, 480] } as const;
@@ -15,7 +15,7 @@ const isNight = () => document.documentElement.dataset.sky === 'night';
  * Some nights, a ship goes up behind the city and stops in front of the moon. It never lights up: the page
  * goes dark around it, and the moon shines behind. It waits for the moon to be high, so nothing hides them.
  */
-const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
+const batwing: Scene = (sky, { gsap, reduced, every, onActive }) => {
 	// It is a surprise that moves: whoever asked for less motion does not get it.
 	if (reduced) return;
 
@@ -36,7 +36,7 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 		moonlight?.style.setProperty('--moon', `${width}px`);
 		return (
 			gsap
-				.timeline({ paused: true, defaults: { ease: 'sine.inOut' } })
+				.timeline({ defaults: { ease: 'sine.inOut' }, onComplete: land })
 				// Up it goes, leaning into the turn, and it levels as it arrives.
 				.fromTo(ship!, { y: below }, { y: 0, duration: RISE, ease: 'power3.out' }, 0)
 				.fromTo(
@@ -81,16 +81,15 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 	let dawn: gsap.core.Tween | undefined;
 	onActive((active) => {
 		dawn?.kill();
+		flight?.paused(!active);
 		if (!active && flight) dawn = gsap.to(moonlight, { opacity: 0, duration: 0.6 });
 	});
 
-	// Frames only come with the sky on screen, so off screen the flight waits where it was.
-	onFrame((dt) => {
+	every(LOOK, () => {
 		if (flight) {
 			// The sun comes up, or the visitor turns on the light.
-			if (!isNight() || flight.progress() === 1) land();
-			else flight.time(flight.time() + dt / 60);
-		} else if (turn.take(dt, isNight() && isHigh(readArc()))) {
+			if (!isNight()) land();
+		} else if (turn.take((LOOK * 60) / 1000, isNight() && isHigh(readArc()))) {
 			sky.setAttribute('data-flying', '');
 			if (moonlight) moonlight.hidden = false;
 			flight = plan();

@@ -82,7 +82,7 @@ test('the tail of the cat bends, and nothing cuts it', async ({ page }) => {
 			const tip = bones.at(-1)!.getBoundingClientRect();
 			const walls = room.getBoundingClientRect();
 			inside &&= tip.left > walls.left && tip.top > walls.top;
-			poses.add(bones.map((bone) => bone.getAttribute('transform')).join());
+			poses.add(bones.map((bone) => getComputedStyle(bone).transform).join());
 		}
 		return {
 			poses: poses.size,
@@ -330,15 +330,16 @@ test('held, the chain stretches to the hand, and letting go moves the blinds', a
 	expect(page.context().pages()).toHaveLength(1);
 });
 
-/** How long each bar looks, whole until its scene cuts it, and how far it is from lying down, in degrees. */
+/** How long each bar looks, without its round ends, and how far it is from lying down, in degrees. */
 const readBars = (room: Locator) =>
 	room.locator('[data-bar]').evaluateAll((all) =>
 		all.map((bar) => {
 			const { clipPath, transform } = getComputedStyle(bar);
-			const [, side = 0] = clipPath.match(/[\d.]+px/g)?.map(parseFloat) ?? [];
+			const [, from = 0, to = 0] =
+				clipPath.match(/M ?([\d.]+) [\d.]+ ?H ?([\d.]+)/)?.map(Number) ?? [];
 			const { a, b } = new DOMMatrix(transform);
 			return {
-				length: Math.round((bar as HTMLElement).offsetWidth - 2 * side),
+				length: Math.round(to - from),
 				turn: Math.round(Math.abs(Math.atan2(b, a) * 57.3)),
 				color: Number(getComputedStyle(bar.firstElementChild!).opacity)
 			};

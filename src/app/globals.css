@@ -292,6 +292,12 @@
 	scroll-behavior: smooth;
 }
 
+/* Nobody pulls the page past its ends: the sky and the garden are part of it, and the bare wall would show behind them.
+   It goes here because browsers ignore it on the body, and only up and down: sideways is how a Mac goes back. */
+html {
+	overscroll-behavior-y: none;
+}
+
 /* What gets the focus stops above the panel, never behind it. */
 html {
 	scroll-padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + 80px);

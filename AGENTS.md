@@ -15,6 +15,8 @@ Vitest, Playwright. Node 26, npm.
   components, except the parts that answer to the visitor.
 - `src/motion/scene.ts` runs the life of a room. `src/motion/scenes.ts` lists the `*.scene.ts` files,
   which download when their room is one window away.
+- `src/motion/film.ts` hands the graphics card a motion that is known before it starts, as the sea, the sleeping tail
+  or the keeper while nobody plays. A script takes over only while nobody knows what comes next.
 - `src/app/globals.css` holds the tokens (day and night live in `data-sky` on `<html>`) and shared
   rules. Each component keeps its styles in a CSS Module beside it; Tailwind is for layout and text.
 - `src/lib/sky.ts` turns the theme (light, dark, system or auto, by the visitor's clock) into day or night, and
@@ -82,7 +84,8 @@ Vitest, Playwright. Node 26, npm.
   is a link to its wagon: both work without scripts. Its arrival is CSS, so it never waits for a download.
   `station.scene.ts` keeps the board and the map on the wagon that is in the middle. Left alone, it shows
   the wagons one by one, sends the train away by the left, taking each car out of the page once it is out of
-  sight, and lets the next one come in. `ride.ts` is how it pulls, brakes and leans, as numbers.
+  sight, and lets the next one come in. It arrives once: `data-seen`, which `scene.ts` writes on each room, keeps it
+  from doing it again when the visitor comes back. `ride.ts` is how it pulls, brakes and leans, as numbers.
   `Stickers.tsx` is what is stuck on its wall, drawn between one pillar and the next.
 - `src/rooms/live/` is the club: `stage.scene.ts` turns the record with the hand, and `collage.ts` says how far
   a photo may go.
@@ -97,6 +100,10 @@ Vitest, Playwright. Node 26, npm.
 - An endless CSS animation needs the `loop` class; an endless GSAP one goes through `loop()` or
   `onFrame()`. That is what stops it off screen, in a hidden tab and with the pause button.
   Off screen a `loop` goes back to its start; add `keep` to one that has to go on from where it was.
+- Whatever a script moves on each frame makes Chrome sort every layer of the page again, and this page has many. If the
+  motion is known, use CSS or `film()`, with a cut as a `path()`: an `inset()` stays on the main thread. What
+  stops has to stop on whole pixels, or its edges blur. To wait, use `every()` and not `onFrame()`.
+- One shape of a drawing is see-through with `fill-opacity` or `stroke-opacity`: `opacity` gives it a group of its own.
 - Never hide off screen what has a lot of drawing, as the branches: the browser forgets how it was painted, and it
   blinks on the way back.
 - GSAP and Motion never animate the same element. GSAP never loads at the start: only scenes import it.

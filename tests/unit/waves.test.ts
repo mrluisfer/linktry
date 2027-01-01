@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CREST, lift, outline, SEA } from '@/rooms/cafe/waves.ts';
+import { CREST, LAP, lift, outline, SEA } from '@/rooms/cafe/waves.ts';
 
 test('no crest is ever cut by the top of its layer', () => {
 	for (const { swells } of SEA) {
@@ -22,4 +22,14 @@ test('the outline covers the whole width and foam only takes away', () => {
 	expect(Math.max(...numbers(outline(swells, 500, 1).split('V')[0]!))).toBeGreaterThanOrEqual(500);
 	const start = (foam: boolean) => numbers(outline(swells, 500, 1, foam))[1]!;
 	expect(start(true)).toBeGreaterThan(start(false));
+});
+
+test('a lap later the sea is the same, so nobody sees where it begins again', () => {
+	for (const { swells } of SEA) {
+		for (let time = 0; time < LAP; time += 1.5) {
+			for (let x = 0; x < 600; x += 50) {
+				expect(lift(swells, x, time + LAP)).toBeCloseTo(lift(swells, x, time), 9);
+			}
+		}
+	}
 });

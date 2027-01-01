@@ -429,8 +429,8 @@ test('the sea moves the boat, and both rest with the pause', async ({ page }) =>
 	await room.scrollIntoViewIfNeeded();
 	const look = () =>
 		room.evaluate((el) => [
-			el.querySelector<HTMLElement>('[data-swell]')!.style.clipPath,
-			el.querySelector<SVGElement>('[data-boat]')!.style.transform
+			getComputedStyle(el.querySelector('[data-swell]')!).clipPath,
+			getComputedStyle(el.querySelector('[data-boat]')!).transform
 		]);
 	const [sea, boat] = await look();
 	await expect.poll(async () => (await look())[0]).not.toBe(sea);

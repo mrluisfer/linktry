@@ -66,6 +66,15 @@
 	transition: transform 0.25s var(--spring);
 }
 
+/* What cat-life.ts shakes turns around here. */
+.cat [data-ear] {
+	transform-origin: 9px -10px;
+}
+
+.cat [data-paw] {
+	transform-origin: 103px 60px;
+}
+
 .open {
 	opacity: 0;
 }

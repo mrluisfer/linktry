@@ -1,7 +1,7 @@
 import { isHigh } from '@/lib/sky.ts';
 import { readArc } from '@/motion/preferences.ts';
 import type { Scene } from '@/motion/scene.ts';
-import { waitTurn } from './turns.ts';
+import { LOOK, waitTurn } from './turns.ts';
 import { CLOSER, planTrip, RATE, type Moment } from './zuiun-trip.ts';
 import { CURLS } from './zuiun.ts';
 
@@ -13,7 +13,7 @@ const WAITS = { first: [50, 160], again: [200, 500] } as const;
  * the browser would sort every layer of the page each time. Only what moves inside of the drawing is painted
  * from here, and it is slow.
  */
-const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
+const zuiun: Scene = (air, { gsap, reduced, every, onActive }) => {
 	// It is a surprise that moves: whoever asked for less motion does not get it.
 	if (reduced) return;
 
@@ -83,6 +83,7 @@ const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
 		for (const animation of flight) animation.currentTime = (start / RATE) * 1000;
 	};
 	const land = () => {
+		gsap.ticker.remove(follow);
 		cancel();
 		place.remove();
 		turn.leave();
@@ -120,19 +121,24 @@ const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
 	const now = () =>
 		Math.min(trip.length - 1, Math.floor((Number(flight[0]!.currentTime) / 1000) * RATE));
 
-	onFrame((dt) => {
-		if (flight.length === 0) {
-			if (!turn.take(dt, isHigh(readArc()))) return;
-			air.append(place);
-			fly();
-		}
+	const follow = () => {
 		if (flight[0]!.playState === 'finished') land();
 		else paint(now());
+	};
+	every(LOOK, () => {
+		if (flight.length > 0 || !turn.take((LOOK * 60) / 1000, isHigh(readArc()))) return;
+		air.append(place);
+		fly();
+		follow();
+		gsap.ticker.add(follow);
 	});
 	// Nobody waits for it: with the sky out of sight, or paused, it stays where it was.
 	onActive((active) => {
+		if (flight.length === 0) return;
 		for (const animation of flight)
 			if (animation.playState !== 'finished') animation[active ? 'play' : 'pause']();
+		if (active) gsap.ticker.add(follow);
+		else gsap.ticker.remove(follow);
 	});
 
 	// The disc hangs from the window, and the trip is measured from the disc.

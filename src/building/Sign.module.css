@@ -134,7 +134,7 @@
 	fill: none;
 	stroke: var(--wood-deep);
 	stroke-width: 1;
-	opacity: 0.4;
+	stroke-opacity: 0.4;
 }
 
 /*
@@ -212,7 +212,7 @@
 /* The letters are carved: their lower edge has light. */
 .edge {
 	fill: #fff2cf;
-	opacity: 0.7;
+	fill-opacity: 0.7;
 	translate: calc(var(--light-side, 0) * -1px) 1.8px;
 }
 
@@ -221,7 +221,7 @@
 	stroke: var(--wood);
 	stroke-width: 0.9;
 	stroke-linecap: round;
-	opacity: 0.62;
+	stroke-opacity: 0.62;
 }
 
 .name {
@@ -334,12 +334,12 @@
 }
 
 .night {
-	opacity: var(--lit);
+	fill-opacity: var(--lit);
 }
 
 /* By day the sun goes through the paper. */
 .sun {
-	opacity: calc(1 - var(--lit));
+	fill-opacity: calc(1 - var(--lit));
 }
 
 .sunLeft {

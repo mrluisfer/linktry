@@ -1,4 +1,5 @@
 import { buzz } from '@/lib/haptics.ts';
+import { between, film, type Film, type Reel } from '@/motion/film.ts';
 import type { Scene } from '@/motion/scene.ts';
 import {
 	CARRY_LIMIT,
@@ -35,6 +36,9 @@ const BALL_BACK = 1.75;
 const NOTICE = 26;
 const PICK_UP = 12;
 const WIND_UP = 16;
+/** While nobody plays, his next seconds are written down at once: this many, and so many times in each. */
+const WATCH = 10;
+const RATE = 30;
 type Mood = 'ready' | 'happy' | 'sad';
 
 const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
@@ -94,38 +98,53 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		if (mood !== 'ready') gsap.delayedCall(seconds, setMood, ['ready']);
 	};
 
-	const drawKeeper = () => {
+	// Around where each part of him turns, in the units of the drawing. They are written by hand, and not by GSAP,
+	// because it measures the drawing each time and he is drawn on every frame.
+	const turnAround = ({ style }: SVGElement, x: number, y: number) =>
+		(style.transformOrigin = `${x}px ${y}px`);
+	turnAround(pose, 44, 96);
+	turnAround(frontArm!, 32, 46);
+	turnAround(backArm!, 57, 46);
+	legs.forEach((leg, i) => turnAround(leg, i === 0 ? 51 : 38, 70));
+	const px = (length: number) => `${length.toFixed(2)}px`;
+	const turned = (angle: number) => `rotate(${angle.toFixed(2)}deg)`;
+
+	const parts = [keeper, pose, frontArm!, backArm!, ...legs, eyes];
+	/** How each of his parts is now. */
+	const posture = (): string[] => {
 		const { lean, reach, stride } = him;
 		const breath = Math.sin(time / 9);
-		gsap.set(keeper, { x: him.x + him.recoil, y: him.y - field.h * 0.45 });
-		gsap.set(pose, {
-			y: -Math.abs(Math.sin(stride)) * 3,
-			rotation: lean * 9,
-			scaleY: 1 + breath * 0.012 + reach * 0.05,
-			svgOrigin: '44 96'
-		});
-		gsap.set(frontArm!, { rotation: 8 + breath * 5 + reach * 58, svgOrigin: '32 46' });
-		gsap.set(backArm!, { rotation: 6 - breath * 5 - reach * 78, svgOrigin: '57 46' });
-		legs.forEach((leg, i) => {
-			const side = i === 0 ? 1 : -1;
-			gsap.set(leg, {
-				rotation: side * (Math.sin(stride) * 13 - reach * 14),
-				svgOrigin: `${i === 0 ? 51 : 38} 70`
-			});
-		});
+		const tall = 1 + breath * 0.012 + reach * 0.05;
+		const step = Math.sin(stride) * 13 - reach * 14;
 		const look = {
 			x: ball.x + field.size / 2 - (field.w - 80 + him.x),
 			y: ball.y + field.size / 2 - (him.y - field.h * 0.06)
 		};
 		const far = Math.hypot(look.x, look.y) || 1;
-		gsap.set(eyes, { x: (look.x / far) * 2.8, y: (look.y / far) * 2.4 });
+		return [
+			`translate(${px(him.x + him.recoil)}, ${px(him.y - field.h * 0.45)})`,
+			`translateY(${px(-Math.abs(Math.sin(stride)) * 3)}) ${turned(lean * 9)} scaleY(${tall.toFixed(4)})`,
+			turned(8 + breath * 5 + reach * 58),
+			turned(6 - breath * 5 - reach * 78),
+			turned(step),
+			turned(-step),
+			`translate(${px((look.x / far) * 2.8)}, ${px((look.y / far) * 2.4)})`
+		];
+	};
+	const drawKeeper = () => {
+		const now = posture();
+		parts.forEach(({ style }, i) => (style.transform = now[i]!));
 	};
 
-	const moveKeeper = (dt: number) => {
-		if (dt <= 0) return;
+	const keepGoal = (dt: number) => {
 		time += dt;
 		const { x } = stroll({ x: him.x, y: 0 }, { x: 0, y: 0 }, dt);
 		pace({ x, y: guard(him.y, ball, field, time, dt) }, Number(isComing(ball, field)), dt);
+	};
+	const moveKeeper = (dt: number) => {
+		if (dt <= 0) return;
+		keepGoal(dt);
+		drawKeeper();
 	};
 
 	/** Takes him to a spot, with the legs, the arms and the lean that go with it. */
@@ -136,7 +155,36 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		him.stride += Math.hypot(him.x - x, him.y - y) * 0.16;
 		him.x = x;
 		him.y = y;
+	};
+
+	/** With the ball at rest he waits on his own: what he will do is known, and the graphics card moves him. */
+	let watch: { shown: Film; notes: (typeof him & { time: number })[] } | undefined;
+	const watchOver = () => {
+		const notes = [{ ...him, time }];
+		const looks = [posture()];
+		for (let i = 0; i < WATCH * RATE; i++) {
+			for (let frame = 0; frame < 60 / RATE; frame++) keepGoal(1);
+			notes.push({ ...him, time });
+			looks.push(posture());
+		}
+		const reels = parts.map((part, i): Reel => [
+			part,
+			looks.map((all) => ({ transform: all[i]! }))
+		]);
+		const before = watch?.shown;
+		watch = { shown: film(reels, { seconds: WATCH, onEnd: watchOver }), notes };
+		watch.shown.play();
+		before?.stop();
+	};
+	/** Someone plays: from here on he is moved from where he was. */
+	const attend = () => {
+		if (!watch) return;
+		const { time: then, ...he } = between(watch.notes, watch.shown.time * RATE);
+		Object.assign(him, he);
+		time = then;
 		drawKeeper();
+		watch.shown.stop();
+		watch = undefined;
 	};
 
 	/* ---------- the ball ---------- */
@@ -386,14 +434,18 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 			chore = { stage, time: 0, from: ball };
 		};
 		const { stage, from } = chore;
+		const walk = (to: Spot, reach: number) => {
+			pace(to, reach, dt);
+			drawKeeper();
+		};
 		if (stage === 'notice') {
-			pace(him, 0, dt);
+			walk(him, 0);
 			if (chore.time > NOTICE) next('go');
 			return;
 		}
 		if (stage === 'go') {
 			const there = besides(ball, field);
-			pace(stroll(him, there, dt), 0.35, dt);
+			walk(stroll(him, there, dt), 0.35);
 			if (him.x !== there.x || him.y !== there.y) return;
 			buzz(8);
 			stadium.pickUp();
@@ -403,8 +455,8 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 
 		const line = { x: -8, y: clamp(field.h * 0.34, field.h * 0.56, him.y) };
 		const up = stage === 'throw' ? 1 : Math.min(1, chore.time / PICK_UP);
-		if (stage === 'throw') pace(him, 1, dt);
-		else pace(up < 1 ? him : stroll(him, line, dt), 0.6, dt);
+		if (stage === 'throw') walk(him, 1);
+		else walk(up < 1 ? him : stroll(him, line, dt), 0.6);
 		const gloves = inGloves(him, field);
 		// He leans back before he lets go.
 		const back = stage === 'throw' ? Math.sin((chore.time / WIND_UP) * Math.PI) * 9 : 0;
@@ -466,6 +518,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 
 	/** The flight ends on its own, so it also works while the building is paused. */
 	const shoot = (shot: Ball) => {
+		attend();
 		const speed = clamp(-MAX_SPEED, MAX_SPEED);
 		ball = { ...shot, vx: speed(shot.vx), vy: speed(shot.vy) };
 		wake();
@@ -493,6 +546,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		// In the net it belongs to nobody, and in his gloves, to the keeper.
 		if (netted || isHeld()) return;
 		button.setPointerCapture(event.pointerId);
+		attend();
 		gsap.ticker.remove(fly);
 		flying = false;
 		wake();
@@ -551,6 +605,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		field = { w: root.clientWidth, h: root.clientHeight, size: button.offsetWidth };
 		home = { x: button.offsetLeft, y: button.offsetTop, vx: 0, vy: 0, spin: 0 };
 		celebration?.progress(1);
+		attend();
 		him.y = clamp(field.h * GOAL.from, field.h * GOAL.to, patrol(time, home, field));
 		goHome();
 		drawKeeper();
@@ -558,9 +613,14 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 
 	measure();
 	onFrame((dt) => {
-		if (!flying) moveKeeper(dt);
+		if (flying || watch) return;
+		if (hand || netted || him.recoil !== 0) moveKeeper(dt);
+		else watchOver();
 	});
-	onActive(stadium.setOpen);
+	onActive((active) => {
+		stadium.setOpen(active);
+		watch?.shown[active ? 'play' : 'pause']();
+	});
 
 	button.addEventListener('pointerdown', grab);
 	button.addEventListener('pointermove', carry);
@@ -579,6 +639,11 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		resized.disconnect();
 		delete button.dataset.rest;
 		keeper.dataset.mood = 'ready';
+		watch?.shown.stop();
+		for (const { style } of parts) {
+			style.transform = '';
+			style.transformOrigin = '';
+		}
 		counter.textContent = '0';
 		button.removeEventListener('pointerdown', grab);
 		button.removeEventListener('pointermove', carry);

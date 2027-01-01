@@ -82,7 +82,7 @@ export function Lantern({
 				className={styles.night}
 			/>
 			<path d="M0 192V200M-3.5 200H3.5V220H-3.5Z" stroke="#c93a22" strokeWidth="2" fill="#c93a22" />
-			<path d="M1.5 200H4.5V221H1.5Z" fill="#5f1426" opacity=".6" />
+			<path d="M1.5 200H4.5V221H1.5Z" fill="#5f1426" fillOpacity=".6" />
 		</>
 	);
 }

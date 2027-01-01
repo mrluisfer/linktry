@@ -12,6 +12,8 @@ export interface SceneContext {
 	loop(animation: gsap.core.Animation): void;
 	/** Runs on every frame while the scene is active. `dt` counts frames of 1/60 s, up to 3. */
 	onFrame(fn: (dt: number) => void): void;
+	/** Runs every so many milliseconds while the scene is active. It is for waiting: frames would keep the page awake. */
+	every(ms: number, fn: () => void): void;
 	/** Tells when the scene starts being active, and when it stops. */
 	onActive(fn: (active: boolean) => void): void;
 }
@@ -27,6 +29,8 @@ const FRAME = 1000 / 60;
 function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 	const loops: gsap.core.Animation[] = [];
 	const frames: ((dt: number) => void)[] = [];
+	const clocks: [fn: () => void, ms: number][] = [];
+	let ticking: ReturnType<typeof setInterval>[] = [];
 	const listeners: ((active: boolean) => void)[] = [];
 	let active = false;
 	let undo: void | (() => void);
@@ -41,6 +45,7 @@ function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 			reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
 			loop: (animation) => loops.push(animation.paused(!active)),
 			onFrame: (frame) => frames.push(frame),
+			every: (ms, fn) => clocks.push([fn, ms]),
 			onActive: (listener) => listeners.push(listener)
 		});
 	}, root);
@@ -51,12 +56,15 @@ function play(gsap: Gsap, root: HTMLElement, scene: Scene): Player {
 			active = next;
 			for (const animation of loops) animation.paused(!active);
 			for (const listener of listeners) listener(active);
+			for (const clock of ticking) clearInterval(clock);
+			ticking = active ? clocks.map(([fn, ms]) => setInterval(fn, ms)) : [];
 			if (frames.length === 0) return;
 			if (active) gsap.ticker.add(tick);
 			else gsap.ticker.remove(tick);
 		},
 		stop() {
 			undo?.();
+			for (const clock of ticking) clearInterval(clock);
 			gsap.ticker.remove(tick);
 			context.revert();
 		}
@@ -68,8 +76,8 @@ let watcher: IntersectionObserver | undefined;
 
 /**
  * Gives life to an element. It is active while it shows, the tab is in front and motion is not
- * paused; `data-active` says so to the CSS loops, and `data-away` that nobody sees them. Returns how
- * to leave it as it was.
+ * paused; `data-active` says so to the CSS loops, and `data-away` that nobody sees them. `data-seen` stays
+ * from the first time it shows, for what only happens then. Returns how to leave the rest as it was.
  */
 export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 	let visible = false;
@@ -80,6 +88,7 @@ export function hostScene(root: HTMLElement, load?: SceneLoader): () => void {
 		const active = visible && !document.hidden && isMotionRunning();
 		root.toggleAttribute('data-active', active);
 		root.toggleAttribute('data-away', !visible);
+		if (visible) root.setAttribute('data-seen', '');
 		player?.setActive(active);
 	};
 

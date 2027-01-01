@@ -179,29 +179,29 @@
 
 /* A face that looks at the light has it. The opacity stays at 0 for the other. */
 .fromLeft {
-	opacity: calc(0.12 - var(--light-side, 0) * 0.6);
+	fill-opacity: calc(0.12 - var(--light-side, 0) * 0.6);
 }
 
 .fromRight {
-	opacity: calc(0.12 + var(--light-side, 0) * 0.6);
+	fill-opacity: calc(0.12 + var(--light-side, 0) * 0.6);
 }
 
 .night {
-	opacity: var(--lit);
+	fill-opacity: var(--lit);
 }
 
 .glow {
-	opacity: calc(var(--lit) * 0.5);
+	fill-opacity: calc(var(--lit) * 0.5);
 }
 
 /* What comes in from the sky. */
 .street {
-	opacity: calc(0.9 - 0.62 * var(--lit));
+	fill-opacity: calc(0.9 - 0.62 * var(--lit));
 }
 
 /* With the sun outside, the eyes see less of the light inside. */
 .haze {
-	opacity: calc(0.72 + 0.28 * var(--lit));
+	fill-opacity: calc(0.72 + 0.28 * var(--lit));
 }
 
 /* ---------- materials ---------- */

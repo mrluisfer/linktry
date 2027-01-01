@@ -34,6 +34,16 @@ test('the sign of the roof is on the first screen, over the building', async ({ 
 	expect(sign.y + sign.height).toBeLessThan(building.y);
 });
 
+test('the page does not bounce at its ends, where the bare wall would cut the sky', async ({
+	page
+}) => {
+	await open(page);
+	const pulled = await page.evaluate(
+		() => getComputedStyle(document.documentElement).overscrollBehaviorY
+	);
+	expect(pulled).toBe('none');
+});
+
 test('the branches come up from behind the roof, one on each side, and never go in front of the sign', async ({
 	page
 }) => {

@@ -1,11 +1,24 @@
+import { film, type Film, type Reel } from '@/motion/film.ts';
 import type { SceneContext } from '@/motion/scene.ts';
-import { bend } from './tail.ts';
+import { bend, BONE, LAP, pace } from './tail.ts';
 
 /** How awake each mood is, for the tail. */
 const TEMPER: Record<string, number> = { asleep: 0, yawn: 0.1, peek: 0.35, glare: 0.9, hiss: 1.2 };
+/** How long the wave of his sleep takes to do the same again, in seconds, and in how many steps it is written down. */
+const SECONDS = LAP / pace(0) / 60;
+const STEPS = 84;
+/** Below this, nobody sees what is left of a temper or of a flick. */
+const CALM = 0.004;
+/** What is left of a flick after each frame. */
+const FADES = 0.93;
+/** Where the tail begins, in the units of the drawing. */
+const ROOT = '36px, 59px';
 
 /** Sleeps, mostly: the tail waves, an ear shakes a fly off, a paw runs in some dream. */
-export function catLife(cat: HTMLElement, { gsap, reduced, onFrame }: SceneContext): () => void {
+export function catLife(
+	cat: HTMLElement,
+	{ gsap, reduced, onActive, onFrame }: SceneContext
+): () => void {
 	if (reduced) return () => {};
 	const all = (part: string) => cat.querySelectorAll<SVGElement>(`[data-${part}]`);
 	const bones = all('bone');
@@ -14,7 +27,18 @@ export function catLife(cat: HTMLElement, { gsap, reduced, onFrame }: SceneConte
 	const [paw] = all('paw');
 	const pupils = all('pupil');
 	const { random } = gsap.utils;
-	const joints = [...bones].map((bone) => bone.getAttribute('transform')!);
+
+	const pose = (angles: number[]) =>
+		angles.map(
+			(angle, i) => `translate(${i ? `${BONE}px, 0px` : ROOT}) rotate(${angle.toFixed(2)}deg)`
+		);
+	const reels = (looks: string[][]) =>
+		[...bones].map((bone, i): Reel => [bone, looks.map((all) => ({ transform: all[i]! }))]);
+	/** The slow wave of his sleep, round and round. */
+	const dream = film(
+		reels(Array.from({ length: STEPS + 1 }, (_, i) => pose(bend((i / STEPS) * LAP)))),
+		{ seconds: SECONDS, loops: true }
+	);
 
 	let phase = 0;
 	let temper = 0;
@@ -25,33 +49,76 @@ export function catLife(cat: HTMLElement, { gsap, reduced, onFrame }: SceneConte
 	const look = { x: 0, y: 0 };
 	const gaze = { x: 0, y: 0 };
 
-	const twitch = (ear: SVGElement, side: number) =>
-		gsap.fromTo(
-			ear,
-			{ rotation: 0 },
-			{
-				keyframes: { rotation: [0, 17 * side, -5 * side, 13 * side, 0] },
-				svgOrigin: '9 -10',
-				duration: 0.42,
-				ease: 'none',
-				overwrite: true
-			}
+	/** Around the point that Cat.module.css gives it, from one angle to the next one. */
+	const shake = (part: SVGElement, angles: number[], timing: KeyframeAnimationOptions) =>
+		part.animate(
+			angles.map((angle) => ({ transform: `rotate(${angle}deg)`, easing: 'ease-in-out' })),
+			timing
 		);
+	const twitch = (ear: SVGElement, side: number) =>
+		shake(ear, [0, 17 * side, -5 * side, 13 * side, 0], { duration: 420 });
+
+	/** Asleep, the graphics card moves the tail: what it shows, and the wave and the flick that it began with. */
+	let shown: { film: Film; phase: number; flick: number } | undefined;
+	const catchUp = () => {
+		if (!shown) return;
+		const frames = shown.film.time * 60;
+		phase = shown.phase + frames * pace(0);
+		flick = shown.flick * FADES ** frames;
+	};
+	/** From the wave and the flick of now: first what is left of the flick, and then the dream. */
+	const sleepOn = () => {
+		const before = shown?.film;
+		if (Math.abs(flick) < CALM) {
+			shown = { film: dream, phase: 0, flick: 0 };
+			dream.play(((phase % LAP) / LAP) * SECONDS);
+		} else {
+			const steps = Math.ceil(Math.log(CALM / Math.abs(flick)) / Math.log(FADES) / 2);
+			const looks = Array.from({ length: steps + 1 }, (_, i) =>
+				pose(bend(phase + 2 * i * pace(0), 0, flick * FADES ** (2 * i)))
+			);
+			const onEnd = () => {
+				catchUp();
+				sleepOn();
+			};
+			shown = { film: film(reels(looks), { seconds: steps / 30, onEnd }), phase, flick };
+			shown.film.play();
+		}
+		if (before !== shown.film) before?.stop();
+	};
+	let active = false;
+	const jerk = (strength: number) => {
+		// With the motion paused, he does not feel it.
+		if (shown && !active) return;
+		catchUp();
+		flick = strength;
+		if (shown) sleepOn();
+	};
+
+	const moveTail = (mood: string, dt: number) => {
+		if ((nextFlick -= dt) < 0) {
+			jerk(random([-1, 1]) * random(0.7, 1.3));
+			nextFlick = random(150, 480) / (1 + temper * 3);
+		}
+		if (mood === 'asleep' && temper < CALM) {
+			if (!shown) sleepOn();
+			return;
+		}
+		// Awake, nobody knows what he will do next: he is moved from here, frame by frame.
+		catchUp();
+		const before = shown?.film;
+		shown = undefined;
+		temper += (TEMPER[mood]! - temper) * (1 - 0.93 ** dt);
+		flick *= FADES ** dt;
+		phase += dt * pace(temper);
+		const now = pose(bend(phase, temper, flick));
+		bones.forEach((bone, i) => (bone.style.transform = now[i]!));
+		before?.stop();
+	};
 
 	onFrame((dt) => {
 		const mood = cat.dataset.mood ?? 'asleep';
-		temper += (TEMPER[mood]! - temper) * (1 - 0.93 ** dt);
-		phase += dt * (0.03 + temper * 0.115);
-		flick *= 0.93 ** dt;
-		if ((nextFlick -= dt) < 0) {
-			flick = random([-1, 1]) * random(0.7, 1.3);
-			nextFlick = random(150, 480) / (1 + temper * 3);
-		}
-		const angles = bend(phase, temper, flick);
-		bones.forEach((bone, i) => {
-			const place = joints[i]!.slice(0, joints[i]!.indexOf('rotate'));
-			bone.setAttribute('transform', `${place}rotate(${angles[i]!.toFixed(2)})`);
-		});
+		moveTail(mood, dt);
 
 		if (mood !== 'asleep') {
 			gaze.x += (look.x - gaze.x) * (1 - 0.8 ** dt);
@@ -65,23 +132,19 @@ export function catLife(cat: HTMLElement, { gsap, reduced, onFrame }: SceneConte
 			nextEar = random(160, 520);
 		}
 		if ((nextDream -= dt) < 0) {
-			gsap.fromTo(
-				paw!,
-				{ rotation: 0 },
-				{
-					keyframes: { rotation: [0, 14, -4, 12, -3, 8, 0] },
-					svgOrigin: '103 60',
-					duration: 0.9,
-					ease: 'sine.inOut'
-				}
-			);
+			shake(paw!, [0, 14, -4, 12, -3, 8, 0], { duration: 900, easing: 'ease-in-out' });
 			nextDream = random(500, 1100);
 		}
 	});
 
+	onActive((now) => {
+		active = now;
+		shown?.film[active ? 'play' : 'pause']();
+	});
+
 	/** Whatever his mood, a touch shakes him. */
 	const flinch = () => {
-		flick = random([-1.4, 1.4]);
+		jerk(random([-1.4, 1.4]));
 		ears.forEach((ear, i) => twitch(ear, i === 0 ? -1 : 1));
 		gsap.fromTo(
 			head!,
@@ -112,6 +175,7 @@ export function catLife(cat: HTMLElement, { gsap, reduced, onFrame }: SceneConte
 	return () => {
 		cat.removeEventListener('click', flinch);
 		window.removeEventListener('pointermove', follow);
-		bones.forEach((bone, i) => bone.setAttribute('transform', joints[i]!));
+		shown?.film.stop();
+		for (const bone of bones) bone.style.transform = '';
 	};
 }

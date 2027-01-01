@@ -2,6 +2,8 @@ type Range = readonly [least: number, most: number];
 
 /** With the sky on screen for this long, in seconds, so nobody finds a surprise halfway. */
 const LOOKING: Range = [1.5, 5];
+/** How often someone who waits has a look at the sky, in milliseconds. */
+export const LOOK = 250;
 /** Between one visitor and the next the sky stays empty for this long, in seconds. */
 const REST = 12;
 
@@ -26,7 +28,10 @@ export function waitTurn(name: string, { first, again }: { first: Range; again: 
 	let last = 0;
 
 	return {
-		/** Asks on every frame with the sky on screen. A yes takes the turn: it has to fly, and then leave. */
+		/**
+		 * Asks with the sky on screen, each time after `dt` frames of 1/60 s. A yes takes the turn: it has to fly, and
+		 * then leave.
+		 */
 		take(dt: number, ready = true): boolean {
 			const now = performance.now();
 			seen = now - last > 500 ? 0 : seen + dt / 60;
