@@ -17,7 +17,7 @@ await page.goto(address, { waitUntil: 'networkidle' });
 await page.addStyleTag({
 	content: 'nav { display: none !important; }'
 });
-// The picture always wears the same colors, not the ones this visit was dealt.
+// The picture is always of the same hour, with the moon at its highest.
 await page.evaluate(() => document.documentElement.removeAttribute('style'));
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: file });

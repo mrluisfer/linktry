@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { site } from '../../content/site';
 import { GOAL, POST } from '../../src/rooms/arcade/ball-physics';
-import { arrive, open } from './open';
+import { arrive, hasSound, open } from './open';
 
 test('a tap kicks the ball and the counter goes up', async ({ page }) => {
 	test.setTimeout(45_000);
@@ -13,9 +13,15 @@ test('a tap kicks the ball and the counter goes up', async ({ page }) => {
 	}).toPass({ timeout: 40_000 });
 });
 
-test('a real touch on the ball sends it towards the goal', async ({ page, hasTouch }) => {
+/** Opens the arcade and waits for its scene: until it arrives, the ball does not answer to a hand. */
+async function kickOff(page: Page) {
 	await open(page, '/#f3');
 	await arrive(page);
+	await expect(page.locator('[data-room=la-reta] [data-ball]')).toHaveAttribute('data-rest', 'new');
+}
+
+test('a real touch on the ball sends it towards the goal', async ({ page, hasTouch }) => {
+	await kickOff(page);
 	const ball = page.getByRole('button', { name: 'Kick the ball' });
 	const from = (await ball.boundingBox())!;
 	const at = [from.x + 29, from.y + 29] as const;
@@ -26,9 +32,9 @@ test('a real touch on the ball sends it towards the goal', async ({ page, hasTou
 		return ball.getBoundingClientRect().x - x > 20;
 	}, from.x);
 });
+
 test('the ball follows the finger and flies when released', async ({ page }) => {
-	await open(page, '/#f3');
-	await arrive(page);
+	await kickOff(page);
 	const ball = page.getByRole('button', { name: 'Kick the ball' });
 	const from = (await ball.boundingBox())!;
 	const x = from.x + from.width / 2;
@@ -65,8 +71,7 @@ test('the posts are drawn where the ball meets them', async ({ page }) => {
 });
 
 test('over the link the ball comes first, and around it the link still works', async ({ page }) => {
-	await open(page, '/#f3');
-	await arrive(page);
+	await kickOff(page);
 	const room = page.locator('[data-room=la-reta]');
 	const ball = page.getByRole('button', { name: 'Kick the ball' });
 	const from = (await ball.boundingBox())!;
@@ -155,6 +160,8 @@ test('only a goal is shouted, and the ball comes back to play', async ({ page })
 test('a ball that stops by the goal is given back by the keeper, never scored', async ({
 	page
 }) => {
+	// It rolls by frames, so on a slow computer it takes its time to stop.
+	test.slow();
 	await open(page, '/#f3');
 	const room = page.locator('[data-room=la-reta]');
 	await room.scrollIntoViewIfNeeded();
@@ -196,6 +203,7 @@ test('a ball that stops by the goal is given back by the keeper, never scored', 
 
 /** Writes down every recording that starts or stops: how long it is, and whether it goes round. */
 async function listen(page: Page) {
+	test.skip(!(await hasSound(page)), 'This browser has no sound');
 	await page.addInitScript(() => {
 		const heard: string[] = [];
 		const { start, stop } = AudioBufferSourceNode.prototype;
@@ -247,6 +255,73 @@ test('the stadium sounds only when someone plays, and its button silences it for
 
 	await page.reload({ waitUntil: 'networkidle' });
 	await expect(room.getByRole('button', { name: 'Unmute the stadium' })).toBeVisible();
+});
+
+/** What starts to sound, without what goes quiet. */
+const started = (heard: string[]) => heard.filter((one) => !one.endsWith('leaves'));
+
+test.describe('nobody hears the stadium without playing', () => {
+	/** With the ball ready and the sound of the page written down. */
+	async function enter(page: Page) {
+		const heard = await listen(page);
+		await open(page, '/#f3');
+		const ball = page.locator('[data-room=la-reta] [data-ball]');
+		await ball.scrollIntoViewIfNeeded();
+		await arrive(page);
+		await expect(ball).toHaveAttribute('data-rest', 'new');
+		return { heard, shoot: () => ball.evaluate((el: HTMLElement) => el.click()) };
+	}
+
+	test('a ball that was in the air when they left the tab ends in silence', async ({ page }) => {
+		const { heard, shoot } = await enter(page);
+		await shoot();
+		const before = await page.evaluate(() => {
+			const turn = (hidden: boolean) => {
+				Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+				document.dispatchEvent(new Event('visibilitychange'));
+			};
+			turn(true);
+			turn(false);
+			return [...(window as unknown as { heard: string[] }).heard];
+		});
+		await page.waitForTimeout(2500);
+		expect(started(await heard())).toEqual(started(before));
+		// And it is there again for the next one.
+		await shoot();
+		expect(started(await heard()).length).toBeGreaterThan(started(before).length);
+	});
+
+	test('the crowd leaves when they go to another window', async ({ page }) => {
+		const { heard, shoot } = await enter(page);
+		await shoot();
+		await expect.poll(heard).toContain('crowd');
+		await page.evaluate(() => dispatchEvent(new Event('blur')));
+		const before = await heard();
+		expect(before).toContain('crowd leaves');
+		await page.waitForTimeout(2000);
+		expect(started(await heard())).toEqual(started(before));
+	});
+
+	test('a crowd that takes too long to download does not come later', async ({ page }) => {
+		let arrives = () => {};
+		const late = new Promise<void>((done) => (arrives = done));
+		await page.route('**/*.aac', async (route) => {
+			await late;
+			await route.continue();
+		});
+		const { heard, shoot } = await enter(page);
+		await shoot();
+		await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+		const room = page.locator('[data-room=la-reta]');
+		await expect(room).toHaveAttribute('data-away');
+		await room.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+		await expect(room).toHaveAttribute('data-active');
+		const loaded = page.waitForResponse(/crowd\.aac/);
+		arrives();
+		await (await loaded).finished();
+		await page.waitForTimeout(800);
+		expect(await heard()).not.toContain('crowd');
+	});
 });
 
 test('the stadium has the same volume as the video, and remembers it', async ({

@@ -36,8 +36,9 @@ export function BusinessCard({ site }: RoomProps) {
 				small
 				title="LinkedIn"
 				mark={<Brand id="linkedin" badge />}
-				text="My business card. Turn it over."
+				text="Turn it over, move it, draw on it."
 				href={linkedin.url}
+				apart
 			/>
 		</>
 	);

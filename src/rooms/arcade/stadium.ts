@@ -25,8 +25,10 @@ const TUBE = [
 ] as const;
 
 export interface Stadium {
-	/** From 0, a touch, to 1, as hard as it gets. */
+	/** A shot of the visitor, from 0, a touch, to 1, as hard as it gets. It is what wakes the stadium. */
 	kick(strength: number): void;
+	/** The keeper gives the ball back: nobody has played, so the crowd does not stay for it. */
+	giveBack(strength: number): void;
 	bounce(strength: number): void;
 	post(strength: number): void;
 	/** The ball ends in the gloves of the keeper, or against them. */
@@ -38,18 +40,24 @@ export interface Stadium {
 	close(): void;
 }
 
-/** The sound of the pitch. It never starts on its own: it answers to the visitor's shots. */
+/**
+ * The sound of the pitch. It never starts on its own: it answers to the visitor's shots, and it is theirs for a
+ * while. Once they leave, for another room, tab or window, nothing sounds until they shoot again.
+ */
 export function openStadium(pitch: HTMLElement): Stadium {
 	const recordings = new Map<string, AudioBuffer>();
 	const asked = new Set<string>();
 	const celebrate = celebrations();
 	let open = false;
+	/** Someone has just played. */
+	let playing = false;
 	let hall: GainNode | undefined;
 	let murmur: { source: AudioBufferSourceNode; volume: GainNode } | undefined;
 	let leaving: ReturnType<typeof setTimeout> | undefined;
 
 	/** A ball may still be flying when its room is already out of sight. */
-	const isHeard = () => readGain() > 0 && !document.hidden && !pitch.hasAttribute('data-away');
+	const isHeard = () =>
+		playing && readGain() > 0 && !document.hidden && !pitch.hasAttribute('data-away');
 
 	const load = async (file: string) => {
 		if (asked.has(file)) return;
@@ -102,11 +110,23 @@ export function openStadium(pitch: HTMLElement): Stadium {
 		source.stop(now + seconds);
 	};
 
+	const leave = (seconds: number) => {
+		playing = false;
+		empty(seconds);
+	};
+	/** Nobody is here any more: what was sounding goes quiet too. */
+	const hush = () => {
+		leave(0.4);
+		hall?.gain.setTargetAtTime(0, hall.context.currentTime, 0.12);
+	};
+
 	/** The crowd comes in with the first shot, stays while there are more, and leaves on its own. */
 	const gather = async () => {
+		playing = true;
 		clearTimeout(leaving);
-		leaving = setTimeout(empty, STAYS * 1000, LEAVES);
+		leaving = setTimeout(leave, STAYS * 1000, LEAVES);
 		await prepare(LONG);
+		// It may have taken so long that they are not playing now.
 		const buffer = recordings.get('crowd.aac');
 		if (!open || !buffer || !isHeard()) return;
 		const room = enter(STAYS + LEAVES + 0.5);
@@ -144,15 +164,19 @@ export function openStadium(pitch: HTMLElement): Stadium {
 			void gather();
 			return;
 		}
-		empty(0.1);
+		leave(0.1);
 		hall?.gain.setTargetAtTime(0, hall.context.currentTime, 0.02);
 	});
+	// Another window, or a video inside of this one.
+	addEventListener('blur', hush);
 
+	const shot = (strength: number) => strike(0.45 + strength * 0.5, 0.94 + strength * 0.12);
 	return {
 		kick(strength) {
-			strike(0.45 + strength * 0.5, 0.94 + strength * 0.12);
 			void gather();
+			shot(strength);
 		},
+		giveBack: shot,
 		bounce: (strength) => strike(0.1 + strength * 0.25, 0.8),
 		post(strength) {
 			strike(0.2 + strength * 0.3, 0.9);
@@ -183,13 +207,12 @@ export function openStadium(pitch: HTMLElement): Stadium {
 		},
 		setOpen(next) {
 			open = next;
-			if (open) return;
-			empty(0.4);
-			hall?.gain.setTargetAtTime(0, hall.context.currentTime, 0.12);
+			if (!open) hush();
 		},
 		close() {
 			forget();
-			empty(0.1);
+			removeEventListener('blur', hush);
+			leave(0.1);
 			hall?.disconnect();
 			hall = undefined;
 		}

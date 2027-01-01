@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { arrive, open } from './open';
+import { SESSION } from '../../src/rooms/studio/session.ts';
+import { arrive, hasSound, open } from './open';
 
 test('the cat answers to touch and keyboard', async ({ page }) => {
 	await open(page, '/#f4');
@@ -15,15 +16,18 @@ test('the cat answers to touch and keyboard', async ({ page }) => {
 test('the cat loses his patience little by little, says so out loud, and forgives', async ({
 	page
 }) => {
+	// Without sound he loses his patience all the same, in silence.
+	const sound = await hasSound(page);
 	// Every cry wakes the sound card up first.
 	await page.addInitScript(() => {
 		const count = { cries: 0 };
+		Object.assign(window, { count });
+		if (!('AudioContext' in window)) return;
 		const { resume } = AudioContext.prototype;
 		AudioContext.prototype.resume = function () {
 			count.cries += 1;
 			return resume.call(this);
 		};
-		Object.assign(window, { count });
 	});
 	await open(page, '/#f4');
 	const cat = page.getByRole('button', { name: 'Pet the cat' });
@@ -43,7 +47,7 @@ test('the cat loses his patience little by little, says so out loud, and forgive
 		await cat.press('Enter');
 		await expect(cat).toHaveAttribute('data-mood', mood);
 		await expect(room.getByRole('status')).toContainText(says);
-		expect(await cries()).toBe(heard);
+		expect(await cries()).toBe(sound ? heard : 0);
 	}
 
 	// What he says stays inside the room and out of his face.
@@ -60,7 +64,7 @@ test('the cat loses his patience little by little, says so out loud, and forgive
 
 	await expect(cat).toHaveAttribute('data-mood', 'yawn', { timeout: 6000 });
 	await expect(cat).toHaveAttribute('data-mood', 'asleep');
-	expect(await cries()).toBe(5);
+	expect(await cries()).toBe(sound ? 5 : 0);
 });
 
 test('the tail of the cat bends, and nothing cuts it', async ({ page }) => {
@@ -72,7 +76,8 @@ test('the tail of the cat bends, and nothing cuts it', async ({ page }) => {
 		const room = el.closest('[data-room]')!;
 		const poses = new Set<string>();
 		let inside = true;
-		for (let i = 0; i < 40; i++) {
+		// A slow computer draws less often, so it gets longer to show as many.
+		for (let i = 0; i < 40 || (poses.size <= 20 && i < 300); i++) {
 			await new Promise((next) => setTimeout(next, 40));
 			const tip = bones.at(-1)!.getBoundingClientRect();
 			const walls = room.getBoundingClientRect();
@@ -99,6 +104,148 @@ test('the terminal types on its own and rests with the pause', async ({ page }) 
 	const paused = await terminal.textContent();
 	await page.waitForTimeout(600);
 	expect(await terminal.textContent()).toBe(paused);
+});
+
+/** Where each part of the room of the terminal is, measured from its walls. */
+const layout = (room: Locator) =>
+	room.evaluate((el) => {
+		const walls = el.getBoundingClientRect();
+		const place = (part: string) => {
+			const box = el.querySelector(`[data-${part}]`)!.getBoundingClientRect();
+			return {
+				left: box.left - walls.left,
+				right: walls.right - box.right,
+				top: box.top - walls.top,
+				bottom: box.bottom - walls.top
+			};
+		};
+		return {
+			window: place('window'),
+			terminal: place('terminal'),
+			strip: place('strip'),
+			paw: place('paw'),
+			head: place('head')
+		};
+	});
+
+test('the terminal is kept in a folder, and the cat sleeps on its edge', async ({ page }) => {
+	await open(page, '/#f4');
+	const { window, terminal, strip, paw, head } = await layout(page.locator('[data-room=desk]'));
+	for (const side of [window.left, window.right, window.top]) expect(side).toBeCloseTo(8, 0);
+	// The window goes in behind the front, and what it writes stays out.
+	expect(window.bottom).toBeGreaterThan(strip.top + 20);
+	expect(terminal.bottom).toBeLessThanOrEqual(strip.top + 0.5);
+	expect([strip.left, strip.right]).toEqual([0, 0]);
+	// He lies on the edge, and only the paw goes over it.
+	expect(head.bottom).toBeLessThan(strip.top);
+	expect(head.bottom).toBeGreaterThan(strip.top - 20);
+	expect(paw.top).toBeLessThan(strip.top);
+	expect(paw.bottom).toBeGreaterThan(strip.top + 8);
+});
+
+test('the paw of the cat does not touch the title', async ({ page }) => {
+	await open(page, '/#f4');
+	const room = page.locator('[data-room=desk]');
+	const paw = (await room.locator('[data-paw]').boundingBox())!;
+	const title = await room.getByRole('heading').evaluate((el) => {
+		const text = document.createRange();
+		text.selectNode(el.lastChild!);
+		const { top, right } = text.getBoundingClientRect();
+		return { top, right };
+	});
+	expect(paw.y + paw.height <= title.top || paw.x >= title.right).toBe(true);
+});
+
+test('nothing that the terminal writes runs behind the cat', async ({ page }) => {
+	await open(page, '/#f4');
+	await page.getByRole('button', { name: 'Pause motion' }).click();
+	const lines = SESSION.flat().flatMap(({ type, says = '' }) => [`~ ❯ ${type}`, `xx${says}`]);
+	const meets = await page.locator('[data-room=desk]').evaluate((room, lines) => {
+		const terminal = room.querySelector('[data-terminal]')!;
+		const row = document.createElement('span');
+		terminal.append(row);
+		const ends = lines.map((line) => {
+			row.textContent = line;
+			return row.getBoundingClientRect().right;
+		});
+		row.remove();
+		const cat = ['bone', 'head'].map((part) =>
+			[...room.querySelectorAll(`[data-${part}] path`)].map((path) => path.getBoundingClientRect())
+		);
+		const left = Math.min(...cat.flat().map((box) => box.left));
+		const top = Math.min(...cat.flat().map((box) => box.top));
+		return Math.max(...ends) > left && terminal.getBoundingClientRect().bottom > top;
+	}, lines);
+	expect(meets).toBe(false);
+});
+
+const WINDOWS =
+	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/149.0 Safari/537.36';
+const MAC =
+	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15';
+
+/** The buttons of the window from left to right, and how far they are from each end of the bar. */
+const buttons = (bar: Locator) =>
+	bar.evaluate((el) => {
+		const ends = el.getBoundingClientRect();
+		const all = [...el.querySelectorAll<HTMLElement>('[data-window-button]')]
+			.map((button) => ({ name: button.dataset.windowButton, box: button.getBoundingClientRect() }))
+			.sort((a, b) => a.box.left - b.box.left);
+		return {
+			order: all.map(({ name }) => name),
+			left: all[0]!.box.left - ends.left,
+			right: ends.right - all.at(-1)!.box.right
+		};
+	});
+const canHover = (bar: Locator) => bar.evaluate(() => matchMedia('(hover: hover)').matches);
+
+test.describe('on Windows', () => {
+	test.use({ userAgent: WINDOWS });
+
+	test('the window has the buttons of Windows, and each one lights up alone', async ({ page }) => {
+		await open(page, '/#f4');
+		await arrive(page);
+		const bar = page.locator('[data-room=desk] [data-system]');
+		await expect(bar).toHaveAttribute('data-system', 'windows');
+		const { order, right } = await buttons(bar);
+		expect(order).toEqual(['minimize', 'maximize', 'close']);
+		expect(right).toBeCloseTo(0, 0);
+
+		if (!(await canHover(bar))) return;
+		const colors = () =>
+			bar
+				.locator('[data-window-button]')
+				.evaluateAll((all) => all.map((el) => getComputedStyle(el).backgroundColor));
+		const rest = await colors();
+		await bar.locator('[data-window-button=close]').hover();
+		await expect.poll(colors).toEqual([rest[0], rest[1], 'rgb(196, 43, 28)']);
+		await bar.locator('[data-window-button=minimize]').hover();
+		await expect.poll(async () => (await colors())[0]).not.toBe(rest[0]);
+		expect((await colors()).slice(1)).toEqual(rest.slice(1));
+	});
+});
+
+test.describe('on a Mac', () => {
+	test.use({ userAgent: MAC });
+
+	test('the window has the buttons of a Mac, and the three show what they do', async ({ page }) => {
+		await open(page, '/#f4');
+		await arrive(page);
+		const bar = page.locator('[data-room=desk] [data-system]');
+		await expect(bar).toHaveAttribute('data-system', 'mac');
+		const { order, left } = await buttons(bar);
+		expect(order).toEqual(['close', 'minimize', 'maximize']);
+		expect(left).toBeLessThan(20);
+
+		if (!(await canHover(bar))) return;
+		const symbols = () =>
+			bar
+				.locator('[data-window-button] svg')
+				.evaluateAll((all) => all.map((el) => getComputedStyle(el).opacity));
+		expect(await symbols()).toEqual(['0', '0', '0']);
+		await bar.locator('[data-window-button=minimize]').hover();
+		await expect.poll(symbols).toEqual(['1', '1', '1']);
+	});
 });
 
 test('one window per day, described in words', async ({ page }) => {
@@ -183,15 +330,15 @@ test('held, the chain stretches to the hand, and letting go moves the blinds', a
 	expect(page.context().pages()).toHaveLength(1);
 });
 
-/** How long each bar looks and how far it is from lying down, in degrees. */
+/** How long each bar looks, whole until its scene cuts it, and how far it is from lying down, in degrees. */
 const readBars = (room: Locator) =>
 	room.locator('[data-bar]').evaluateAll((all) =>
 		all.map((bar) => {
 			const { clipPath, transform } = getComputedStyle(bar);
-			const cut = clipPath.match(/[\d.]+px/g)!.map(parseFloat);
+			const [, side = 0] = clipPath.match(/[\d.]+px/g)?.map(parseFloat) ?? [];
 			const { a, b } = new DOMMatrix(transform);
 			return {
-				length: Math.round((bar as HTMLElement).offsetWidth - 2 * cut[1]!),
+				length: Math.round((bar as HTMLElement).offsetWidth - 2 * side),
 				turn: Math.round(Math.abs(Math.atan2(b, a) * 57.3)),
 				color: Number(getComputedStyle(bar.firstElementChild!).opacity)
 			};

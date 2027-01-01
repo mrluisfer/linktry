@@ -17,6 +17,7 @@
 		"test:e2e": "playwright test",
 		"fonts": "node scripts/subset-fonts.ts",
 		"clouds": "node scripts/clouds.ts",
+		"moon": "node scripts/moon.ts",
 		"og": "node scripts/og-image.ts",
 		"playlist": "node scripts/playlist.ts"
 	},

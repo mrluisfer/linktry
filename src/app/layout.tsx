@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { ScrollBar } from '@/building/ScrollBar.tsx';
 import { fontVariables } from '@/fonts';
 import { BOOT_SCRIPT } from '@/lib/boot-script.ts';
 import { content } from '@/lib/content.ts';
@@ -62,7 +63,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
 			</head>
-			<body>{children}</body>
+			<body>
+				<ScrollBar />
+				{children}
+			</body>
 		</html>
 	);
 }

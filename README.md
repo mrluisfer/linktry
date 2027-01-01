@@ -20,19 +20,20 @@ My links, projects and music, as a building you explore floor by floor.
 
 ## What is inside
 
-| Floor | What you find                                                                                                      |
-| ----- | ------------------------------------------------------------------------------------------------------------------ |
-| RF    | The name in neon and an antenna: each of its lights unfolds the sign of a floor                                    |
-| 4F    | Studio: a desk with a cat who naps (up to a point), GitHub next door, the portfolio behind blinds, Figma, LeetCode |
-| 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat                                        |
-| 2F    | Connect with me: contact over two cups of tea, a ship at sea, a card that turns over                               |
-| 1F    | Shop: a vending machine with one can per project                                                                   |
-| B1    | Live house: the playlist and a pile of concert photos                                                              |
-| B2    | Station: a train with a wagon per link, and a map of the line that brings the one you pick                         |
-| Below | A garden: sunflowers in the wind, which lose petals when you go by                                                 |
+| Floor | What you find                                                                                                         |
+| ----- | --------------------------------------------------------------------------------------------------------------------- |
+| RF    | A wooden sign with the name written by brush, and lanterns that say welcome and cherry branches, all in the same wind |
+| 4F    | Studio: a desk with a cat who naps (up to a point), GitHub next door, the portfolio behind blinds, Figma, LeetCode    |
+| 3F    | Arcade: a football pitch with a keeper to beat, Twitch, the video on repeat                                           |
+| 2F    | Connect with me: contact over two cups of tea, a ship at sea, a card to turn over, move and draw on                   |
+| 1F    | Shop: a vending machine with one can per project                                                                      |
+| B1    | Live house: the playlist and a pile of concert photos                                                                 |
+| B2    | Station: a train with a wagon per link, and a map of the line that brings the one you pick                            |
+| Below | The exit of the station, onto a garden: sunflowers in the wind, which lose petals when you go by                      |
 
-The sky follows the clock of whoever visits. The button on the panel also offers light, dark and the theme
-of the device.
+The sky follows the clock of whoever visits: the sun and the moon rise on the left, go over the top and set on the
+right, and their light colors the whole building on the way. The button on the panel also offers light, dark and the
+theme of the device. A theme picks the sun or the moon; where it is depends only on the hour.
 
 It works without JavaScript, with a keyboard, with a screen reader and at 320 px wide. Endless motion
 stops off screen, with the pause button, and for anyone who asked their system for less motion.
@@ -58,10 +59,12 @@ npm run dev
 | `npm run test:e2e` | Tests in Chrome, Safari and Firefox (once: `npx playwright install`) |
 | `npm run fonts`    | Rebuilds the fonts with the characters the site uses                 |
 | `npm run clouds`   | Draws the clouds of the rooftop again                                |
+| `npm run moon`     | Paints the moon again                                                |
 | `npm run og`       | Retakes the picture for social networks, with `npm start` running    |
 
 With the development server running, <http://localhost:3000/workshop> shows every room and every part on its own,
-at the width of a phone or a desktop, up close, by day and by night.
+at the width of a phone or a desktop, up close, by day and by night. <http://localhost:3000/?hour=18.5> shows the
+building at half past six in the evening, or at any other hour.
 
 ## Change what it says
 
@@ -107,13 +110,14 @@ fills without a key of Spotify; the playlist only has to be public:
 - For more, open the playlist in the Spotify app for computers, press Ctrl+A and Ctrl+C, paste the links in a
   text file and run `npm run playlist -- songs.txt`. The box holds 600: out of a longer list, some at random.
 
-**A floor.** Add it to `floors` with the rooms it holds, and give its sign on the antenna a color in
-[`src/building/Tower.tsx`](src/building/Tower.tsx). A new kind of room needs three things: its id in
+**A floor.** Add it to `floors` with the rooms it holds, and the panel gets its
+button. A new kind of room needs three things: its id in
 `ROOM_IDS` ([`content/schema.ts`](content/schema.ts)), its component in `src/rooms/`, and its size and
 colors in [`src/rooms/registry.tsx`](src/rooms/registry.tsx). A new floor id goes in the schema too.
 
-**The colors of the sign.** Every visit deals them at random, and each touch moves a letter to the next one.
-They are in [`src/building/neons.ts`](src/building/neons.ts): add as many as you like.
+**The sign of the roof.** `kana` is the name in Japanese, with a dot before the surname, and `welcome` what the
+lanterns say, a letter in each. The brush only knows the letters of this name: teach it another in
+[`src/building/brush.ts`](src/building/brush.ts), stroke by stroke. The build stops if one is missing.
 
 **What the terminal types.** The commands and their answers are in
 [`src/rooms/studio/session.ts`](src/rooms/studio/session.ts).
@@ -138,7 +142,7 @@ The shape is `PublicProfile`, in [`src/lib/public-profile.ts`](src/lib/public-pr
 ```
 content/        what the site says, and the rules it must follow
 src/app/        page, metadata, sitemap, robots, manifest and API
-src/building/   roof, sky, floors, panel and footer
+src/building/   roof, sky, floors, panel, exit and garden
 src/rooms/      one folder per floor, one component per room
 src/motion/     when things move: scenes, preferences, gestures
 src/lib/        GitHub, sky, search engine data, haptics

@@ -1,149 +1,482 @@
-.board {
+/*
+ * A gate on top of the building: two posts, a roof of its own, the board between them and the lanterns below.
+ * The roof is an Eave, smaller: --columns is how long it is, before --small.
+ */
+.gate {
+	--wide: 300px;
+	--post: 12px;
+	--small: 0.5;
+	--columns: 616px;
+	/* How much its lamps light, and what the sun or the moon is made of at this hour. */
+	--lit: calc(0.9 * var(--light-low, 0));
+	--sky-light: 255 calc(250 - 62 * var(--light-low, 0)) calc(226 - 110 * var(--light-low, 0));
+	--wood: #e6c996;
+	--wood-deep: #b98950;
 	position: relative;
-	display: block;
-	padding: clamp(24px, 5vw, 42px);
-	border-radius: 24px;
-	background:
-		radial-gradient(60% 90% at 28% 30%, rgb(255 79 154 / var(--spill)), rgb(255 79 154 / 0)),
-		radial-gradient(40% 70% at 78% 24%, rgb(70 214 255 / var(--spill)), rgb(70 214 255 / 0)),
-		linear-gradient(#2b2150, #1a1236);
-	box-shadow:
-		inset 0 0 0 5px #40306f,
-		inset 0 7px 0 rgb(255 255 255 / 0.12),
-		0 9px 0 #0f0a22,
-		0 26px 44px rgb(20 8 50 / 0.38);
-	font: 400 1em/1 var(--font-dela);
-}
-
-/* The tube that runs around the board. */
-.board::before {
-	content: '';
-	position: absolute;
-	inset: 13px;
-	border: 3px solid #ffb14a;
-	border-radius: 14px;
-	box-shadow: var(--rim);
-}
-
-/* One bolt in each corner. */
-.board::after {
-	--bolt: radial-gradient(circle at 42% 36%, #fff1d9 0 1.6px, #a493c9 2px 3.6px, #0000 4.2px);
-	content: '';
-	position: absolute;
-	inset: 23px;
-	background:
-		var(--bolt) 0 0,
-		var(--bolt) 100% 0,
-		var(--bolt) 0 100%,
-		var(--bolt) 100% 100%;
-	background-size: 10px 10px;
-	background-repeat: no-repeat;
-}
-
-:global([data-sky='day']) .board {
-	--spill: 0.1;
-	--rim: 0 0 6px rgb(255 177 74 / 0.35);
-}
-
-:global([data-sky='night']) .board {
-	--spill: 0.26;
-	--rim:
-		0 0 5px #ff9a2e, 0 0 20px rgb(255 140 40 / 0.6), inset 0 0 5px #ff9a2e,
-		inset 0 0 20px rgb(255 140 40 / 0.4);
-}
-
-@media (max-width: 639px) {
-	.board::after {
-		content: none;
-	}
-}
-
-.rows {
-	position: relative;
+	isolation: isolate;
 	z-index: 1;
 	display: grid;
-	gap: 0.1em;
-	container-type: inline-size;
+	width: var(--wide);
+	padding-bottom: 6px;
 }
 
-.row {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	font-size: 15.4cqw;
+:global([data-sky='night']) .gate {
+	--lit: 1;
+	--sky-light: calc(206 + 49 * var(--light-low, 0)) calc(214 - 26 * var(--light-low, 0))
+		calc(255 - 105 * var(--light-low, 0));
+	--wood: #cf9c66;
+	--wood-deep: #80503a;
 }
 
-.word {
-	display: flex;
-	gap: 0.03em;
+.tiles {
+	grid-area: 1 / 1;
+	width: var(--columns);
+	margin: 0 calc((var(--wide) - var(--columns)) / 2) calc(74px * (var(--small) - 1));
+	transform: scale(var(--small));
+	transform-origin: 50% 0;
+}
+
+/*
+ * The light on its roof: the ridge shines on the side of the sky that has the light, and at night the lanterns
+ * find the rafters from below.
+ */
+.tiles::after,
+.under {
+	content: '';
+	position: absolute;
+	inset: 0 74px 0;
+}
+
+.tiles::after {
+	background:
+		linear-gradient(rgb(var(--sky-light) / 0.5), rgb(var(--sky-light) / 0) 12px),
+		radial-gradient(
+			54% 150% at calc(50% + 36% * var(--light-side, 0)) 0,
+			rgb(var(--sky-light) / calc(0.34 + 0.5 * var(--light-low, 0))),
+			rgb(var(--sky-light) / 0)
+		);
+	height: 46px;
+	mask-image: linear-gradient(90deg, #0000, #000 150px calc(100% - 150px), #0000);
+}
+
+.under {
+	top: 42px;
+	background: radial-gradient(
+		50% 150% at 50% 100%,
+		rgb(255 206 120 / 0.78),
+		rgb(255 140 64 / 0.34) 52%,
+		rgb(255 110 60 / 0)
+	);
+	opacity: var(--lit);
+}
+
+/* ---------- posts ---------- */
+.post {
+	position: absolute;
+	inset: 28px auto 0 0;
+	width: var(--post);
+	--inside: 100%;
+	background:
+		linear-gradient(#1b1020 0 0) 0 100% / 100% 12px no-repeat,
+		linear-gradient(#ffd479, #8a5a22) 0 calc(100% - 12px) / 100% 3px no-repeat,
+		linear-gradient(rgb(20 6 30 / 0.7), #0000 34px),
+		radial-gradient(
+			110% 44px at var(--inside) calc(100% - 38px),
+			rgb(255 208 128 / calc(0.7 * var(--lit))),
+			rgb(255 130 64 / 0)
+		),
+		linear-gradient(
+			90deg,
+			#0000 calc(38% + 30% * var(--light-side, 0)),
+			rgb(var(--sky-light) / calc(0.5 - 0.24 * var(--lit))) calc(50% + 30% * var(--light-side, 0)),
+			#0000 calc(62% + 30% * var(--light-side, 0))
+		),
+		linear-gradient(90deg, #6c1a28, #dc4c2e calc(50% + 24% * var(--light-side, 0)), #6c1a28);
+}
+
+.right {
+	--inside: 0%;
+	inset: 28px 0 0 auto;
+}
+
+/* ---------- board ---------- */
+.board {
+	position: relative;
+	grid-area: 2 / 1;
+	margin: -7px calc(var(--post) - 5px) 0;
+	padding: 24px 14px 12px;
+	border: 8px solid #17101e;
+	/* The side of the frame that looks at the light is the one that it touches. */
+	border-color: #2b2035
+		rgb(
+			calc(36 + 24 * var(--light-side, 0)) calc(27 + 18 * var(--light-side, 0))
+				calc(46 + 27 * var(--light-side, 0))
+		)
+		#0c0811
+		rgb(
+			calc(36 - 24 * var(--light-side, 0)) calc(27 - 18 * var(--light-side, 0))
+				calc(46 - 27 * var(--light-side, 0))
+		);
+	border-radius: 3px;
+	background: var(--wood);
+	color: #1b1118;
+	text-align: center;
+	box-shadow:
+		0 5px 0 #0b0710,
+		inset 0 0 0 1px rgb(255 214 140 / calc(0.25 + 0.4 * var(--lit)));
+}
+
+.grain {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: var(--wood-deep);
+	stroke-width: 1;
+	opacity: 0.4;
+}
+
+/*
+ * From the front: the shadow of its roof, which comes down as the sun goes up, the frame around it, and the
+ * light of the sky, which falls across the wood from its side.
+ */
+.light {
+	--shade: calc(9px + 15px * var(--light-height, 1));
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(
+			rgb(58 16 30 / calc(0.72 - 0.3 * var(--lit))),
+			rgb(84 30 34 / calc(0.44 - 0.2 * var(--lit))) var(--shade),
+			rgb(96 40 36 / 0.1) calc(var(--shade) + 5px),
+			#0000 calc(var(--shade) + 34px)
+		),
+		linear-gradient(
+			90deg,
+			rgb(52 20 24 / 0.34),
+			#0000 10px calc(100% - 10px),
+			rgb(52 20 24 / 0.34)
+		),
+		radial-gradient(
+			70% 190% at calc(50% + 46% * var(--light-side, 0)) 30%,
+			rgb(var(--sky-light) / calc(0.72 - 0.42 * var(--lit))),
+			rgb(var(--sky-light) / 0)
+		),
+		linear-gradient(
+			90deg,
+			rgb(64 22 30 / calc(0.13 + 0.15 * var(--light-side, 0))),
+			#0000 50%,
+			rgb(64 22 30 / calc(0.13 - 0.15 * var(--light-side, 0)))
+		);
+}
+
+/* At night it has two lamps: the lanterns, from below, and a strip hidden under its roof. */
+.light::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(
+			62% 118% at 50% 108%,
+			rgb(255 236 176 / 0.96),
+			rgb(255 190 100 / 0.5) 48%,
+			rgb(255 150 70 / 0)
+		),
+		radial-gradient(56% 74% at 50% -12%, rgb(255 226 158 / 0.72), rgb(255 180 90 / 0));
+	opacity: var(--lit);
 }
 
 .kana {
-	font-size: 0.74em;
-	animation: hum 7s steps(1) infinite;
-}
-
-/* The glass, dark, a finger away from the board. */
-.letter {
 	position: relative;
-	color: rgb(255 255 255 / 0.03);
-	-webkit-text-stroke: 0.035em #54437f;
-	text-shadow: 0.03em 0.06em 0 rgb(8 4 20 / 0.55);
-	cursor: pointer;
-	user-select: none;
-	touch-action: manipulation;
+	display: grid;
+	justify-items: center;
+	gap: 2px;
 }
 
-.lit {
+/* On a phone, in two lines, and each one as wide as the other. */
+.word {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+
+.word:nth-child(2) {
+	display: none;
+}
+
+.ink {
+	fill: #1a1016;
+}
+
+/* The letters are carved: their lower edge has light. */
+.edge {
+	fill: #fff2cf;
+	opacity: 0.7;
+	translate: calc(var(--light-side, 0) * -1px) 1.8px;
+}
+
+.bare {
+	fill: none;
+	stroke: var(--wood);
+	stroke-width: 0.9;
+	stroke-linecap: round;
+	opacity: 0.62;
+}
+
+.name {
+	position: relative;
+	margin-top: 8px;
+	font: 400 17px/1.2 var(--font-dela);
+	letter-spacing: 0.04em;
+}
+
+.seal {
+	position: absolute;
+	right: 10px;
+	bottom: 9px;
+	width: 24px;
+	fill: #c0281f;
+}
+
+.cut {
+	fill: var(--wood);
+	stroke: #c0281f;
+	stroke-width: 0.9;
+}
+
+.fitting {
+	position: absolute;
+	width: 22px;
+	fill: #c99238;
+	filter: drop-shadow(0 1px 0 rgb(40 14 20 / 0.6));
+}
+
+.rivet {
+	fill: #fff0bd;
+}
+
+.a {
+	top: -8px;
+	left: -8px;
+}
+
+.b {
+	top: -8px;
+	right: -8px;
+	scale: -1 1;
+}
+
+.c {
+	bottom: -8px;
+	left: -8px;
+	scale: 1 -1;
+}
+
+.d {
+	right: -8px;
+	bottom: -8px;
+	scale: -1;
+}
+
+/* ---------- lanterns ---------- */
+.beam {
+	position: relative;
+	grid-area: 3 / 1;
+	margin: 4px -7px 0;
+	border-radius: 2px;
+	background:
+		linear-gradient(rgb(var(--sky-light) / 0.5), rgb(var(--sky-light) / 0) 4px),
+		radial-gradient(
+			54% 46% at 50% 100%,
+			rgb(255 214 132 / calc(0.8 * var(--lit))),
+			rgb(255 140 70 / 0)
+		),
+		radial-gradient(
+			50% 200% at calc(50% + 50% * var(--light-side, 0)) 0,
+			rgb(var(--sky-light) / 0.14),
+			rgb(var(--sky-light) / 0)
+		),
+		linear-gradient(#e0603f, #b93222 22%, #8a2323 70%, #541322);
+	box-shadow: 0 3px 5px rgb(20 6 30 / 0.35);
+	color: #fff1d9;
+	font: 900 12px/20px var(--font-zen);
+	letter-spacing: 0.3em;
+	text-align: center;
+	text-indent: 0.3em;
+}
+
+.lanterns {
+	position: relative;
+	grid-area: 4 / 1;
+	display: flex;
+	width: 200px;
+	margin: 0 auto;
+}
+
+.lanterns svg {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+
+/* The light in the air, behind all of them. */
+.halos {
 	position: absolute;
 	inset: 0;
-	color: color-mix(in srgb, var(--tube) 20%, transparent);
-	-webkit-text-stroke: 0.035em color-mix(in srgb, var(--tube) var(--color), #fff);
-	text-shadow: none;
 }
 
-/* By day the gas only tints the glass; by night it floods the board. */
-:global([data-sky='day']) .lit {
-	--color: 78%;
-	filter: drop-shadow(0 0 0.05em color-mix(in srgb, var(--tube) 45%, transparent));
+/* From its cord. */
+.hanging {
+	position: relative;
+	flex: 1;
+	transform-origin: 50% 0;
 }
 
-:global([data-sky='night']) .lit {
-	--color: 26%;
-	filter: drop-shadow(0 0 0.03em var(--tube)) drop-shadow(0 0 0.13em var(--tube));
+.night {
+	opacity: var(--lit);
 }
 
-/* At nightfall the letters catch one after another, with the stutter of cold gas. */
-:global([data-sky='night'][data-motion='running']) .lit {
-	animation: ignite 0.9s calc(var(--order) * 90ms) steps(1) backwards;
+/* By day the sun goes through the paper. */
+.sun {
+	opacity: calc(1 - var(--lit));
 }
 
-@keyframes ignite {
-	0%,
-	22%,
-	46% {
-		opacity: 0;
+.sunLeft {
+	stop-opacity: calc(0.5 - 0.42 * var(--light-side, 0));
+}
+
+.sunRight {
+	stop-opacity: calc(0.5 + 0.42 * var(--light-side, 0));
+}
+
+.letter {
+	fill: #1b1118;
+	font: 400 42px/1 var(--font-dela);
+	text-anchor: middle;
+}
+
+/* What the gate leaves on the ridge below: the shadow of its posts and, at night, the light of the lanterns. */
+.floor {
+	position: absolute;
+	inset: auto -60px -34px;
+	height: 34px;
+	background: radial-gradient(
+		50% 130% at 50% 0,
+		rgb(255 204 120 / calc(0.9 * var(--lit))),
+		rgb(255 126 70 / 0)
+	);
+}
+
+.floor::before,
+.floor::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 60px;
+	width: var(--post);
+	height: 34px;
+	background: linear-gradient(rgb(12 6 30 / 0.62), rgb(12 6 30 / 0.12));
+	transform: skewX(calc(var(--light-side, 0) * -42deg));
+	transform-origin: 50% 0;
+}
+
+.floor::after {
+	right: 60px;
+	left: auto;
+}
+
+/* The air around it. */
+.glow {
+	position: absolute;
+	inset: auto -30% -70px;
+	z-index: -1;
+	height: 300px;
+	background: radial-gradient(
+		closest-side,
+		rgb(255 196 112 / 0.8),
+		rgb(255 128 70 / 0.32) 46%,
+		rgb(255 100 80 / 0)
+	);
+	opacity: var(--lit);
+}
+
+@media (min-width: 780px) {
+	.gate {
+		--wide: 620px;
+		--post: 16px;
+		--small: 0.5;
+		--columns: 1396px;
 	}
-	14%,
-	34% {
-		opacity: 0.55;
-	}
-	60%,
-	100% {
-		opacity: 1;
-	}
-}
 
-@keyframes hum {
-	42%,
-	45% {
-		opacity: 0.45;
+	.board {
+		margin-inline: calc(var(--post) - 6px);
+		padding: 26px 20px 12px;
+		border-width: 10px;
 	}
-	0%,
-	41%,
-	43%,
-	46%,
-	100% {
-		opacity: 1;
+
+	/* In one line, with the dot that parts a name from a surname. */
+	.kana {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0;
+	}
+
+	.word {
+		flex: none;
+		width: auto;
+		height: 60px;
+	}
+
+	.word:nth-child(2) {
+		display: block;
+		margin: 0 -14px;
+	}
+
+	.name {
+		margin-top: 6px;
+		font-size: 19px;
+	}
+
+	.seal {
+		right: 16px;
+		bottom: 11px;
+		width: 28px;
+	}
+
+	.fitting {
+		top: auto;
+		width: 30px;
+	}
+
+	.a,
+	.b {
+		top: -10px;
+	}
+
+	.a,
+	.c {
+		left: -10px;
+	}
+
+	.b,
+	.d {
+		right: -10px;
+	}
+
+	.c,
+	.d {
+		bottom: -10px;
+	}
+
+	.beam {
+		margin: 4px -12px 0;
+		font-size: 13px;
+		line-height: 24px;
+	}
+
+	.lanterns {
+		width: 280px;
 	}
 }

@@ -102,7 +102,10 @@ async function contrast(page: Page, boxes: [Box, Box]) {
 		async ({ shot, boxes }) => {
 			const blob = await (await fetch(`data:image/png;base64,${shot}`)).blob();
 			const image = await createImageBitmap(blob);
-			const paper = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+			const { width, height } = image;
+			const paper = Object.assign(document.createElement('canvas'), { width, height }).getContext(
+				'2d'
+			)!;
 			paper.drawImage(image, 0, 0);
 			const [a, b] = boxes.map(({ x, y, width, height }) => {
 				const { data } = paper.getImageData(x, y, width, height);
@@ -248,6 +251,14 @@ test('it is only decoration, behind every building', async ({ page }) => {
 		)
 	}));
 	expect(trip).toEqual({ hidden: true, touch: 'none', before: true });
+});
+
+test('with the sun still low, it does not come', async ({ page }) => {
+	// Ten past six.
+	await visit(page, '2026-12-30T12:10:00Z');
+	await page.clock.fastForward(600_000);
+	await page.clock.runFor(8000);
+	expect((await watched(page)).cloud).toBe(false);
 });
 
 test('with reduced motion it stays home', async ({ page }) => {

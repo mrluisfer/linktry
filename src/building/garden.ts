@@ -1,4 +1,5 @@
 import { seeded } from '@/lib/random.ts';
+import { wind } from './wind.ts';
 
 /**
  * The garden as numbers: where each flower grows, how the wind and a hand bend it, and how its petals
@@ -64,16 +65,6 @@ const PER_PETAL = 26;
 const PER_LEAF = 80;
 
 const limit = (value: number, most: number) => Math.max(-most, Math.min(most, value));
-
-/** Two breezes and a gust, all of them on their way to the right. It never stands still. */
-export function wind(x: number, time: number): number {
-	const gust = Math.max(0, Math.sin(time * 0.31 - x * 0.0022));
-	return (
-		Math.sin(time * 0.9 - x * 0.006) * 0.55 +
-		Math.sin(time * 1.9 - x * 0.015) * 0.2 +
-		gust * gust * 0.7
-	);
-}
 
 /** The stem, as the three points of a curve: root, elbow and head. */
 export function stem({ x, tall, curve, lean }: Flower): [Point, Point, Point] {
@@ -208,9 +199,9 @@ export function createGarden(random: () => number = Math.random) {
 			}
 		},
 
-		/** `dt` counts frames of 1/60 s. */
-		step(dt: number) {
-			time += dt / 60;
+		/** `dt` counts frames of 1/60 s, and `now` is the time of the wind. */
+		step(dt: number, now = time + dt / 60) {
+			time = now;
 			for (const flower of flowers) {
 				const goal = wind(flower.x, time) * flower.tall * 0.085;
 				flower.speed += ((goal - flower.lean) * SPRING - flower.speed * BRAKE) * dt;

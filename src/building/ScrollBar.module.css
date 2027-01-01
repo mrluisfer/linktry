@@ -1,0 +1,79 @@
+.rail {
+	display: none;
+}
+
+/*
+ * With a finger the one of the system is better. With forced colors, without scripts or in a browser that cannot
+ * move ours with the page, it is the only one: its colors are in globals.css.
+ */
+@supports (animation-timeline: scroll(root)) {
+	@media (hover: hover) and (pointer: fine) and (scripting: enabled) and (forced-colors: none) {
+		:global(html):has(.rail) {
+			scrollbar-width: none;
+		}
+
+		/* A hand has all of its width to catch it. What shows is thinner, and fits beside the rooms. */
+		.rail {
+			position: fixed;
+			inset: 3px 0 3px auto;
+			z-index: 60;
+			display: block;
+			width: 16px;
+			touch-action: none;
+			user-select: none;
+		}
+
+		.rail[data-idle] {
+			visibility: hidden;
+		}
+	}
+}
+
+.bar {
+	position: relative;
+	height: 0;
+	will-change: transform;
+	animation: along linear both;
+	animation-timeline: scroll(root);
+}
+
+@keyframes along {
+	to {
+		transform: translateY(var(--free, 0));
+	}
+}
+
+/* The color of the text with the one of the page around: one of the two always stands out from what is behind. */
+.bar::before,
+.bar::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	transition:
+		clip-path 0.2s,
+		background-color 0.2s;
+}
+
+.bar::before {
+	background: var(--page);
+	clip-path: inset(0 1.5px 0 5.5px round 99px);
+}
+
+.bar::after {
+	background: var(--txt);
+	clip-path: inset(1.5px 3px 1.5px 7px round 99px);
+}
+
+.rail:hover .bar::before,
+.rail[data-held] .bar::before {
+	clip-path: inset(0 1.5px round 99px);
+}
+
+.rail:hover .bar::after,
+.rail[data-held] .bar::after {
+	clip-path: inset(1.5px 3px round 99px);
+}
+
+.rail[data-held] .bar::after {
+	background: var(--coral);
+}

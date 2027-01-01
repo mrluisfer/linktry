@@ -1,5 +1,6 @@
 import { Moonlight } from '@/building/Batwing.tsx';
 import styles from '@/building/Building.module.css';
+import { EavePaint } from '@/building/Eave.tsx';
 import { Floor } from '@/building/Floor.tsx';
 import { Footer } from '@/building/Footer.tsx';
 import { Garden } from '@/building/Garden.tsx';
@@ -26,10 +27,11 @@ export default async function Page() {
 	return (
 		<>
 			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+			<EavePaint />
 			<Roof site={content} />
 			<main className={styles.building}>
-				{content.floors.map((floor) => (
-					<Floor key={floor.id} floor={floor} site={content} github={github} />
+				{content.floors.map((floor, i) => (
+					<Floor key={floor.id} floor={floor} first={i === 0} site={content} github={github} />
 				))}
 			</main>
 			<Footer site={content} github={github} />

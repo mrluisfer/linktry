@@ -1,11 +1,111 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './open';
+import { arrive, open } from './open';
 
 const cloud = (page: Page) =>
 	page
 		.locator('[data-cloud]')
 		.first()
 		.evaluate((el) => getComputedStyle(el).animationPlayState);
+
+/** How each thing that the wind moves is turned, of those that show at this size. */
+const turns = (page: Page, where: '#rf' | '[data-exit]') =>
+	page
+		.locator(`${where} [data-joint]`)
+		.evaluateAll((all) =>
+			all
+				.filter((one) => one.getClientRects().length > 0)
+				.map((one) => getComputedStyle(one).transform)
+		);
+
+const toTheEnd = async (page: Page) => {
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await arrive(page);
+};
+
+/** All of them go on turning. */
+const expectWind = async (page: Page, where: '#rf' | '[data-exit]', different: number) => {
+	await expect.poll(async () => new Set(await turns(page, where)).size).toBeGreaterThan(different);
+	const before = await turns(page, where);
+	await expect
+		.poll(async () => (await turns(page, where)).filter((turn, i) => turn === before[i]).length)
+		.toBe(0);
+};
+
+const expectStill = async (page: Page, where: '#rf' | '[data-exit]') => {
+	await page.getByRole('button', { name: 'Pause motion' }).click();
+	// Firefox stops them a few frames later.
+	await page.waitForTimeout(300);
+	const still = await turns(page, where);
+	await page.waitForTimeout(400);
+	expect(await turns(page, where)).toEqual(still);
+};
+
+test.describe('the wind', () => {
+	test('sways the branches and the lanterns of the roof, each one in its own way, until the motion is paused', async ({
+		page
+	}) => {
+		await open(page);
+		await expectWind(page, '#rf', 6);
+		await expectStill(page, '#rf');
+	});
+
+	test('never changes the trip of two pieces at once: the page would stumble', async ({ page }) => {
+		await open(page);
+		const ends = () =>
+			page
+				.locator('#rf [data-joint]')
+				.evaluateAll((all) =>
+					all.flatMap((one) => one.getAnimations().map((trip) => trip.effect!.getTiming().duration))
+				);
+		await expect.poll(async () => (await ends()).length).toBeGreaterThan(6);
+		const all = (await ends()).filter((end) => Number(end) < 60_000);
+		expect(all.length).toBeGreaterThan(6);
+		expect(new Set(all).size).toBe(all.length);
+	});
+
+	test('sways the lanterns of the exit too', async ({ page }) => {
+		test.skip(page.viewportSize()!.width < 620, 'They do not fit on a phone.');
+		await open(page);
+		await toTheEnd(page);
+		await expectWind(page, '[data-exit]', 3);
+		await expectStill(page, '[data-exit]');
+	});
+
+	test('goes on for whoever comes back to the roof', async ({ page }) => {
+		await open(page);
+		await expectWind(page, '#rf', 6);
+		await toTheEnd(page);
+		// More than what they take to wake up.
+		await page.waitForTimeout(6500);
+		await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+		await arrive(page);
+		await expectWind(page, '#rf', 6);
+	});
+
+	test('takes what stands and what hangs to the same side', async ({ page }) => {
+		await open(page);
+		// For the same push, what hangs has to turn the other way, so that its free end goes to the right too.
+		const sides = (which: string) =>
+			page
+				.locator(which)
+				.evaluateAll((all: HTMLElement[]) => [
+					...new Set(all.map((one) => Math.sign(parseFloat(one.dataset.joint!))))
+				]);
+		expect(await sides('#rf [data-bough] > [data-joint]')).toEqual([1]);
+		expect(await sides('#rf [data-sign] [data-joint]')).toEqual([-1]);
+		expect(await sides('[data-exit] [data-joint]')).toEqual([-1]);
+	});
+
+	test('leaves all still for whoever asked for less motion', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page);
+		await page.waitForTimeout(1500);
+		expect((await turns(page, '#rf')).filter((turn) => turn !== 'none')).toEqual([]);
+		await toTheEnd(page);
+		await page.waitForTimeout(1500);
+		expect((await turns(page, '[data-exit]')).filter((turn) => turn !== 'none')).toEqual([]);
+	});
+});
 
 test('loops run only while visible and not paused', async ({ page }) => {
 	await open(page);
@@ -36,7 +136,6 @@ test('after a walk down the building the clouds go on from where they were', asy
 	const before = await clouds(page);
 	await page.locator('#b1').scrollIntoViewIfNeeded();
 	await expect.poll(() => cloud(page)).toBe('paused');
-	await expect(page.locator('[data-cloud]').first()).toBeHidden();
 	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
 	await expect.poll(() => cloud(page)).toBe('running');
 	const after = await clouds(page);
@@ -82,45 +181,21 @@ test('GSAP is not part of the first load', async ({ request }) => {
 	}
 });
 
-test('a tube of the sign cuts out when touched, then catches again', async ({ page }) => {
+test('the branches and the clouds stay painted out of the window, so they are there on the way back', async ({
+	page
+}) => {
 	await open(page);
-	const lit = page.locator('[data-lit]').first();
-	const light = () => lit.evaluate((el) => Number(getComputedStyle(el).opacity));
-	await lit.evaluate((el) => Promise.all(el.getAnimations().map((start) => start.finished)));
-	expect(await light()).toBe(1);
-	await page.locator('[data-letter]').first().click();
-	await page.waitForFunction(
-		() => Number(getComputedStyle(document.querySelector('[data-lit]')!).opacity) < 0.5
+	await page.evaluate(() =>
+		scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
 	);
-	await expect.poll(light).toBe(1);
-});
-
-test('each letter of the sign changes color on its own', async ({ page }) => {
-	await open(page);
-	const letters = page.locator('[data-letter]');
-	const colors = () =>
-		letters.evaluateAll((all) => all.map((el) => getComputedStyle(el).getPropertyValue('--tube')));
-	const before = await colors();
-	await letters.nth(1).click();
-	await expect.poll(async () => (await colors())[1]).not.toBe(before[1]);
-	const once = await colors();
-	expect(once.filter((color, i) => color !== before[i])).toHaveLength(1);
-	await letters.nth(1).click();
-	await expect.poll(async () => (await colors())[1]).not.toBe(once[1]);
-});
-
-test('every visit deals the sign other colors, never two in a row', async ({ page }) => {
-	const visits = new Set<string>();
-	for (let visit = 0; visit < 3; visit++) {
-		await page.goto('/');
-		const colors = await page
-			.locator('[data-letter]')
-			.evaluateAll((all) => all.map((el) => getComputedStyle(el).getPropertyValue('--tube')));
-		expect(colors.length).toBeGreaterThan(10);
-		expect(
-			colors.every((color, i) => /^#[0-9a-f]{6}$/.test(color) && color !== colors[i - 1])
-		).toBe(true);
-		visits.add(colors.join());
-	}
-	expect(visits.size).toBe(3);
+	await expect(page.locator('#rf')).toHaveAttribute('data-away');
+	const painted = await page
+		.locator('#rf')
+		.evaluate((roof) =>
+			[...roof.querySelectorAll('[data-bough], [data-cloud]')]
+				.filter((one) => one.getClientRects().length > 0)
+				.map((one) => getComputedStyle(one).visibility)
+		);
+	expect(painted.length).toBeGreaterThan(2);
+	expect(new Set(painted)).toEqual(new Set(['visible']));
 });

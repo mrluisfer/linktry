@@ -30,15 +30,17 @@ export function holdToGrab(element: HTMLElement, onGrab: (held: boolean) => void
 		},
 		{ signal, passive: true }
 	);
+	element.addEventListener('touchmove', (event) => held && event.preventDefault(), {
+		signal,
+		passive: false
+	});
+	// Chrome says nothing of the first 15 px in a touchmove: a swipe that starts slowly would look still.
 	element.addEventListener(
-		'touchmove',
-		(event) => {
-			const finger = event.touches[0]!;
-			if (held) event.preventDefault();
-			else if (Math.hypot(finger.clientX - from.x, finger.clientY - from.y) > STILL)
-				clearTimeout(timer);
+		'pointermove',
+		({ clientX, clientY }) => {
+			if (Math.hypot(clientX - from.x, clientY - from.y) > STILL) clearTimeout(timer);
 		},
-		{ signal, passive: false }
+		{ signal }
 	);
 	element.addEventListener('touchend', letGo, { signal });
 	element.addEventListener('touchcancel', letGo, { signal });

@@ -30,6 +30,10 @@
 	--pink: #ff9ad0;
 	--lime: #c6f135;
 	--gap: 10px;
+	/* What the first eave of the building takes of the first screen. */
+	--eave: 84px;
+	/* How wide it is. Its eaves need some sky at their sides to fly over. */
+	--building: 1240px;
 	--spring: linear(
 		0,
 		0.009,
@@ -60,24 +64,155 @@
 	);
 }
 
-/* By default the building is lit by the visitor's own clock: see src/lib/sky.ts */
+/* The corners of its roofs fly 70 px. It loses two columns of tiles at a time, so that they always meet. */
+@media (min-width: 1224px) and (max-width: 1379px) {
+	:root {
+		--building: 1188px;
+	}
+}
+
+@media (min-width: 1224px) and (max-width: 1327px) {
+	:root {
+		--building: 1136px;
+	}
+}
+
+@media (min-width: 1224px) and (max-width: 1275px) {
+	:root {
+		--building: 1084px;
+	}
+}
+
+/*
+ * The light of the hour. The clock only writes --arc: 0 as the sun or the moon rises, 1 as it sets (see
+ * arcAt() in src/lib/sky.ts). The rest comes from it, and as numbers, so they are worked out only once.
+ */
+@property --arc {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.5;
+}
+
+/* How high it is, from 0 to 1. */
+@property --light-height {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+/* Which side it comes from: -1 is the left, 1 the right. */
+@property --light-side {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+/* -1 while it goes up and 1 while it comes down, with nothing in between. */
+@property --light-turned {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+
+/* How much of the color of the horizon it has, from 0 to 1. */
+@property --light-low {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+/* The same, apart: only one of the two is over 0. */
+@property --dawn {
+	syntax: '<percentage>';
+	inherits: true;
+	initial-value: 0%;
+}
+
+@property --dusk {
+	syntax: '<percentage>';
+	inherits: true;
+	initial-value: 0%;
+}
+
+:root {
+	--light-height: sin(var(--arc) * 180deg);
+	--light-side: calc(cos(var(--arc) * 180deg) * -1);
+	--light-turned: clamp(-1, (var(--arc) - 0.4999) * 99999, 1);
+	--light-low: calc((1 - var(--light-height)) * (1 - var(--light-height)));
+	--dawn: calc(var(--light-low) * (1 - var(--light-turned)) * 50%);
+	--dusk: calc(var(--light-low) * (1 + var(--light-turned)) * 50%);
+	/* On a wall, from the roof down the side it comes from. */
+	--light-fall: radial-gradient(
+		90% 1200px at calc(50% + var(--light-side) * 50%) 0,
+		var(--beam),
+		rgb(255 255 255 / 0)
+	);
+}
+
+/*
+ * By default the building is lit by the visitor's own clock: see src/lib/sky.ts. Each color says how it is
+ * with the light up high, at dawn and at dusk. What goes inside of a gradient is never one of the mixed ones:
+ * it has a layer for each light, or its numbers worked out with rgb().
+ */
 [data-sky='day'] {
 	color-scheme: light;
 	--sky1: #2f86dc;
 	--sky-mid: #7cc0f3;
 	--sky-low: #cbe5f2;
 	--sky2: #ffe6c2;
-	--page: #ffe3b8;
-	--wall: #fffaf0;
+	--dawn1: #5b86d6;
+	--dawn2: #aab1e6;
+	--dawn3: #f9bfcb;
+	--dawn4: #ffdcb4;
+	--dusk1: #4672c4;
+	--dusk2: #c9a0bd;
+	--dusk3: #ffad74;
+	--dusk4: #ffd98c;
+	--page: color-mix(
+		in oklab,
+		color-mix(in oklab, #ffe3b8, #ffd6c6 var(--dawn)),
+		#ffd093 var(--dusk)
+	);
+	--wall: color-mix(
+		in oklab,
+		color-mix(in oklab, #fffaf0, #ffece6 var(--dawn)),
+		#ffeccd var(--dusk)
+	);
+	--far: color-mix(
+		in oklab,
+		color-mix(in oklab, #f3b98a, #eaa3a8 var(--dawn)),
+		#e8955c var(--dusk)
+	);
+	--near: color-mix(
+		in oklab,
+		color-mix(in oklab, #e88f64, #cd7685 var(--dawn)),
+		#c2603f var(--dusk)
+	);
+	--haze: color-mix(
+		in oklab,
+		color-mix(in oklab, #ffe6c2, #ffd9bd var(--dawn)),
+		#ffd28a var(--dusk)
+	);
+	--cloud: color-mix(in oklab, color-mix(in oklab, #fff, #ffe8e4 var(--dawn)), #ffe6c0 var(--dusk));
+	--cloud-shade: color-mix(
+		in oklab,
+		color-mix(in oklab, #a3bde0, #a79ecb var(--dawn)),
+		#ab8bb0 var(--dusk)
+	);
+	--cloud-base: calc(195 + 46 * var(--light-low)) calc(198 - 20 * var(--light-low))
+		calc(220 - 36 * var(--light-low));
+	--bloom: 255 calc(250 - 46 * var(--light-low)) calc(226 - 86 * var(--light-low));
+	--bloom-most: 0.66;
+	/* What the light leaves on the building, and on its edges. */
+	--beam: rgb(
+		255 calc(232 - 62 * var(--light-low)) calc(186 - 76 * var(--light-low)) /
+			calc(0.2 + 0.36 * var(--light-low))
+	);
+	--glint: rgb(
+		255 calc(255 - 62 * var(--light-low)) calc(255 - 124 * var(--light-low)) /
+			calc(0.14 + 0.5 * var(--light-low))
+	);
 	--txt: #1b1626;
-	--far: #f3b98a;
-	--near: #e88f64;
-	--cloud: #fff;
-	--cloud-shade: #a3bde0;
-	--cloud-base: #c3c6dc;
-	--bloom: rgb(255 250 226 / 0.62);
-	--steel: #3a3050;
-	--mast: #2b4fae;
 }
 
 [data-sky='night'] {
@@ -86,20 +221,68 @@
 	--sky-mid: #1f1a52;
 	--sky-low: #3f2a75;
 	--sky2: #6a3f92;
-	--page: #120c2e;
-	--wall: #2a2145;
+	--dawn1: #0c0d2b;
+	--dawn2: #2c1d5f;
+	--dawn3: #6c3679;
+	--dawn4: #b9566c;
+	--dusk1: #0d1638;
+	--dusk2: #25316d;
+	--dusk3: #59508f;
+	--dusk4: #ab7693;
+	--page: color-mix(
+		in oklab,
+		color-mix(in oklab, #120c2e, #1f1032 var(--dawn)),
+		#13173a var(--dusk)
+	);
+	--wall: color-mix(
+		in oklab,
+		color-mix(in oklab, #2a2145, #38244c var(--dawn)),
+		#2a2b52 var(--dusk)
+	);
+	--far: color-mix(
+		in oklab,
+		color-mix(in oklab, #2a1c5c, #4b2762 var(--dawn)),
+		#323272 var(--dusk)
+	);
+	--near: color-mix(
+		in oklab,
+		color-mix(in oklab, #1c1342, #2c1648 var(--dawn)),
+		#1d1d4e var(--dusk)
+	);
+	--haze: color-mix(
+		in oklab,
+		color-mix(in oklab, #6a3f92, #a9506e var(--dawn)),
+		#8a6496 var(--dusk)
+	);
+	--cloud: color-mix(
+		in oklab,
+		color-mix(in oklab, #8f8fd0, #c39ab6 var(--dawn)),
+		#a3a0d4 var(--dusk)
+	);
+	--cloud-shade: color-mix(
+		in oklab,
+		color-mix(in oklab, #1d1a48, #2e1c4e var(--dawn)),
+		#23265c var(--dusk)
+	);
+	--cloud-base: calc(61 + 36 * var(--light-low)) calc(42 + 10 * var(--light-low))
+		calc(108 + 4 * var(--light-low));
+	--bloom: calc(206 + 49 * var(--light-low)) calc(206 - 24 * var(--light-low))
+		calc(255 - 115 * var(--light-low));
+	--bloom-most: 0.3;
+	--beam: rgb(
+		calc(170 + 85 * var(--light-low)) calc(184 - 24 * var(--light-low))
+			calc(255 - 125 * var(--light-low)) / calc(0.2 + 0.04 * var(--light-low))
+	);
+	--glint: rgb(
+		calc(206 + 49 * var(--light-low)) calc(214 - 26 * var(--light-low))
+			calc(255 - 105 * var(--light-low)) / calc(0.3 + 0.2 * var(--light-low))
+	);
 	--txt: #fff1d9;
-	--far: #2a1c5c;
-	--near: #1c1342;
-	--cloud: #8f8fd0;
-	--cloud-shade: #1d1a48;
-	--cloud-base: #3d2a6c;
-	--bloom: rgb(206 206 255 / 0.2);
-	--steel: #b7a9d6;
-	--mast: #7390f2;
+	--moon-light: color-mix(in oklab, #fbfaff, #ffdca0 calc(var(--light-low) * 100%));
+	--moon-shade: color-mix(in oklab, #4b4a86, #9a4f5c calc(var(--light-low) * 100%));
 }
 
-/* Dawn and dusk are one fade of the whole window: see changeSky() in src/motion/preferences.ts */
+/* A change of sky is one fade of the whole window: see fade() in src/motion/preferences.ts */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 0.7s;
@@ -112,6 +295,14 @@
 /* What gets the focus stops above the panel, never behind it. */
 html {
 	scroll-padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + 80px);
+}
+
+/* The bar of the browser, where ours is not: see src/building/ScrollBar.tsx */
+@media (hover: hover) and (pointer: fine) {
+	html {
+		scrollbar-color: var(--txt) var(--page);
+		scrollbar-width: thin;
+	}
 }
 
 @media (min-width: 780px) {
@@ -152,17 +343,15 @@ body {
 	animation-play-state: paused !important;
 }
 
-/* A paused animation keeps its layer, and the browser sorts every layer on every frame. */
+/*
+ * A paused animation keeps its layer, and the browser sorts every layer on every frame. What has to go on from
+ * where it was keeps both. Never hide it instead: the browser forgets how it was painted, and it comes back to
+ * the window later than what is around.
+ */
 [data-away] .loop:not(.keep),
 [data-away] .loop::before,
 [data-away] .loop::after {
 	animation-name: none !important;
-}
-
-/* Without its animation it would start again. What has to go on from where it was hides instead: that
-   takes the layer away too. */
-[data-away] .keep {
-	visibility: hidden;
 }
 
 .glass {
@@ -184,7 +373,9 @@ body {
 	*,
 	*::before,
 	*::after {
-		transition-duration: 0.01ms !important;
+		/* Zero, not almost zero: with any time at all, Safari hands the light of the hour down one layer per
+		   frame, and the sun and the moon stay where they were. */
+		transition-duration: 0s !important;
 		transition-delay: 0s !important;
 	}
 }

@@ -1,0 +1,135 @@
+/* With the sun or the moon low, the petals take its gold: first the ones that look at it. */
+.bough {
+	--gold: calc(var(--light-low, 0) * 72%);
+	--pale: color-mix(in oklab, #fff3f5, #ffe0a8 var(--gold));
+	--mid: color-mix(in oklab, #ffd3de, #ffb58c var(--gold));
+	--deep: color-mix(in oklab, #f7a9c0, #ee7f78 var(--gold));
+	--heart: #b8234f;
+	--pollen: #ffd675;
+	--bark: #5f3c3e;
+	--bark-lit: #a8776a;
+	--bark-dark: #331b2b;
+	--stalk: #7d6a3e;
+	pointer-events: none;
+}
+
+:global([data-sky='night']) .bough {
+	--heart: #8d2461;
+	--pollen: #ffcf8a;
+	--bark-dark: #180e26;
+	--stalk: #54466a;
+}
+
+/* The closer to the lanterns, the warmer. Each piece works its own colors out. */
+:global([data-sky='night']) .limb {
+	--near: calc(var(--warm) * 100%);
+	--pale: color-mix(
+		in oklab,
+		color-mix(in oklab, #eed3f0, #ffcfb4 var(--gold)),
+		#ffe3cf var(--near)
+	);
+	--mid: color-mix(
+		in oklab,
+		color-mix(in oklab, #cf9fd0, #dd8f9f var(--gold)),
+		#f6b1a6 var(--near)
+	);
+	--deep: color-mix(in oklab, #9d6bae, #cb7580 var(--near));
+	--bark: color-mix(in oklab, #35233f, #4a2b34 var(--near));
+	--bark-lit: color-mix(in oklab, #6d5484, #b06c55 var(--near));
+}
+
+/* It shows nothing by itself. Not hidden: some browsers would not paint with it. */
+.paint {
+	position: absolute;
+	width: 0;
+	height: 0;
+}
+
+.bough {
+	position: absolute;
+}
+
+/* What it holds goes behind its own wood, and never behind the one that holds it all. */
+.limb {
+	position: absolute;
+	isolation: isolate;
+}
+
+.limb > .limb {
+	z-index: -1;
+}
+
+.limb > svg {
+	display: block;
+	width: 100%;
+	overflow: visible;
+}
+
+.pale {
+	fill: var(--pale);
+}
+
+.mid {
+	fill: var(--mid);
+}
+
+.deep {
+	fill: var(--deep);
+}
+
+.threads,
+.pollen {
+	fill: none;
+	stroke: var(--heart);
+	stroke-width: 0.5;
+	stroke-linecap: round;
+}
+
+.pollen {
+	stroke: var(--pollen);
+	stroke-width: 1.5;
+}
+
+.bark {
+	fill: var(--bark);
+}
+
+/* The side that looks at the sun or the moon is the one that shines. */
+.barkLit {
+	fill: var(--bark-lit);
+	translate: calc(var(--light-side, 0) * 2.4px) -1px;
+}
+
+.marks {
+	fill: none;
+	stroke: var(--bark-dark);
+	stroke-width: 1.3;
+	stroke-linecap: round;
+	opacity: 0.7;
+}
+
+.stalk {
+	fill: none;
+	stroke: var(--stalk);
+	stroke-width: 1.3;
+	stroke-linecap: round;
+}
+
+.cup {
+	fill: var(--stalk);
+}
+
+.barkDark {
+	fill: var(--bark-dark);
+}
+
+.bud {
+	fill: var(--heart);
+}
+
+.shine {
+	fill: none;
+	stroke: #ffc4cf;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}

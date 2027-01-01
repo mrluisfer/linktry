@@ -2,11 +2,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { open } from './open';
 
-for (const [theme, sky] of [
-	['light', 'day'],
-	['dark', 'night']
-] as const) {
-	test(`no accessibility violations at ${sky}`, async ({ page }) => {
+test.use({ timezoneId: 'America/Mexico_City' });
+
+const LIGHTS = { dawn: '12:05', noon: '18:30', dusk: '00:50' };
+
+// The light of each hour has its own walls, and everything has to be readable on all of them.
+for (const [theme, sky, light] of (['light', 'dark'] as const).flatMap((theme) =>
+	(['dawn', 'noon', 'dusk'] as const).map(
+		(light) => [theme, theme === 'light' ? 'day' : 'night', light] as const
+	)
+)) {
+	test(`no accessibility violations by ${sky}, with the light of ${light}`, async ({ page }) => {
+		await page.clock.setFixedTime(`2026-12-30T${LIGHTS[light]}:00Z`);
 		await page.addInitScript((value) => localStorage.setItem('linktry-theme', value), theme);
 		await open(page);
 		await expect(page.locator('html')).toHaveAttribute('data-sky', sky);

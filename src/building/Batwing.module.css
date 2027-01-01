@@ -3,11 +3,11 @@
 .flight {
 	position: absolute;
 	top: var(--y);
-	right: var(--x);
+	left: var(--x);
 	display: none;
 	width: calc(var(--moon) * 1.65);
 	aspect-ratio: 1;
-	translate: 50% -50%;
+	translate: -50% -50%;
 }
 
 /* Only at night, and only while it flies. */

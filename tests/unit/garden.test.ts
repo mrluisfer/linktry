@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { createGarden, LEAF, MOST_PETALS, plant, stem, wind } from '@/building/garden.ts';
+import { createGarden, LEAF, MOST_PETALS, plant, stem } from '@/building/garden.ts';
+import { wind } from '@/building/wind.ts';
 import { seeded } from '@/lib/random.ts';
 
 const garden = (width = 1200) => {

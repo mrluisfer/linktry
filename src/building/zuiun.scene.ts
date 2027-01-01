@@ -1,3 +1,5 @@
+import { isHigh } from '@/lib/sky.ts';
+import { readArc } from '@/motion/preferences.ts';
 import type { Scene } from '@/motion/scene.ts';
 import { waitTurn } from './turns.ts';
 import { CLOSER, planTrip, RATE, type Moment } from './zuiun-trip.ts';
@@ -6,9 +8,10 @@ import { CURLS } from './zuiun.ts';
 const WAITS = { first: [50, 160], again: [200, 500] } as const;
 
 /**
- * Now and then, a cloud crosses the window. The whole trip is known before it starts, so the graphics card
- * does it alone: moved from here on every frame, the browser would sort every layer of the page each time.
- * Only what moves inside of the drawing is painted from here, and it is slow.
+ * Now and then, with the sun or the moon high enough to pass in front of it, a cloud crosses the window. The
+ * whole trip is known before it starts, so the graphics card does it alone: moved from here on every frame,
+ * the browser would sort every layer of the page each time. Only what moves inside of the drawing is painted
+ * from here, and it is slow.
  */
 const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
 	// It is a surprise that moves: whoever asked for less motion does not get it.
@@ -47,7 +50,7 @@ const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
 		width = sky.clientWidth;
 		// It is in the middle of the disc by a `translate`, which its offset does not count.
 		const size = place.offsetWidth;
-		trip = planTrip(width, place.offsetLeft + size, size);
+		trip = planTrip(width, place.offsetLeft, size);
 		painted = -1;
 		const timing: KeyframeAnimationOptions = {
 			duration: (trip.length / RATE) * 1000,
@@ -119,7 +122,7 @@ const zuiun: Scene = (air, { reduced, onActive, onFrame }) => {
 
 	onFrame((dt) => {
 		if (flight.length === 0) {
-			if (!turn.take(dt)) return;
+			if (!turn.take(dt, isHigh(readArc()))) return;
 			air.append(place);
 			fly();
 		}

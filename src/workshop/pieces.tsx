@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react';
 import building from '@/building/Building.module.css';
 import floors from '@/building/Floor.module.css';
+import { Eave, EavePaint } from '@/building/Eave.tsx';
+import { Footer } from '@/building/Footer.tsx';
 import { Garden } from '@/building/Garden.tsx';
 import { Roof } from '@/building/Roof.tsx';
 import { RoomFrame } from '@/building/RoomFrame.tsx';
@@ -140,6 +142,39 @@ export const pieces: Piece[] = [
 			)
 		}))
 	),
-	{ id: 'roof', name: 'roof', group: 'Outside', show: ({ site }) => <Roof site={site} /> },
+	{
+		id: 'roof',
+		name: 'roof',
+		group: 'Outside',
+		show: ({ site }) => (
+			<>
+				<EavePaint />
+				<Roof site={site} />
+			</>
+		)
+	},
+	{
+		id: 'eave',
+		name: 'eave',
+		group: 'Outside',
+		show: () => (
+			<>
+				<EavePaint />
+				<Eave grand />
+			</>
+		)
+	},
+	{
+		id: 'exit',
+		name: 'exit',
+		group: 'Outside',
+		show: (props) => (
+			<>
+				<EavePaint />
+				<Footer {...props} />
+				<Garden />
+			</>
+		)
+	},
 	{ id: 'garden', name: 'garden', group: 'Outside', show: () => <Garden /> }
 ];

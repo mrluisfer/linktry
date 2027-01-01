@@ -13,103 +13,95 @@ test('the panel reaches every floor', async ({ page }) => {
 	}
 });
 
-const GUIDE = 'nav[aria-label="Floor guide"]';
-
-/** The signs of the antenna that are out: the whole sign shows, left of its circle. */
-async function unfolded(page: Page) {
-	return page.locator(`${GUIDE} [data-stop-sign]`).evaluateAll((stops) =>
-		stops.flatMap((stop, i) => {
-			const drawer = stop.querySelector(':scope > :last-child')!.getBoundingClientRect();
-			const sign = stop.querySelector(':scope > :last-child > *')!.getBoundingClientRect();
-			if (sign.left >= drawer.right) return [];
-			return [{ i, whole: sign.left >= 0 && sign.right < stop.getBoundingClientRect().left }];
-		})
-	);
+/** The sign of the roof: whose building it is, and that the visitor is welcome. */
+async function readSign(page: Page) {
+	const sign = page.locator('#rf [data-sign]');
+	await expect(page.locator('h1')).toHaveText(site.name);
+	await expect(page.locator('h1')).toBeInViewport({ ratio: 1 });
+	await expect(sign.getByText(site.welcome.en, { exact: true })).toBeInViewport({ ratio: 1 });
+	const lanterns = sign.locator('svg text');
+	expect((await lanterns.allTextContents()).join('')).toBe(site.welcome.jp);
+	for (const lantern of await lanterns.all()) await expect(lantern).toBeInViewport({ ratio: 1 });
 }
 
-test('the antenna shows only its circles until one is pointed at', async ({ page, isMobile }) => {
+test('the sign of the roof is on the first screen, over the building', async ({ page }) => {
 	await open(page);
-	const stops = page.locator(`${GUIDE} [data-stop-sign]`);
-	await expect(stops).toHaveCount(7);
-	expect(await unfolded(page)).toEqual([]);
-
-	await expect(stops.first()).toContainText(site.hello);
-	for (const [i, { sign, name, jp }] of site.floors.entries()) {
-		for (const part of [sign, ...name.split(': '), jp])
-			await expect(stops.nth(i + 1)).toContainText(part);
-	}
-
-	for (let i = 0; i < 7; i++) {
-		const box = (await stops.nth(i).boundingBox())!;
-		expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
-		if (isMobile) await stops.nth(i).tap();
-		else await stops.nth(i).hover();
-		await expect.poll(() => unfolded(page)).toEqual([{ i, whole: true }]);
-	}
-	expect(page.url()).not.toContain('#');
-
-	if (isMobile) await page.locator('h1').tap();
-	else await page.mouse.move(5, 5);
-	await expect.poll(() => unfolded(page)).toEqual([]);
+	await readSign(page);
+	const sign = (await page.locator('#rf [data-sign]').boundingBox())!;
+	const building = (await page.locator('main').boundingBox())!;
+	expect(sign.x).toBeGreaterThanOrEqual(0);
+	expect(sign.x + sign.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+	expect(sign.y + sign.height).toBeLessThan(building.y);
 });
 
-test('the arm of a sign starts where its border ends', async ({ page }) => {
-	await open(page);
-	const over = await page.locator(`${GUIDE} [data-stop-sign]`).evaluateAll((stops) =>
-		stops.map((stop) => {
-			const sign = stop.querySelector<HTMLElement>(':scope > span:last-child > span')!;
-			const arm = parseFloat(getComputedStyle(sign, '::after').left) + sign.clientLeft;
-			return Math.abs(Math.round(sign.offsetWidth - arm));
-		})
-	);
-	// While a sign slides its arm is painted over it: it would cross the border.
-	expect(over).toEqual([0, 0, 0, 0, 0, 0, 0]);
-});
-
-test('a floor on the antenna takes you there: a click, or a second tap', async ({
-	page,
-	isMobile
+test('the branches come up from behind the roof, one on each side, and never go in front of the sign', async ({
+	page
 }) => {
 	await open(page);
-	const station = page.locator(`${GUIDE} a`).filter({ hasText: 'Station' });
-	if (isMobile) {
-		await station.tap();
-		await expect(station).toHaveAttribute('data-open');
-		await station.tap();
-	} else await station.click();
-	await expect(page.locator('#b2')).toBeInViewport();
+	const places = await page.evaluate(() => {
+		const layer = (element: Element) => Number(getComputedStyle(element).zIndex) || 0;
+		const sign = document.querySelector('#rf [data-sign]')!;
+		const { left, right, bottom } = sign.getBoundingClientRect();
+		return [...document.querySelectorAll('#rf [data-bough]')]
+			.filter((bough) => bough.getClientRects().length > 0)
+			.map((bough) => {
+				const box = bough.getBoundingClientRect();
+				return {
+					behind: layer(bough) < 0 && layer(sign) > 0,
+					// Its lower end is under the ridge, on which the sign stands.
+					born: box.bottom > bottom + 20,
+					side: box.left + box.width / 2 < (left + right) / 2 ? 'left' : 'right'
+				};
+			});
+	});
+	expect(places).toEqual([
+		{ behind: true, born: true, side: 'left' },
+		{ behind: true, born: true, side: 'right' }
+	]);
 });
 
-test('the antenna answers to the keyboard', async ({ page }) => {
+test('while the moon is high, neither the sign nor the branches cover it', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('linktry-theme', 'dark'));
 	await open(page);
-	const me = page.locator(`${GUIDE} button`);
-	await page.keyboard.press('Tab');
-	await me.focus();
-	await expect(me).toHaveAttribute('aria-expanded', 'true');
-	await expect.poll(() => unfolded(page)).toEqual([{ i: 0, whole: true }]);
-	await page.keyboard.press('Escape');
-	await expect(me).toHaveAttribute('aria-expanded', 'false');
-	await expect.poll(() => unfolded(page)).toEqual([]);
-	await page.keyboard.press('Enter');
-	await expect(me).toHaveAttribute('aria-expanded', 'true');
-
-	const studio = page.locator(`${GUIDE} a`).first();
-	await studio.focus();
-	await expect.poll(() => unfolded(page)).toEqual([{ i: 1, whole: true }]);
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/#f4$/);
+	// From a sixth to five sixths of its way: see isHigh().
+	for (const arc of [1 / 6, 0.3, 0.5, 0.7, 5 / 6]) {
+		const covered = await page.evaluate(async (arc) => {
+			const root = document.documentElement;
+			root.style.setProperty('--arc', String(arc));
+			await new Promise(requestAnimationFrame);
+			await Promise.all(root.getAnimations().map(({ finished }) => finished));
+			const moon = document.querySelector('[data-moon]')!.getBoundingClientRect();
+			const sign = document.querySelector('#rf [data-sign]')!.getBoundingClientRect();
+			const middle = { x: moon.x + moon.width / 2, y: moon.y + moon.height / 2 };
+			const blossoms = [...document.querySelectorAll('#rf [data-bough] use')].filter((one) => {
+				const { x, y, width, height } = one.getBoundingClientRect();
+				// The branches of the other sizes of window are not on the page.
+				if (width === 0) return false;
+				const away = Math.hypot(x + width / 2 - middle.x, y + height / 2 - middle.y);
+				return away < moon.width * 0.45 + width / 2;
+			});
+			if (blossoms.length > 0) return blossoms.length;
+			const wood = [...document.querySelectorAll<SVGPathElement>('#rf [data-bough] svg > path')];
+			return Array.from({ length: 16 }, (_, i) => (i / 8) * Math.PI).filter((angle) => {
+				const x = moon.x + (moon.width / 2) * (1 + Math.cos(angle) * 0.9);
+				const y = moon.y + (moon.height / 2) * (1 + Math.sin(angle) * 0.9);
+				return (
+					(x > sign.left && x < sign.right && y > sign.top) ||
+					wood.some((shape) =>
+						shape.isPointInFill(new DOMPoint(x, y).matrixTransform(shape.getScreenCTM()!.inverse()))
+					)
+				);
+			}).length;
+		}, arc);
+		expect(covered, `at ${arc.toFixed(2)} of its way`).toBe(0);
+	}
 });
 
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
-	test('the signs of the antenna are already out', async ({ page }) => {
+	test('the sign of the roof says the same', async ({ page }) => {
 		await page.goto('/');
-		for (const { name } of site.floors) {
-			await expect(
-				page.locator(GUIDE).getByText(name.split(': ')[0]!, { exact: true })
-			).toBeInViewport({ ratio: 0 });
-		}
-		expect(await unfolded(page)).toHaveLength(7);
+		await readSign(page);
 	});
 });
 

@@ -1,7 +1,9 @@
 import { seeded } from '@/lib/random.ts';
 import type { Scene } from '@/motion/scene.ts';
 import { LAWN, paintGarden, STEM, type Stamp } from './garden-paint.ts';
-import { along, createGarden, LEAF, stem, wind, type Flower, type Point } from './garden.ts';
+import { along, createGarden, LEAF, stem, type Flower, type Point } from './garden.ts';
+import { windTime } from './wind-clock.ts';
+import { wind } from './wind.ts';
 
 /** How much of the garden is lawn: the panel floats over it. The same number is in Garden.module.css. */
 const SOIL = 64;
@@ -169,7 +171,7 @@ const garden: Scene = (root, { onFrame }) => {
 	onFrame((dt) => {
 		if (!width) return;
 		feel();
-		model.step(dt);
+		model.step(dt, windTime());
 		draw();
 	});
 

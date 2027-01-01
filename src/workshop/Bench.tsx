@@ -10,6 +10,8 @@ type Entry = { id: string; name: string; group: string };
 const WIDTHS = { 'Small phone': 320, Phone: 390, Tablet: 768, Desktop: 1280 } as const;
 const ZOOMS = { '1x': 1, '2x': 2, '4x': 4 } as const;
 const SKIES = { Day: 'day', Night: 'night' } as const;
+/** How much of its way the light has done: see arcAt(). */
+const ARCS = { Rising: 0.06, High: 0.5, Setting: 0.94 } as const;
 
 /**
  * A window with one piece inside. It is a page of its own, so at the width of a phone the piece
@@ -20,11 +22,13 @@ export function Bench({ pieces, shown }: { pieces: Entry[]; shown: Entry }) {
 	const [width, setWidth] = useState<number>(WIDTHS.Desktop);
 	const [zoom, setZoom] = useState<number>(1);
 	const [sky, setSky] = useState<Sky>('day');
+	const [arc, setArc] = useState<number>(ARCS.High);
 
 	const dress = () => {
 		const page = frame.current?.contentDocument?.documentElement;
 		if (!page) return;
 		page.dataset.sky = sky;
+		page.style.setProperty('--arc', String(arc));
 		page.style.zoom = String(zoom);
 	};
 	// The page inside belongs to nobody's React here: its light and its zoom are set by hand.
@@ -55,6 +59,7 @@ export function Bench({ pieces, shown }: { pieces: Entry[]; shown: Entry }) {
 					<Choice name="Width" options={WIDTHS} value={width} onChange={setWidth} />
 					<Choice name="Zoom" options={ZOOMS} value={zoom} onChange={setZoom} />
 					<Choice name="Light" options={SKIES} value={sky} onChange={setSky} />
+					<Choice name="Hour" options={ARCS} value={arc} onChange={setArc} />
 					<a href={`/workshop/${shown.id}`} target="_blank" rel="noreferrer">
 						Open alone
 					</a>

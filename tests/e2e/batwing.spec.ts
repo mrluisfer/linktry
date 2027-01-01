@@ -15,6 +15,8 @@ async function visit(page: Page, time: string) {
 	});
 	await page.clock.install({ time });
 	await open(page);
+	// The page is awake when the scene of the cloud takes it out of the sky. Before that, nobody follows the hour.
+	await expect(page.locator('[data-trip]')).toHaveCount(0);
 }
 
 /** Skips a while, then looks at the sky for some seconds. */
@@ -70,7 +72,8 @@ test('some nights a ship stops in front of the moon and leaves', async ({ page }
 	}
 	expect(await flying(page)).toBe(0);
 	expect(stopped).toBeGreaterThanOrEqual(2800);
-	expect(stopped).toBeLessThan(4500);
+	// The lower the moon, the shorter the climb, and the slower its last pixels.
+	expect(stopped).toBeLessThan(4900);
 	// Meanwhile the moon lights the whole page, and then the page gets its own light back.
 	expect(brightest).toBe(1);
 	await expect(page.locator('[data-moonlight]')).toBeHidden();
@@ -134,9 +137,18 @@ test('by day it never flies, and the light of day sends it home', async ({ page 
 	await expect(page.locator('[data-moonlight]')).toBeHidden();
 });
 
+test('with the moon still low, behind the sign, it does not come', async ({ page }) => {
+	// Ten past seven.
+	await visit(page, '2026-12-30T01:10:00Z');
+	await wait(page, 600_000);
+	expect(await flying(page)).toBe(0);
+});
+
 test('with reduced motion it stays home', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await visit(page, NIGHT);
+	await page.addInitScript(() => (Math.random = () => 0));
+	await page.clock.install({ time: NIGHT });
+	await open(page);
 	await wait(page, 600_000);
 	expect(await flying(page)).toBe(0);
 });

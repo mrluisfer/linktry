@@ -1,0 +1,23 @@
+/*
+ * Bare concrete, as poured: the joints between its panels and the holes that the molds left. Each joint and each
+ * hole has a dark side and a bright one, which is what makes them go in. It has no color of its own: it goes over that of the building.
+ */
+.wall {
+	--joint: rgb(74 44 40 / 0.16);
+	--lip: rgb(255 255 255 / 0.85);
+	--tone: rgb(120 74 60 / 0.035);
+	background:
+		radial-gradient(circle at 50% calc(50% - 0.6px), var(--joint) 2.4px, #0000 3px) 50% 100% /
+			77.5px 60px,
+		radial-gradient(circle at 50% calc(50% + 0.9px), var(--lip) 2.6px, #0000 3.2px) 50% 100% /
+			77.5px 60px,
+		linear-gradient(90deg, var(--joint) 1.5px, var(--lip) 0 3px, #0000 0) 50% 100% / 155px 100%,
+		linear-gradient(var(--joint) 1.5px, var(--lip) 0 3px, #0000 0) 50% 100% / 100% 120px,
+		linear-gradient(90deg, var(--tone) 50%, #0000 0) 50% 100% / 310px 240px;
+}
+
+:global([data-sky='night']) .wall {
+	--joint: rgb(8 4 24 / 0.42);
+	--lip: rgb(168 156 232 / 0.13);
+	--tone: rgb(150 140 220 / 0.035);
+}

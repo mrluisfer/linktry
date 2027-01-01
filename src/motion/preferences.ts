@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { MOTION_KEY, SOUND_KEY, THEME_KEY, VOLUME_KEY } from '@/lib/boot-script.ts';
 import type { Loudness } from '@/ui/Volume.tsx';
-import { skyFor, untilNextSky, type Sky, type Theme } from '@/lib/sky.ts';
+import { arcAt, hourAsked, skyFor, type Theme } from '@/lib/sky.ts';
 
 export type Motion = 'running' | 'paused';
 export type Sound = 'on' | 'off';
@@ -38,29 +38,49 @@ export function useTheme(): [Theme, (next: Theme) => void] {
 	return [useSyncExternalStore(theme.subscribe, theme.read, () => 'auto'), theme.write];
 }
 
-/** One sky fades into the other. The graphics card does it, so not even a slow phone stumbles. */
-function changeSky(next: Sky) {
-	const paint = () => {
-		document.documentElement.dataset.sky = next;
-	};
+/** How much of its way across the sky the light has done, from 0 to 1: see arcAt(). */
+export const readArc = () =>
+	Number(document.documentElement.style.getPropertyValue('--arc') || 0.5);
+
+function hourNow(): number {
+	const now = new Date();
+	const asked = process.env.NODE_ENV === 'production' ? undefined : hourAsked(location.search);
+	return asked ?? now.getHours() + now.getMinutes() / 60;
+}
+
+/** One light fades into the other. The graphics card does it, so not even a slow phone stumbles. */
+function fade(paint: () => void) {
 	const calm = !isMotionRunning() || matchMedia('(prefers-reduced-motion: reduce)').matches;
 	if (calm || !('startViewTransition' in document)) paint();
 	// A hidden tab, or a second change on its heels, skips the fade: the sky changes all the same.
 	else document.startViewTransition(paint).ready.catch(() => {});
 }
 
-/** Keeps the sky right while the page stays open: a new choice, a sunset, a device that goes dark. */
+/**
+ * Keeps the light right while the page stays open: a new choice, a minute more, a device that goes dark. In a
+ * minute the disc moves less than two pixels, so it only takes a fade to change of sky or of side.
+ */
 export function followSky(): () => void {
+	const root = document.documentElement;
 	const dark = matchMedia('(prefers-color-scheme: dark)');
-	let shown = document.documentElement.dataset.sky;
+	let shown = root.dataset.sky;
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const look = () => {
-		const now = new Date();
-		const next = skyFor(theme.read(), now.getHours(), dark.matches);
-		if (next !== shown) changeSky(next);
-		shown = next;
+		const hour = hourNow();
+		const sky = skyFor(theme.read(), hour, dark.matches);
+		const arc = arcAt(hour);
+		const move = () => root.style.setProperty('--arc', String(arc));
+		const crosses = arc < 0.5 !== readArc() < 0.5 && scrollY < innerHeight;
+		if (sky !== shown)
+			fade(() => {
+				root.dataset.sky = sky;
+				move();
+			});
+		else if (crosses) fade(move);
+		else move();
+		shown = sky;
 		clearTimeout(timer);
-		timer = setTimeout(look, untilNextSky(now) + 1000);
+		timer = setTimeout(look, 60_000 - (Date.now() % 60_000) + 50);
 	};
 	look();
 	const forget = theme.subscribe(look);

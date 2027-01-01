@@ -1,0 +1,124 @@
+.bar {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: 34px;
+	background: #3a3658;
+	cursor: default;
+	user-select: none;
+}
+
+/* In this font the @ touches the letters beside it: it needs some air. */
+.name {
+	font-size: 14px;
+	line-height: 1;
+	letter-spacing: 0.05em;
+	white-space: nowrap;
+}
+
+.buttons {
+	display: flex;
+}
+
+.button {
+	display: grid;
+	place-items: center;
+}
+
+.icon {
+	fill: none;
+	stroke: currentColor;
+}
+
+/* ---------- Windows: flat, up to the corner, and each one lights up alone ---------- */
+
+[data-system='windows'] .name {
+	flex: 1;
+	padding-left: 16px;
+}
+
+[data-system='windows'] .buttons {
+	height: 100%;
+	color: var(--cream);
+}
+
+[data-system='windows'] .button {
+	width: 46px;
+}
+
+@media (hover: hover) {
+	[data-system='windows'] .button:hover {
+		background: rgb(255 255 255 / 0.1);
+	}
+
+	[data-system='windows'] .button[data-window-button='close']:hover {
+		background: #c42b1c;
+		color: #fff;
+	}
+}
+
+[data-system='windows'] .button:active {
+	background: rgb(255 255 255 / 0.06);
+}
+
+[data-system='windows'] .button[data-window-button='close']:active {
+	background: #b3271a;
+	color: #fff;
+}
+
+/* ---------- Mac: three lights, and the mouse near any of them shows what all of them do ---------- */
+
+[data-system='mac'] .name {
+	position: absolute;
+	left: 50%;
+	translate: -50%;
+}
+
+[data-system='mac'] .buttons {
+	gap: 8px;
+	padding: 8px 14px;
+}
+
+[data-system='mac'] .button {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--light);
+	color: var(--mark);
+}
+
+[data-system='mac'] .button[data-window-button='close'] {
+	--light: #ff5f57;
+	--mark: #7a0c06;
+}
+
+[data-system='mac'] .button[data-window-button='minimize'] {
+	--light: #febc2e;
+	--mark: #8a5300;
+}
+
+[data-system='mac'] .button[data-window-button='maximize'] {
+	--light: #28c840;
+	--mark: #0b5c16;
+}
+
+[data-system='mac'] .icon {
+	stroke-width: 1.4;
+	opacity: 0;
+}
+
+[data-system='mac'] .button[data-window-button='maximize'] .icon {
+	fill: currentColor;
+	stroke: none;
+}
+
+@media (hover: hover) {
+	[data-system='mac'] .buttons:hover .icon {
+		opacity: 1;
+	}
+}
+
+[data-system='mac'] .button:active {
+	background: color-mix(in srgb, var(--light), #000 22%);
+}

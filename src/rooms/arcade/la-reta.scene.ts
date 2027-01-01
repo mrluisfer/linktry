@@ -419,7 +419,7 @@ const laReta: Scene = (root, { gsap, reduced, onFrame, onActive }) => {
 		ball = throwTo(gloves, spot);
 		chore = null;
 		buzz(12);
-		stadium.kick(force(ball));
+		stadium.giveBack(force(ball));
 		squash(true);
 		setMood('happy', 0.9);
 	};

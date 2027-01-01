@@ -66,6 +66,37 @@
 	margin-top: 12px;
 }
 
+.apart {
+	position: relative;
+	white-space: nowrap;
+}
+
+/* Room for a finger, with the logo inside. */
+.apart::after {
+	content: '';
+	position: absolute;
+	inset: -13px -10px -13px -2.2em;
+}
+
+.arrow {
+	display: inline-block;
+	margin-left: 0.3em;
+	transition: translate 0.5s var(--spring);
+}
+
+/* In the narrowest rooms there is only space for the name. */
+@container (max-width: 159px) {
+	.arrow {
+		display: none;
+	}
+}
+
+@media (hover: hover) {
+	.apart:hover .arrow {
+		translate: 5px;
+	}
+}
+
 .cover::after {
 	content: '';
 	position: absolute;

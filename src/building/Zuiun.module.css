@@ -1,19 +1,23 @@
 .air {
-	--rim: #fff6e9;
-	--pale: #ffd2c0;
-	--warm: #ff9f8d;
-	--deep: #e8596c;
+	--line: #dd6b0c;
+	--curl: #f48c12;
+	--shade: #ffa01f;
+	--gold: #ffc51c;
+	--yellow: #ffe038;
+	--shine: #fff4a3;
 	position: absolute;
 	inset: 0;
 	pointer-events: none;
 }
 
-/* The same dawn, with the light of the moon. */
+/* As yellow by night, with less light on it. */
 :global([data-sky='night']) .air {
-	--rim: #f1e8ff;
-	--pale: #f0b7dc;
-	--warm: #b46fc4;
-	--deep: #5d3a9c;
+	--line: #a3440f;
+	--curl: #d87314;
+	--shade: #e5851b;
+	--gold: #f3b022;
+	--yellow: #fbd040;
+	--shine: #ffea9a;
 }
 
 /* It hangs from the same point as the sun and the moon: --x and --y are those of the sky. At this size it
@@ -21,10 +25,10 @@
 .trip {
 	position: absolute;
 	top: var(--y);
-	right: var(--x);
+	left: var(--x);
 	width: calc(var(--moon) * 2);
 	aspect-ratio: 200 / 140;
-	translate: 50% -50%;
+	translate: -50% -50%;
 }
 
 .zuiun {
@@ -71,30 +75,35 @@
 }
 
 .edge,
-.rim,
-.spiral {
-	fill: var(--rim);
+.line {
+	fill: var(--line);
 }
 
-.pale {
-	fill: var(--pale);
+.shade {
+	fill: var(--shade);
 }
 
-.warm {
-	fill: var(--warm);
+.gold {
+	fill: var(--gold);
 }
 
-.deep {
-	fill: var(--deep);
+.yellow {
+	fill: var(--yellow);
+}
+
+.shine {
+	fill: var(--shine);
 }
 
 /* Cut paper: every color is the paper, but for the spirals and a line around each curl. */
 .dark {
 	--paper: #1b1626;
-	--rim: var(--paper);
-	--pale: var(--paper);
-	--warm: var(--paper);
-	--deep: var(--paper);
+	--line: var(--paper);
+	--curl: var(--light);
+	--shade: var(--paper);
+	--gold: var(--paper);
+	--yellow: var(--paper);
+	--shine: var(--paper);
 	--light: #ffe6b5;
 	opacity: 0;
 	visibility: hidden;
@@ -111,5 +120,5 @@
 }
 
 .spiral {
-	fill: var(--light, var(--rim));
+	fill: var(--curl);
 }

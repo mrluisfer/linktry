@@ -1,17 +1,21 @@
-import { NEONS } from '@/building/neons.ts';
 import { SUNRISE, SUNSET, THEMES } from './sky.ts';
 
 export const THEME_KEY = 'linktry-theme';
 export const MOTION_KEY = 'linktry-motion';
 export const SOUND_KEY = 'linktry-sound';
 export const VOLUME_KEY = 'linktry-volume';
-/** Letters of the sign that get a color of their own. A longer name repeats them. */
-export const TUBES = 24;
+
+/** Only while working on the site: same rule as hourAsked(). */
+const ASKED =
+	process.env.NODE_ENV === 'production'
+		? ''
+		: `
+		var asked = new URLSearchParams(location.search).get('hour');
+		if (asked && asked >= 0 && asked < 24) hour = Number(asked);`;
 
 /**
- * Runs in <head> before the first paint, so nobody sees the wrong sky or a loop they asked to
- * stop, and the sign lights up with other colors on every visit, never the same one twice in a row.
- * It is plain text on purpose: it cannot wait for any other script. Same rule as skyFor().
+ * Runs in <head> before the first paint, so nobody sees the wrong sky or a loop they asked to stop.
+ * It is plain text on purpose: it cannot wait for any other script. Same rules as skyFor() and arcAt().
  */
 export const BOOT_SCRIPT = `(function () {
 	var root = document.documentElement, saved = {};
@@ -25,17 +29,14 @@ export const BOOT_SCRIPT = `(function () {
 	root.dataset.volume = /^([0-9]|[1-9][0-9]|100)$/.test(saved.volume) ? saved.volume : '100';
 	try {
 		var theme = ${JSON.stringify(THEMES)}.indexOf(saved.theme) < 0 ? 'auto' : saved.theme;
-		var hour = new Date().getHours();
-		var dark = theme === 'auto' ? hour >= ${SUNSET} || hour < ${SUNRISE} : theme === 'dark' ||
+		var now = new Date(), hour = now.getHours() + now.getMinutes() / 60;${ASKED}
+		var late = hour >= ${SUNSET} || hour < ${SUNRISE};
+		root.style.setProperty('--arc', late ? ((hour + ${24 - SUNSET}) % 24) / ${24 - SUNSET + SUNRISE} : (hour - ${SUNRISE}) / ${SUNSET - SUNRISE});
+		var dark = theme === 'auto' ? late : theme === 'dark' ||
 			(theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
 		root.dataset.theme = theme;
 		root.dataset.sky = dark ? 'night' : 'day';
 		var calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'paused' : 'running';
 		root.dataset.motion = saved.motion === 'paused' || saved.motion === 'running' ? saved.motion : calm;
 	} catch (e) {}
-	var neons = ${JSON.stringify(NEONS)}, last = Math.floor(Math.random() * neons.length);
-	for (var i = 0; i < ${TUBES}; i++) {
-		last = (last + 1 + Math.floor(Math.random() * (neons.length - 1))) % neons.length;
-		root.style.setProperty('--tube-' + i, neons[last]);
-	}
 })();`;

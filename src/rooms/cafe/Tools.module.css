@@ -1,0 +1,94 @@
+/* Over the card, wherever it is left. On a phone there is no room below it, so they go up one side. */
+.tools {
+	position: absolute;
+	right: 10px;
+	bottom: 12px;
+	z-index: 7;
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 5px;
+	pointer-events: none;
+}
+
+.key {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 99px;
+	background: var(--cream);
+	/* The card below has the same color. */
+	box-shadow:
+		0 0 0 1px rgb(27 22 38 / 0.14),
+		0 4px 12px rgb(27 22 38 / 0.32);
+	color: var(--ink);
+	pointer-events: auto;
+	transition: scale 0.5s var(--spring);
+}
+
+.key:active {
+	scale: 0.9;
+}
+
+.key[aria-pressed='true'] {
+	background: var(--ink);
+	color: var(--cream);
+}
+
+.icon {
+	width: 22px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* Its border is the one of the key, so each color stands out on any of the two. */
+.ink {
+	width: 24px;
+	height: 24px;
+	border: 2.5px solid currentColor;
+	border-radius: 99px;
+}
+
+@media (min-width: 780px) {
+	/* From the bottom up: in a narrow room the second row goes over the first, and the pencil stays. */
+	.tools {
+		position: static;
+		flex-flow: row wrap-reverse;
+		margin-top: auto;
+	}
+
+	.tools ~ [data-caption] {
+		margin-top: 12px;
+	}
+}
+
+/* Three in a row also where the room is the narrowest. */
+@media (min-width: 780px) and (max-width: 1023px) {
+	.tools {
+		margin-inline: -8px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.out {
+		animation: out 0.45s var(--spring) backwards;
+		animation-delay: calc((var(--order) - 1) * 35ms);
+	}
+}
+
+@keyframes out {
+	from {
+		opacity: 0;
+		transform: scale(0.4);
+	}
+}
+
+/* Nothing answers to it. */
+@media (scripting: none) {
+	.tools {
+		display: none;
+	}
+}

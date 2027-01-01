@@ -1,64 +1,61 @@
+/* The eave of the building, which comes next, goes over its last --eave. */
 .roof {
 	position: relative;
 	isolation: isolate;
-	display: flex;
-	align-items: end;
-	min-height: max(100svh, 800px);
-	padding-top: 236px;
+	display: grid;
+	align-content: end;
+	justify-items: center;
+	min-height: max(100svh, 760px);
+	padding: 220px 0 var(--eave);
 	overflow: clip;
 }
 
-/* The edge of the roof: everything on it has somewhere to stand. */
-.roof::after {
-	content: '';
-	position: absolute;
-	bottom: 0;
-	left: 50%;
-	width: min(100%, 1240px);
-	height: 16px;
-	translate: -50%;
-	border-top: 4px solid color-mix(in srgb, var(--txt) 26%, var(--wall));
-	background: var(--wall);
-}
-
-/* Sign, antenna and steel share one grid, so the steel always reaches what it holds. */
-.deck {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	row-gap: 34px;
-	width: min(100% - 28px, 1216px);
-	margin: 0 auto;
-}
-
-.deck > h1 {
-	grid-area: 1 / 1;
-}
-
-.deck > nav {
-	grid-area: 2 / 1;
-	justify-self: end;
-	width: min(100%, 540px);
-}
-
-/* The mast, second, and the truss, first, run behind both. */
-.deck > div {
-	grid-area: 1 / 1 / 3;
-}
-
-.truss {
+/* From the back to the front: the sky, the branches, the ridge and the sign. */
+.top {
 	position: relative;
-	z-index: -1;
-	margin: 30px 98px 0 14px;
-	background: var(--steel);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M0 0v64M64 0v64' stroke-width='6'/%3E%3Cpath d='m0 0 64 64M64 0 0 64M0 1.500h64'/%3E%3C/svg%3E")
-		0 0 / 64px 64px round;
 }
 
-/* On a phone it stands behind the signs too: fewer bars, so they read at once. */
-@media (max-width: 1023px) {
-	.truss {
-		mask-size: 124px 124px;
-		opacity: 0.34;
+.bough,
+.slim {
+	/* With little sky they stay lower: the sun and the moon go right over them. */
+	--low: calc(clamp(0px, 900px - 100svh, 40px) + clamp(0px, 720px - 100svh, 32px));
+	position: absolute;
+	bottom: calc(-78px - var(--low));
+	z-index: -1;
+}
+
+/* They are born in the window, and those of a wide one no farther than 400 px from the middle. */
+.bough {
+	--far: min(700px, 50vw + 270px);
+	display: none;
+	width: 600px;
+}
+
+.slim {
+	--far: 195px;
+	width: 200px;
+}
+
+.left {
+	left: calc(50% - var(--far));
+}
+
+.right {
+	right: calc(50% - var(--far));
+}
+
+.ridge {
+	position: relative;
+	max-width: var(--building);
+}
+
+@media (min-width: 780px) {
+	.bough {
+		display: block;
+	}
+
+	.slim {
+		display: none;
 	}
 }
 
@@ -68,34 +65,11 @@
 		min-height: 620px;
 		padding-top: 0;
 	}
-
-	.deck {
-		grid-template-columns: minmax(0, 1fr) 318px;
-		grid-template-rows: 1fr 88px;
-		gap: 0 34px;
-	}
-
-	.deck > h1 {
-		align-self: end;
-	}
-
-	.deck > nav {
-		grid-area: 1 / 2 / 3;
-		align-self: end;
-	}
-
-	.deck > .truss {
-		grid-area: 2 / 1;
-		margin: 0 14px;
-	}
-
-	.deck > div:not(.truss) {
-		grid-area: 1 / 2 / 3;
-	}
 }
 
-@media (min-width: 1280px) {
-	.deck {
-		grid-template-columns: minmax(0, 1fr) 336px;
+/* It ends where the corners of the eave begin to come down. */
+@media (min-width: 1224px) {
+	.ridge {
+		max-width: calc(var(--building) - 148px);
 	}
 }

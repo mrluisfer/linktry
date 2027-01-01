@@ -1,0 +1,29 @@
+.cream {
+	fill: #fff3dc;
+}
+
+.red {
+	fill: #dd4a30;
+}
+
+/* Somebody lights them as the sun goes down, and puts them out once it is up. */
+.night {
+	opacity: calc(0.9 * var(--light-low, 0));
+}
+
+:global([data-sky='night']) .night {
+	opacity: 1;
+}
+
+:global([data-sky='night']) .day {
+	opacity: 0;
+}
+
+/* The side that looks away from the sun is the dark one. */
+.left {
+	stop-opacity: calc(0.5 + 0.22 * var(--light-side, 0));
+}
+
+.right {
+	stop-opacity: calc(0.5 - 0.22 * var(--light-side, 0));
+}

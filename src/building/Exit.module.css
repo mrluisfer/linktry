@@ -1,0 +1,237 @@
+/* Down to the lawn of Garden.module.css, 64 px tall at the foot of its 260, and a little into it. */
+.exit {
+	--stone: #cfc8dc;
+	--jamb: #8f87ab;
+	--groove: #8d84a6;
+	--ridge: rgb(255 255 255 / 0.8);
+	--paper: #fff3dc;
+	--cast: 0.4;
+	--lit: 0;
+	position: absolute;
+	inset: 0 0 -200px;
+	z-index: -1;
+	pointer-events: none;
+}
+
+:global([data-sky='night']) .exit {
+	--stone: #5d5783;
+	--jamb: #37325c;
+	--groove: #37325c;
+	--ridge: rgb(186 176 240 / 0.34);
+	--paper: #ffdb95;
+	--cast: 0.55;
+	--lit: 1;
+}
+
+/*
+ * It begins 28 px higher, so its shadow meets the one of the building, and the cut hides that part. Over the
+ * concrete: the plants keep the light from its foot, and the sky leaves more of it on one side.
+ */
+.facade {
+	position: absolute;
+	inset: -28px 0 0 50%;
+	width: min(100%, var(--building));
+	translate: -50%;
+	background-color: var(--wall);
+	/* The same light as the rest of the building: see Building.module.css. */
+	box-shadow:
+		inset calc(var(--light-side, 0) * -10px) 0 14px -7px var(--glint, #0000),
+		calc(var(--light-side, 0) * -30px) 0 54px -14px rgb(20 8 50 / 0.34);
+	clip-path: polygon(
+		-100px -60px,
+		0 -60px,
+		0 28px,
+		100% 28px,
+		100% -60px,
+		calc(100% + 100px) -60px,
+		calc(100% + 100px) 100%,
+		-100px 100%
+	);
+}
+
+.facade::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(
+			#0000 calc(100% - 190px),
+			rgb(96 40 78 / 0.1) calc(100% - 110px),
+			rgb(64 24 72 / 0.34)
+		),
+		linear-gradient(
+			90deg,
+			rgb(112 52 84 / calc(0.07 + 0.09 * var(--light-side, 0))),
+			#0000 45% 55%,
+			rgb(112 52 84 / calc(0.07 - 0.09 * var(--light-side, 0)))
+		),
+		var(--light-fall, none);
+}
+
+/* What hangs comes from higher than the eave, which covers this edge. */
+.inside {
+	position: absolute;
+	inset: 4px 0 0;
+	clip-path: inset(0);
+}
+
+.eave {
+	position: absolute;
+	inset: 0 0 auto 50%;
+	width: min(100%, var(--building));
+	translate: -50%;
+}
+
+.front {
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	max-width: none;
+	translate: -50%;
+	overflow: visible;
+}
+
+.narrow {
+	display: none;
+}
+
+@media (max-width: 779px) {
+	.wide {
+		display: none;
+	}
+
+	.narrow {
+		display: block;
+	}
+}
+
+/* From the eave to where the lantern begins, however tall the wall is. */
+.cord {
+	position: absolute;
+	inset: 0 auto var(--wide-y) calc(50% + var(--wide-x));
+	width: 90px;
+	margin-left: -45px;
+	transform-origin: 50% 0;
+}
+
+.cord::before {
+	content: '';
+	position: absolute;
+	inset: 0 calc(50% - 1.5px);
+	background: #1b1626;
+}
+
+.paper {
+	position: absolute;
+	inset: calc(100% - 2px) 0 auto;
+	transform-origin: 50% 0;
+}
+
+.paper svg {
+	display: block;
+	overflow: visible;
+}
+
+/* What a lantern keeps from the wall: less at night, when it is the one that lights it. */
+.shade {
+	position: absolute;
+	inset: calc(100% - 1px) 5px -99px;
+	border-radius: 50%;
+	background: #1a0c30;
+	opacity: calc(var(--cast) * (1 - 0.55 * var(--lit)));
+	filter: blur(9px);
+}
+
+@media (max-width: 779px) {
+	.cord {
+		bottom: var(--narrow-y);
+		left: calc(50% + var(--narrow-x));
+	}
+}
+
+/* Where half of one would not fit, there is none. */
+@media (max-width: 619px) {
+	.lantern {
+		display: none;
+	}
+}
+
+/* ---------- what each light does ---------- */
+
+/* A shadow falls down, and to the side that the light does not come from: more from what is farther. */
+.cast {
+	fill: #1a0c30;
+	opacity: var(--cast);
+}
+
+.near {
+	translate: calc(var(--light-side, 0) * -10px) 7px;
+}
+
+.far {
+	translate: calc(var(--light-side, 0) * -24px) 24px;
+}
+
+.within {
+	opacity: 0.8;
+	translate: calc(var(--light-side, 0) * -16px) 16px;
+}
+
+/* A face that looks at the light has it. The opacity stays at 0 for the other. */
+.fromLeft {
+	opacity: calc(0.12 - var(--light-side, 0) * 0.6);
+}
+
+.fromRight {
+	opacity: calc(0.12 + var(--light-side, 0) * 0.6);
+}
+
+.night {
+	opacity: var(--lit);
+}
+
+.glow {
+	opacity: calc(var(--lit) * 0.5);
+}
+
+/* What comes in from the sky. */
+.street {
+	opacity: calc(0.9 - 0.62 * var(--lit));
+}
+
+/* With the sun outside, the eyes see less of the light inside. */
+.haze {
+	opacity: calc(0.72 + 0.28 * var(--lit));
+}
+
+/* ---------- materials ---------- */
+.stone {
+	fill: var(--stone);
+}
+
+.jamb {
+	fill: var(--jamb);
+}
+
+.groove,
+.ridge {
+	fill: none;
+	stroke: var(--groove);
+	stroke-width: 2.5;
+}
+
+.ridge {
+	stroke: var(--ridge);
+	stroke-width: 1.4;
+}
+
+.crest {
+	--heart: var(--paper);
+	fill: #b92f1c;
+}
+
+/* Those of the emblem, here and on the sign. */
+.seeds {
+	fill: none;
+	stroke: var(--heart);
+}

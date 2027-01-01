@@ -97,7 +97,10 @@ export const siteSchema = z
 		url: z.url().refine((url) => !url.endsWith('/'), 'leave out the last slash'),
 		name: text,
 		role: text,
-		hello: text,
+		/** The name as it is written in Japan. A dot parts it from the surname. */
+		kana: text,
+		/** What the lanterns of the roof say, a letter in each, and what it means. */
+		welcome: z.object({ jp: text, en: text }),
 		description: text,
 		/** ISO country code, for search engines. */
 		country: text.length(2),

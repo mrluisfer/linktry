@@ -132,6 +132,7 @@ test('the can that is picked only falls, it never goes up', async ({ page, isMob
 });
 
 test('what was picked before leaves as the next one comes', async ({ page }) => {
+	await page.clock.install();
 	await open(page, '/#f1');
 	const shop = page.locator('[data-room=vending]');
 	const gone = shop.locator('[data-tray] [data-gone]');
@@ -157,19 +158,24 @@ test('what was picked before leaves as the next one comes', async ({ page }) => 
 	await expect(gone).toBeHidden();
 	await expect(shop.locator('[data-tray] [data-can]')).toBeVisible();
 	// The can of before does not vanish: it is seen on its way to the floor, and only then it is gone.
+	// It takes a third of a second, so the clock goes step by step: a slow computer would miss it.
+	await page.clock.pauseAt(Date.now() + 2000);
 	await expect(async () => {
-		const seen = await shop.evaluate(async (room) => {
-			const old = room.querySelector('[data-tray] [data-can]')!;
-			const next = old.getAttribute('data-can') === 'nvim' ? 'cusana' : 'nvim';
-			const places: number[] = [];
-			room.querySelector<HTMLElement>(`[data-slot=${next}]`)!.click();
-			for (const start = performance.now(); performance.now() - start < 700;) {
-				await new Promise(requestAnimationFrame);
-				const { transform, visibility } = getComputedStyle(old);
-				if (visibility === 'visible') places.push(new DOMMatrix(transform).m42);
-			}
-			return places;
+		const old = (await shop.locator('[data-tray] [data-can]').elementHandle())!;
+		await old.evaluate((can) => {
+			const next = can.getAttribute('data-can') === 'nvim' ? 'cusana' : 'nvim';
+			document.querySelector<HTMLElement>(`[data-room=vending] [data-slot=${next}]`)!.click();
 		});
+		const seen: number[] = [];
+		for (let i = 0; i < 20; i++) {
+			await page.clock.runFor(32);
+			const place = await old.evaluate((can) => {
+				const { transform, visibility } = getComputedStyle(can);
+				return visibility === 'visible' ? new DOMMatrix(transform).m42 : null;
+			});
+			if (place !== null) seen.push(place);
+		}
+		await expect(gone).toBeHidden();
 		expect(seen.length).toBeGreaterThan(3);
 		expect(seen[0]).toBeLessThan(60);
 		expect(seen.at(-1)).toBeGreaterThan(seen[0]! + 30);

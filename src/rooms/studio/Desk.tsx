@@ -6,27 +6,37 @@ import { Go } from '@/ui/Go.tsx';
 import { Tick } from '@/ui/Tick.tsx';
 import { Cat } from './Cat.tsx';
 import styles from './Desk.module.css';
+import { TitleBar } from './TitleBar.tsx';
 
-/** Luis's terminal at work, with the cat on top of the screen. */
+/** Luis's terminal at work, kept in a folder as big as the room, with the cat asleep on its edge. */
 export function Desk({ site }: RoomProps) {
 	return (
 		<>
-			<div className={styles.table} />
-			<div data-terminal className={styles.screen} aria-hidden="true">
-				<div data-log>
-					<div>~ ❯ git push origin main</div>
-					<div>
-						<span data-tick>
-							<Tick />
-						</span>
-						{' shipped'}
+			<div data-window className={styles.window} aria-hidden="true">
+				<TitleBar name="luis@building: ~" />
+				<div data-terminal className={styles.terminal}>
+					<div data-log>
+						<div>
+							<span className={styles.prompt}>~ ❯ </span>
+							<span className={styles.typed}>git push origin main</span>
+						</div>
+						<div>
+							<span data-tick className={styles.prompt}>
+								<Tick />
+							</span>
+							{' shipped'}
+						</div>
 					</div>
+					<span data-prompt className={styles.prompt}>
+						{'~ ❯ '}
+					</span>
+					<span data-line className={styles.typed} />
+					<span className={`loop ${styles.cursor}`} />
 				</div>
-				<span data-prompt>{'~ ❯ '}</span>
-				<span data-line />
-				<span className={`loop ${styles.cursor}`} />
 			</div>
-			<Cat />
+			<div data-strip className={styles.strip}>
+				<Cat />
+			</div>
 			<Caption title="Lives in Neovim" mark={<Brand id="neovim" badge />}>
 				<Go href={getProject(site, 'nvim').url} tone="mustard">
 					Use my config

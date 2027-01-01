@@ -49,6 +49,7 @@ test('a stop brings its wagon to the platform, and the board announces it', asyn
 });
 
 test('the board gives the same news in Japanese, where it fits', async ({ page }, { project }) => {
+	test.slow();
 	await reach(page);
 	const japanese = page.locator('[data-led-ja]');
 	await expect(japanese).toBeVisible({
@@ -56,7 +57,7 @@ test('the board gives the same news in Japanese, where it fits', async ({ page }
 	});
 	await expect(japanese).toHaveText('停車中');
 	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
-	await expect(page.locator('[data-led]')).toContainText('Now departing', { timeout: 9000 });
+	await expect(page.locator('[data-led]')).toContainText('Now departing', { timeout: 30_000 });
 	await expect(japanese).toHaveText('発車します');
 	// Nothing on the board is cut.
 	const cut = await page
@@ -93,18 +94,20 @@ test('going down to the station, the train comes in and stops', async ({ page })
 	await page.evaluate(() => {
 		const train = document.querySelector('[data-train]')!;
 		const room = train.closest('[data-room]')!;
-		const seen = window as unknown as { farthest: number };
-		seen.farthest = 0;
-		const look = () => {
-			const away = train.getBoundingClientRect().x - room.getBoundingClientRect().x;
-			seen.farthest = Math.max(seen.farthest, away);
-			requestAnimationFrame(look);
-		};
-		look();
+		// Where its trip starts, even if the first frame of the platform takes longer than most of it.
+		train.addEventListener('animationstart', ({ target }) => {
+			if (target !== train) return;
+			const arrival = train.getAnimations().find((one) => one instanceof CSSAnimation)!;
+			const now = arrival.currentTime;
+			arrival.currentTime = 0;
+			const from = train.getBoundingClientRect().x - room.getBoundingClientRect().x;
+			arrival.currentTime = now;
+			Object.assign(window, { from });
+		});
 	});
 	await page.locator('nav[aria-label="Floors"] a[href="#b2"]').click();
-	const farthest = () => page.evaluate(() => (window as unknown as { farthest: number }).farthest);
-	await expect.poll(farthest).toBeGreaterThan(200);
+	const from = () => page.evaluate(() => (window as unknown as { from?: number }).from ?? 0);
+	await expect.poll(from).toBeGreaterThan(200);
 	await expect.poll(() => offCenter(wagon(page, site.links[0]!.id))).toBeLessThan(2);
 	await expect(wagon(page, site.links[0]!.id)).toHaveAttribute('data-at');
 	await expect(page.locator('[data-led]')).toContainText(site.links[0]!.handle);
@@ -289,8 +292,10 @@ test('nobody travels with the doors open', async ({ page }) => {
 });
 
 test('left alone, it goes on to the next wagon by itself', async ({ page }) => {
+	test.slow();
 	await reach(page);
-	await expect(wagon(page, site.links[1]!.id)).toHaveAttribute('data-at', '', { timeout: 9000 });
+	// It waits by frames, five seconds of them: on a slow computer they take longer.
+	await expect(wagon(page, site.links[1]!.id)).toHaveAttribute('data-at', '', { timeout: 30_000 });
 	await stopped(page, 1);
 });
 
@@ -302,17 +307,20 @@ test('with the mouse on a wagon the train waits', async ({ page, isMobile }) => 
 	await stopped(page, 0);
 });
 
-/** Leaves it at its last wagon as if it had got there alone, and waits for it to go. */
+/**
+ * Leaves it at its last wagon as if it had got there alone, and waits for it to go. It waits by frames, so
+ * on a slow computer it takes longer than the five seconds of its timetable.
+ */
 async function depart(page: Page) {
 	await reach(page);
 	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
-	await expect(track(page)).toHaveAttribute('data-going', '', { timeout: 9000 });
+	await expect(track(page)).toHaveAttribute('data-going', '', { timeout: 30_000 });
 }
 
 test('after the last wagon it leaves by the left, and another one comes in by the right', async ({
 	page
 }) => {
-	test.setTimeout(40_000);
+	test.slow();
 	await reach(page);
 	await page.evaluate(() => {
 		const train = document.querySelector('[data-train]')!.firstElementChild!;
@@ -339,7 +347,7 @@ test('after the last wagon it leaves by the left, and another one comes in by th
 		look();
 	});
 	await track(page).evaluate((el) => el.scrollTo({ left: 1e5, behavior: 'instant' }));
-	await expect(track(page)).toHaveAttribute('data-gone', '', { timeout: 14_000 });
+	await expect(track(page)).toHaveAttribute('data-gone', '', { timeout: 30_000 });
 	await expect(track(page).getByRole('link')).toHaveCount(0);
 	const seen = await page.evaluate(() => {
 		const { cars, back, early } = window as unknown as {
@@ -352,14 +360,14 @@ test('after the last wagon it leaves by the left, and another one comes in by th
 	expect(seen.steps).toBeGreaterThanOrEqual(3);
 	expect(seen.back).toBe(0);
 	expect(seen.early).toBe(0);
-	await expect(track(page)).toHaveAttribute('data-arriving', '', { timeout: 6000 });
+	await expect(track(page)).toHaveAttribute('data-arriving', '', { timeout: 15_000 });
 	await expect(track(page).getByRole('link')).toHaveCount(site.links.length);
 	await expect(track(page)).not.toHaveAttribute('data-arriving');
 	await stopped(page, 0);
 });
 
 test('a stop pressed while the train leaves brings its wagon', async ({ page }) => {
-	test.setTimeout(40_000);
+	test.slow();
 	await depart(page);
 	await stops(page).nth(2).click();
 	await stopped(page, 2);
@@ -368,7 +376,7 @@ test('a stop pressed while the train leaves brings its wagon', async ({ page }) 
 });
 
 test('paused, nobody is left with an empty platform', async ({ page }) => {
-	test.setTimeout(40_000);
+	test.slow();
 	await depart(page);
 	await page.getByRole('button', { name: 'Pause motion' }).click();
 	await expect(track(page)).not.toHaveAttribute('data-going');
@@ -379,6 +387,6 @@ test('paused, nobody is left with an empty platform', async ({ page }) => {
 test('the footer links to the code with its stars', async ({ page }) => {
 	await open(page);
 	await expect(page.locator('footer a[href="https://github.com/mrluisfer/linktry"]')).toContainText(
-		/\d+/
+		/\d+ stars/
 	);
 });

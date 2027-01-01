@@ -1,3 +1,5 @@
+import { isHigh } from '@/lib/sky.ts';
+import { readArc } from '@/motion/preferences.ts';
 import type { Scene } from '@/motion/scene.ts';
 import { waitTurn } from './turns.ts';
 
@@ -11,7 +13,7 @@ const isNight = () => document.documentElement.dataset.sky === 'night';
 
 /**
  * Some nights, a ship goes up behind the city and stops in front of the moon. It never lights up: the page
- * goes dark around it, and the moon shines behind.
+ * goes dark around it, and the moon shines behind. It waits for the moon to be high, so nothing hides them.
  */
 const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 	// It is a surprise that moves: whoever asked for less motion does not get it.
@@ -88,7 +90,7 @@ const batwing: Scene = (sky, { gsap, reduced, onFrame, onActive }) => {
 			// The sun comes up, or the visitor turns on the light.
 			if (!isNight() || flight.progress() === 1) land();
 			else flight.time(flight.time() + dt / 60);
-		} else if (turn.take(dt, isNight())) {
+		} else if (turn.take(dt, isNight() && isHigh(readArc()))) {
 			sky.setAttribute('data-flying', '');
 			if (moonlight) moonlight.hidden = false;
 			flight = plan();

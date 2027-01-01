@@ -79,3 +79,29 @@ test('each turn starts from the face that is up', () => {
 	card.flip({ x: 0, y: 1 });
 	expect(card.pose()).toMatchObject({ base: 1, turn: 0, axis: { x: -1, y: 0 } });
 });
+
+test('it says which face is up, and none while it turns', () => {
+	const card = createCard();
+	expect(card.up()).toBe(0);
+	card.flip({ x: 1, y: 0 });
+	expect(card.up()).toBeUndefined();
+	rest(card);
+	expect(card.up()).toBe(1);
+	card.flip({ x: 1, y: 0 });
+	rest(card);
+	expect(card.up()).toBe(0);
+});
+
+test('in the hand it is higher than with the pointer over it', () => {
+	const card = createCard();
+	card.lean({ x: 0.4, y: 0.4 });
+	rest(card);
+	const over = card.pose().height;
+	card.press({ x: 0.4, y: 0.4 });
+	card.grab();
+	rest(card);
+	expect(card.pose().height).toBeGreaterThan(over);
+	card.letGo();
+	rest(card);
+	expect(card.pose().height).toBe(over);
+});

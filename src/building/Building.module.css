@@ -1,7 +1,45 @@
 .building {
-	max-width: 1240px;
-	margin: auto;
+	position: relative;
+	isolation: isolate;
+	max-width: var(--building);
+	/* Its first eave is at the foot of the first screen. */
+	margin: calc(var(--eave) * -1) auto 0;
 	padding: var(--gap);
-	border-radius: 0 0 44px 44px;
-	background: var(--wall);
+}
+
+/* The wall. It begins behind that eave, whose corners have only sky around. */
+.building::before {
+	content: '';
+	position: absolute;
+	inset: 56px 0 0;
+	z-index: -1;
+	/*
+	 * The light falls from the roof, and shines on the edge of its side. As gradients: a blurred shadow this
+	 * tall is drawn whole each time that something moves over it, and in Safari that took half of each frame.
+	 */
+	background:
+		linear-gradient(90deg, var(--glint), #0000) left calc(var(--light-side) * -10px - 17.5px) top /
+			21px 100% no-repeat,
+		linear-gradient(-90deg, var(--glint), #0000) right calc(var(--light-side) * 10px - 17.5px) top /
+			21px 100% no-repeat,
+		var(--light-fall) var(--wall);
+}
+
+/* Its shadow goes to the other side. It only shows where there is page beside the building. */
+@media (min-width: 1084px) {
+	.building::after {
+		--beside: clamp(0px, (100vw - var(--building)) / 2 - 10px, 72px);
+		--soft:
+			rgb(20 8 50 / 0), rgb(20 8 50 / 0.054), rgb(20 8 50 / 0.17), rgb(20 8 50 / 0.286),
+			rgb(20 8 50 / 0.33);
+		content: '';
+		position: absolute;
+		inset: 56px calc(var(--beside) * -1) 0;
+		z-index: -2;
+		background:
+			linear-gradient(90deg, var(--soft)) left calc(var(--beside) - 40px - var(--light-side) * 30px)
+				top / 108px 100% no-repeat,
+			linear-gradient(-90deg, var(--soft)) right
+				calc(var(--beside) - 40px + var(--light-side) * 30px) top / 108px 100% no-repeat;
+	}
 }

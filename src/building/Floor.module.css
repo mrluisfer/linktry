@@ -1,13 +1,30 @@
 .floor {
-	scroll-margin-top: 14px;
 	padding-bottom: 16px;
 }
 
+/* From one side of the building to the other, and the first one from its very top. */
+.eave {
+	margin: 0 calc(var(--gap) * -1);
+}
+
+.floor:first-child .eave {
+	margin-top: calc(var(--gap) * -1);
+}
+
 .plate {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	padding: 16px 8px 12px;
+	margin: 0 calc(var(--gap) * -1);
+	padding: 24px calc(var(--gap) + 8px) 14px;
+}
+
+/* The name has a whole panel of concrete for itself: the joints begin after it. */
+.wall {
+	position: absolute;
+	inset: 0 0 0 290px;
+	z-index: -1;
 }
 
 .sign {

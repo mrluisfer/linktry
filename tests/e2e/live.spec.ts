@@ -34,18 +34,31 @@ test('the photos make a collage: each one stays where it is left, a quarter of i
 	page
 }) => {
 	await open(page, '/#b1');
-	await arrive(page);
 	const room = page.locator('[data-room=photos]');
+	// In the middle, so there is window to drag to on every side.
+	await room.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+	await arrive(page);
 	const top = room.locator('[data-top=true]');
 	const photo = (i: number) =>
 		room.locator('[data-photo]', { has: page.getByAltText(site.photos[i]!.alt) });
+	const { width, height } = page.viewportSize()!;
+	/**
+	 * Takes a photo by the side it comes from, and stops at the edge of the window: further out,
+	 * the Firefox of Playwright does not say where the mouse is, nor that it let go.
+	 */
 	const drag = async (what: Locator, x: number, y: number) => {
 		const box = (await what.boundingBox())!;
-		const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+		const from = {
+			x: box.x + box.width * (0.5 - Math.sign(x) * 0.35),
+			y: box.y + box.height * (0.5 - Math.sign(y) * 0.35)
+		};
+		const to = {
+			x: Math.min(width - 1, Math.max(1, from.x + x)),
+			y: Math.min(height - 1, Math.max(1, from.y + y))
+		};
 		await page.mouse.move(from.x, from.y);
 		await page.mouse.down();
-		await page.mouse.move(from.x + x / 2, from.y + y / 2, { steps: 4 });
-		await page.mouse.move(from.x + x, from.y + y, { steps: 4 });
+		await page.mouse.move(to.x, to.y, { steps: 8 });
 		await page.mouse.up();
 	};
 	for (const { title } of site.photos) await expect(room.getByText(title)).toBeAttached();
@@ -58,14 +71,15 @@ test('the photos make a collage: each one stays where it is left, a quarter of i
 	}).toPass();
 	await expect(top.locator('img')).toHaveAttribute('alt', site.photos[0]!.alt);
 
+	// It arrives with the next frame, and Safari may take its time to draw it.
 	await drag(photo(0), 900, 0);
-	expect(await inside(photo(0))).toBeCloseTo(0.25, 1);
+	await expect.poll(() => inside(photo(0))).toBeCloseTo(0.25, 2);
 	const left = await spot(photo(0));
 
 	// The one below comes up when it is taken, and the first one does not move.
 	await drag(photo(1), -900, 900);
 	await expect(top.locator('img')).toHaveAttribute('alt', site.photos[1]!.alt);
-	expect(await inside(photo(1))).toBeCloseTo(0.25, 1);
+	await expect.poll(() => inside(photo(1))).toBeCloseTo(0.25, 2);
 	await room.getByRole('button', { name: 'Next photo' }).click();
 	expect(await spot(photo(0))).toEqual(left);
 	await expect(room.getByRole('link')).toBeInViewport();
@@ -185,8 +199,9 @@ test('a hand stops the record and spins it, and only a touch changes it', async 
 	const stage = page.locator('[data-room=stage]');
 	const deck = stage.locator('[data-deck]');
 	const now = stage.locator('[data-now]');
+	const rotor = stage.locator('[data-rotor]');
 	const angle = () =>
-		stage.locator('[data-rotor]').evaluate((el) => {
+		rotor.evaluate((el) => {
 			const { a, b } = new DOMMatrix(getComputedStyle(el).transform);
 			return (Math.atan2(b, a) * 180) / Math.PI;
 		});
@@ -199,6 +214,8 @@ test('a hand stops the record and spins it, and only a touch changes it', async 
 	await page.mouse.move(x + r, y);
 	await page.mouse.down();
 	await expect(stage).toHaveAttribute('data-held', '');
+	// It stops with the next frame.
+	await expect.poll(() => rotor.evaluate((el) => el.getAnimations()[0]!.pending)).toBe(false);
 	const held = await angle();
 	await page.waitForTimeout(200);
 	expect(await angle()).toBeCloseTo(held, 3);
@@ -206,7 +223,9 @@ test('a hand stops the record and spins it, and only a touch changes it', async 
 		const turn = (i * 10 * Math.PI) / 180;
 		await page.mouse.move(x + r * Math.cos(turn), y + r * Math.sin(turn));
 	}
-	expect((((await angle()) - held + 540) % 360) - 180).toBeCloseTo(90, 0);
+	// Safari tells where the mouse is in whole pixels, so it may be off by half a degree.
+	const turned = (((await angle()) - held + 540) % 360) - 180;
+	expect(Math.abs(turned - 90)).toBeLessThan(1);
 	await page.mouse.up();
 	await expect(stage).not.toHaveAttribute('data-held');
 	await page.waitForTimeout(600);

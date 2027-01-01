@@ -1,18 +1,11 @@
-/* On top of the monitor, with a paw over the edge. Nothing here is clipped: the tail needs room. */
+/* On the edge of the strip, with a paw over it. Nothing here is clipped: the tail needs room. To his
+   right there is space for what he says, beside his face and not on it. */
 .perch {
 	position: absolute;
-	top: 21%;
-	left: 50%;
+	right: 124px;
+	bottom: calc(100% - 10px);
 	z-index: 2;
 	width: 116px;
-	translate: 18% -86%;
-}
-
-/* On a phone he moves over, so what he says fits beside his face and not on it. */
-@media (max-width: 779px) {
-	.perch {
-		translate: -82% -86%;
-	}
 }
 
 .cat {

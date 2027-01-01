@@ -2,7 +2,7 @@ import type { SceneLoader } from './scene.ts';
 
 /** Each scene is a file of its own that downloads when its room is one window away. */
 export const scenes = {
-	sign: () => import('@/building/sign.scene.ts'),
+	wind: () => import('@/building/wind.scene.ts'),
 	batwing: () => import('@/building/batwing.scene.ts'),
 	zuiun: () => import('@/building/zuiun.scene.ts'),
 	garden: () => import('@/building/garden.scene.ts'),

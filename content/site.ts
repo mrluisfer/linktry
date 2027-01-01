@@ -8,7 +8,8 @@ export const site: Site = {
 	url: 'https://linktree-mrluisfer.vercel.app',
 	name: 'Luis Alvarez',
 	role: 'Full Stack Developer',
-	hello: "Hi, I'm Luis.",
+	kana: 'ルイス・アルバレス',
+	welcome: { jp: 'いらっしゃいませ', en: 'Welcome' },
 	description:
 		'The building of Luis Alvarez, full stack developer in Mexico: projects, code, music and every link, one floor at a time.',
 	country: 'MX',

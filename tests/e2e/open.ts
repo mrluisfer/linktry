@@ -5,6 +5,9 @@ export async function open(page: Page, path = '/') {
 	await page.goto(path, { waitUntil: 'networkidle' });
 }
 
+/** Whether this browser can play anything: the Safari that Playwright has for Windows cannot. */
+export const hasSound = (page: Page) => page.evaluate(() => 'AudioContext' in window);
+
 /** Waits for the page to stop moving: Playwright times out clicking in Firefox mid-scroll. */
 export async function arrive(page: Page) {
 	await page.evaluate(

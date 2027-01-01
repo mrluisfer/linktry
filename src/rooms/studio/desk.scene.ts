@@ -57,9 +57,11 @@ const desk: Scene = (root, context) => {
 			// Enter: the command joins the history, and the prompt waits for the answer.
 			.call(
 				() => {
+					line.textContent = type;
+					const ran = [prompt, line].map((part) => part.cloneNode(true));
 					line.textContent = '';
 					prompt.hidden = true;
-					print(prompt.textContent, type);
+					print(...ran);
 				},
 				[],
 				'+=0.35'

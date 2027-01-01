@@ -1,20 +1,51 @@
 .holder {
 	position: absolute;
 	top: 24px;
-	left: 50%;
+	right: 0;
+	left: 0;
 	z-index: 6;
 	width: min(76%, 230px);
 	aspect-ratio: 1.62;
+	margin-inline: auto;
 	perspective: 900px;
 	rotate: -5deg;
-	translate: -50%;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* The title is painted on the wall, so the card goes over it. With the keyboard, its link comes to the front. */
+.holder ~ [data-caption]:has(:focus-visible) {
+	z-index: 7;
 }
 
 .touch {
 	position: absolute;
 	inset: 0;
 	border-radius: 10px;
-	cursor: pointer;
+	cursor: grab;
+	/* A swipe scrolls the page: see src/lib/hold-to-grab.ts */
+	touch-action: pan-y;
+	-webkit-touch-callout: none;
+}
+
+.holder[data-grabbed] .touch {
+	cursor: grabbing;
+}
+
+.holder[data-tool] .touch {
+	cursor:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l1.2-5L15.6 4.4a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 1 0 2.8L8.2 19.8z' fill='%23ffc13d' stroke='%231b1626' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")
+			3 23,
+		crosshair;
+	touch-action: none;
+}
+
+/* As wide as what it takes away. */
+.holder[data-tool='eraser'] .touch {
+	cursor:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23fff1d9' stroke='%231b1626' stroke-width='1.8'/%3E%3C/svg%3E")
+			9 9,
+		cell;
 }
 
 /* Moved by hold-card.ts: the body lifts and leans, the card inside it turns, the shadow stays below. */
@@ -63,6 +94,23 @@
 	transform: rotateY(180deg);
 }
 
+/* What is drawn on each face: see hold-pencil.ts */
+.sheet {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: inherit;
+}
+
+.sheet path {
+	fill: none;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
 /* What the light does on each face: a shine that crosses it, and shade as it stands on its edge. */
 .light {
 	position: absolute;
@@ -97,10 +145,13 @@
 	font-size: 34px;
 }
 
-/* Three narrow columns on a tablet: the card grows to keep its text whole. */
+/* Three narrow columns on a tablet: the card is taller to keep its text whole, but never more than wide, which
+   is what a drawing is measured by. Below it there are two rows of tools. */
 @media (min-width: 780px) and (max-width: 1023px) {
 	.holder {
+		top: 16px;
 		width: 88%;
-		aspect-ratio: 1.02;
+		height: 150px;
+		aspect-ratio: auto;
 	}
 }

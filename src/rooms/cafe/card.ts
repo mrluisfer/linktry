@@ -14,6 +14,8 @@ const FLICK = 2.8;
 /** How much it leans, in degrees, with the pointer over an edge and with a finger pressing there. */
 const LEAN = 9;
 const PRESS = 17;
+/** How high it is, in px, with the pointer over it, with a finger pressing and in the hand. */
+const HEIGHT = { over: 12, pressed: -8, grabbed: 34 };
 /** This close to lying down, a new touch starts a new turn. Before that, it undoes the one it is in. */
 const LANDED = 22;
 /** Near the center there is no side to speak of. */
@@ -54,6 +56,7 @@ export function createCard(base: 0 | 1 = 0) {
 	let goal = 0;
 	let over: Spot | undefined;
 	let pressed = false;
+	let grabbed = false;
 
 	return {
 		/** The pointer is over a spot, or over none. */
@@ -65,8 +68,14 @@ export function createCard(base: 0 | 1 = 0) {
 			over = spot;
 			pressed = true;
 		},
+		/** The hand takes it, to put it somewhere else. */
+		grab() {
+			pressed = false;
+			grabbed = true;
+		},
 		letGo() {
 			pressed = false;
+			grabbed = false;
 		},
 
 		flip(spot: Spot) {
@@ -99,6 +108,7 @@ export function createCard(base: 0 | 1 = 0) {
 		step(dt: number): boolean {
 			const most = pressed ? PRESS : LEAN;
 			const lean = over ? { x: -over.y * most, y: over.x * most } : { x: 0, y: 0 };
+			const high = grabbed ? 'grabbed' : pressed ? 'pressed' : over && 'over';
 			let moving = false;
 			// In small steps, so it turns the same at 60 and at 144 frames per second.
 			const steps = Math.max(1, Math.ceil(dt / 0.5));
@@ -110,10 +120,16 @@ export function createCard(base: 0 | 1 = 0) {
 					move(twist, 0, dt / steps),
 					move(driftX, 0, dt / steps),
 					move(driftY, 0, dt / steps),
-					move(height, pressed ? -8 : over ? 12 : 0, dt / steps)
+					move(height, high ? HEIGHT[high] : 0, dt / steps)
 				].includes(true);
 			}
 			return moving;
+		},
+
+		/** The face that looks up, or none while it turns. */
+		up(): 0 | 1 | undefined {
+			if (Math.abs(goal - turn.at) > LANDED) return undefined;
+			return goal ? (base ? 0 : 1) : base;
 		},
 
 		pose() {

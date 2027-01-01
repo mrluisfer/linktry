@@ -1,4 +1,4 @@
-import { skyAt, skyFor, untilNextSky } from '@/lib/sky.ts';
+import { arcAt, hourAsked, isHigh, skyAt, skyFor } from '@/lib/sky.ts';
 
 test.each([
 	[0, 'night'],
@@ -22,10 +22,39 @@ test('each theme decides the sky its own way', () => {
 });
 
 test.each([
-	['2026-12-30T05:30:00', 0.5],
-	['2026-12-30T06:00:00', 13],
-	['2026-12-30T18:45:00', 0.25],
-	['2026-12-31T19:00:00', 11] // over midnight, month and year
-])('from %s the sky changes in %d hours', (now, hours) => {
-	expect(untilNextSky(new Date(now)) / 3_600_000).toBe(hours);
+	[6, 0],
+	[9.25, 0.25],
+	[12.5, 0.5],
+	[18.999, 1],
+	[19, 0],
+	[21.75, 0.25],
+	[0.5, 0.5], // the night goes on past midnight
+	[5.999, 1]
+])('at %d the light has done %d of its way', (hour, arc) => {
+	expect(arcAt(hour)).toBeCloseTo(arc, 3);
+});
+
+test('the disc is high from 30 degrees over the horizon', () => {
+	expect([0, 0.16, 0.17, 0.5, 0.83, 0.84, 1].map(isHigh)).toEqual([
+		false,
+		false,
+		true,
+		true,
+		true,
+		false,
+		false
+	]);
+});
+
+test.each([
+	['?hour=7.5', 7.5],
+	['?batwing&hour=0', 0],
+	['?hour=23.99', 23.99],
+	['?hour=24', undefined],
+	['?hour=-1', undefined],
+	['?hour=abc', undefined],
+	['?hour=', undefined],
+	['', undefined]
+])('%s asks for the hour %s', (search, hour) => {
+	expect(hourAsked(search)).toBe(hour);
 });
